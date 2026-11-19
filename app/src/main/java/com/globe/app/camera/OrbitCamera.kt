@@ -32,6 +32,15 @@ class OrbitCamera {
     @Volatile private var targetEl: Float = 0f
     @Volatile private var targetDist: Float = 0f
 
+    /**
+     * Keeps the view on a moving point while exploring an eclipse. Azimuth and
+     * elevation become offsets around [target], measured from the side that
+     * looks along [forward]; drag, zoom and momentum still work, idle spin does not.
+     */
+    class Lock(val target: FloatArray, val forward: FloatArray)
+
+    @Volatile var lock: Lock? = null
+
     // Idle auto-rotation
     @Volatile private var lastInteractionMs: Long = System.currentTimeMillis()
     private var lastUpdateNanos: Long = 0L
@@ -112,7 +121,7 @@ class OrbitCamera {
         }
 
         // Idle auto-rotation — gentle spin once the user has been still a while
-        if (!reduceMotion && System.currentTimeMillis() - lastInteractionMs > IDLE_DELAY_MS) {
+        if (lock == null && !reduceMotion && System.currentTimeMillis() - lastInteractionMs > IDLE_DELAY_MS) {
             azimuth += AUTO_ROTATE_SPEED * frames
         }
     }
@@ -209,19 +218,12 @@ class OrbitCamera {
 
     fun getViewMatrix(): FloatArray {
         val viewMatrix = FloatArray(16)
-
-        val azRad = Math.toRadians(azimuth.toDouble())
-        val elRad = Math.toRadians(elevation.toDouble())
-
-        val eyeX = (distance * Math.cos(elRad) * Math.sin(azRad)).toFloat()
-        val eyeY = (distance * Math.sin(elRad)).toFloat()
-        val eyeZ = (distance * Math.cos(elRad) * Math.cos(azRad)).toFloat()
-
+        val (eye, target, up) = pose()
         Matrix.setLookAtM(
             viewMatrix, 0,
-            eyeX, eyeY, eyeZ,  // eye
-            0f, 0f, 0f,        // center (Earth at origin)
-            0f, 1f, 0f         // up
+            eye[0], eye[1], eye[2],
+            target[0], target[1], target[2],
+            up[0], up[1], up[2]
         )
         return viewMatrix
     }
@@ -230,14 +232,31 @@ class OrbitCamera {
      * Returns the camera's eye position in world space as [x, y, z].
      * Used for fresnel/atmosphere calculations in the Earth shader.
      */
-    fun getPosition(): FloatArray {
+    fun getPosition(): FloatArray = pose().first
+
+    /** Eye, look-at point and up vector for the current angles (around Earth, or around a [lock]). */
+    private fun pose(): Triple<FloatArray, FloatArray, FloatArray> {
         val azRad = Math.toRadians(azimuth.toDouble())
         val elRad = Math.toRadians(elevation.toDouble())
-
-        return floatArrayOf(
-            (distance * Math.cos(elRad) * Math.sin(azRad)).toFloat(),
-            (distance * Math.sin(elRad)).toFloat(),
-            (distance * Math.cos(elRad) * Math.cos(azRad)).toFloat()
+        val a = (Math.cos(elRad) * Math.sin(azRad)).toFloat()
+        val b = Math.sin(elRad).toFloat()
+        val c = (Math.cos(elRad) * Math.cos(azRad)).toFloat()
+        val locked = lock ?: return Triple(
+            floatArrayOf(distance * a, distance * b, distance * c), floatArrayOf(0f, 0f, 0f), floatArrayOf(0f, 1f, 0f)
         )
+        val f = normalize(locked.forward)
+        var right = cross(f, floatArrayOf(0f, 1f, 0f))
+        if (length(right) < 1e-4f) right = cross(f, floatArrayOf(1f, 0f, 0f))
+        right = normalize(right)
+        val up = cross(right, f)
+        val t = locked.target
+        val eye = FloatArray(3) { i -> t[i] + distance * (-f[i] * c + right[i] * a + up[i] * b) }
+        return Triple(eye, t, up)
     }
+
+    private fun cross(u: FloatArray, v: FloatArray) = floatArrayOf(
+        u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]
+    )
+    private fun length(v: FloatArray) = Math.sqrt((v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).toDouble()).toFloat()
+    private fun normalize(v: FloatArray): FloatArray { val l = length(v); return floatArrayOf(v[0] / l, v[1] / l, v[2] / l) }
 }

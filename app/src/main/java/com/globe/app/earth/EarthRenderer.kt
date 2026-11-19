@@ -6,6 +6,7 @@ import android.opengl.GLES30
 import android.opengl.GLUtils
 import android.opengl.Matrix
 import android.util.Log
+import com.globe.app.eclipse.EclipseShading
 import com.globe.app.render.TextureLoader
 import com.globe.app.render.TextureQuality
 import java.nio.ByteBuffer
@@ -55,6 +56,8 @@ class EarthRenderer {
     @Volatile var terminatorVisible = true
     @Volatile var auroraVisible = true
     @Volatile var reduceMotion = false
+    /** Set each frame by the scene; draws the Moon's shadow during solar eclipses. */
+    @Volatile var eclipse: EclipseShading = EclipseShading.NONE
 
     // Pending real cloud bitmap from background download (consumed on GL thread)
     private val pendingCloudBitmap = AtomicReference<Bitmap?>(null)
@@ -213,6 +216,12 @@ class EarthRenderer {
         GLES30.glUniform1f(s.uShowAuroraLoc, if (auroraVisible) 1.0f else 0.0f)
         val elapsedSec2 = if (reduceMotion) 0f else (System.currentTimeMillis() - startTimeMs) / 1000.0f
         GLES30.glUniform1f(s.uTimeLoc, elapsedSec2)
+
+        // Solar eclipse shadow (true geometry; off unless the penumbra reaches Earth)
+        val e = eclipse
+        GLES30.glUniform1f(s.uEclipseLoc, if (e.solar) 1f else 0f)
+        GLES30.glUniform3f(s.uSunPositionLoc, e.sun[0], e.sun[1], e.sun[2])
+        GLES30.glUniform3f(s.uMoonPositionLoc, e.moon[0], e.moon[1], e.moon[2])
 
         // ---- Draw ----
         GLES30.glBindVertexArray(buffers.vao)

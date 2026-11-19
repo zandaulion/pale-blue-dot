@@ -801,4 +801,73 @@
     <string name="journey_leave" formatted="false">"Leave journey"</string>
     <string name="layer_latitude_guides" formatted="false">"Latitude guides"</string>
     <string name="layer_latitude_guides_detail" formatted="false">"Equator, tropics and polar circles."</string>
+    <!-- Eclipse explorer -->
+    <string name="eclipse_explore_entry">Solar and lunar eclipses</string>
+    <string name="eclipse_list_title">Eclipses</string>
+    <string name="eclipse_list_intro">Pick any eclipse from 1900 to 2100, then move through it hour by hour. Solar eclipses show the Moon\'s shadow racing across Earth; lunar eclipses show the Moon sliding into Earth\'s shadow.</string>
+    <string name="eclipse_filter_all">All</string>
+    <string name="eclipse_filter_solar">Solar</string>
+    <string name="eclipse_filter_lunar">Lunar</string>
+    <string name="eclipse_earlier">Earlier</string>
+    <string name="eclipse_later">Later</string>
+    <string name="eclipse_decade">%1$ss</string>
+    <string name="eclipse_next_badge">Next</string>
+    <string name="eclipse_total_solar">Total solar eclipse</string>
+    <string name="eclipse_annular_solar">Annular solar eclipse</string>
+    <string name="eclipse_hybrid_solar">Hybrid solar eclipse</string>
+    <string name="eclipse_partial_solar">Partial solar eclipse</string>
+    <string name="eclipse_total_lunar">Total lunar eclipse</string>
+    <string name="eclipse_partial_lunar">Partial lunar eclipse</string>
+    <string name="eclipse_penumbral_lunar">Penumbral lunar eclipse</string>
+    <string name="eclipse_summary_totality">Up to %1$s of totality</string>
+    <string name="eclipse_summary_annularity">Up to %1$s of the ring of fire</string>
+    <string name="eclipse_summary_partial_solar">At most %1$s of the Sun covered</string>
+    <string name="eclipse_summary_lunar_total">Totality lasts %1$s</string>
+    <string name="eclipse_summary_lunar_partial">Partly in Earth\'s shadow for %1$s</string>
+    <string name="eclipse_summary_penumbral">A faint dimming for %1$s</string>
+    <string name="eclipse_minutes_seconds">%1$d min %2$d s</string>
+    <string name="eclipse_hours_minutes">%1$d h %2$d min</string>
+    <string name="eclipse_credit" translatable="false">Eclipse Predictions by Fred Espenak (NASA\'s GSFC)</string>
+    <string name="eclipse_phase_before">Before the eclipse</string>
+    <string name="eclipse_phase_after">After the eclipse</string>
+    <string name="eclipse_phase_partial">Partial eclipse</string>
+    <string name="eclipse_phase_central_total">Totality somewhere on Earth</string>
+    <string name="eclipse_phase_central_annular">Ring of fire somewhere on Earth</string>
+    <string name="eclipse_phase_penumbral">Penumbral phase</string>
+    <string name="eclipse_phase_totality">Totality</string>
+    <string name="eclipse_before_greatest">%1$s before greatest eclipse</string>
+    <string name="eclipse_after_greatest">%1$s after greatest eclipse</string>
+    <string name="eclipse_at_greatest">Greatest eclipse</string>
+    <string name="eclipse_mark_start">Start</string>
+    <string name="eclipse_mark_greatest">Max</string>
+    <string name="eclipse_mark_end">End</string>
+    <string name="eclipse_play">Play</string>
+    <string name="eclipse_pause">Pause</string>
+    <string name="eclipse_speed">%1$d min/s</string>
+    <string name="eclipse_speed_description">Playback speed: %1$d minutes per second</string>
+    <string name="eclipse_jump_greatest">Go to greatest eclipse</string>
+    <string name="eclipse_jump_start">Go to the start</string>
+    <string name="eclipse_view_space">Space</string>
+    <string name="eclipse_view_sky">Sky</string>
+    <string name="eclipse_view_space_description">Show the eclipse from space</string>
+    <string name="eclipse_view_sky_description">Show the sky from the pin</string>
+    <string name="eclipse_close">Leave the eclipse</string>
+    <string name="eclipse_timeline_description">Eclipse timeline. Drag to move through the eclipse.</string>
+    <string name="eclipse_observer_hint">Drag the pin or tap the globe to stand anywhere.</string>
+    <string name="eclipse_observer_pin">Your viewpoint</string>
+    <string name="eclipse_observer_near">near %1$s</string>
+    <string name="eclipse_here_sun_covered">Here: %1$s of the Sun covered · Sun %2$d° up</string>
+    <string name="eclipse_here_sun_below">Here: the Sun is below the horizon</string>
+    <string name="eclipse_here_moon_up">Here: the Moon is %1$d° above the horizon</string>
+    <string name="eclipse_here_moon_below">Here: the Moon is below the horizon</string>
+    <string name="eclipse_here_total">Totality here: %1$s, from %2$s</string>
+    <string name="eclipse_here_annular">Ring of fire here: %1$s, from %2$s</string>
+    <string name="eclipse_here_partial">Most covered here: %1$s at %2$s</string>
+    <string name="eclipse_here_none">No eclipse visible from here</string>
+    <string name="eclipse_here_working">Working out the view from here…</string>
+    <string name="eclipse_sky_umbra">Umbra</string>
+    <string name="eclipse_sky_penumbra">Penumbra</string>
+    <string name="eclipse_sky_north">N</string>
+    <string name="eclipse_sky_description">Close-up of the Sun and Moon as seen from the pin</string>
+    <string name="eclipse_sky_lunar_description">The Moon\'s path through Earth\'s shadow</string>
 </resources>

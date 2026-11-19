@@ -15,7 +15,7 @@ Each call to `GlobeRenderer.onDrawFrame()` executes the following sequence. The 
 8.  Surface overlays — events, plate boundaries, latitude guides, saved-place pins; depth test ON
 9.  ISS orbit      — triangle-strip ribbon, depth test ON, RAAN rotation applied
 10. Indicators     — 2D screen-space arrows, depth test OFF
-11. Eclipse check  — detect(frameTime) → report approximate alignment state
+11. Eclipse check  — detect(frameTime) → report solar/lunar eclipse state (shadows are shaded in steps 3–4)
 ```
 
 ---

@@ -47,7 +47,9 @@ import androidx.activity.OnBackPressedCallback
 import android.view.View
 import com.globe.app.earth.EarthRenderer
 import com.globe.app.indicators.IndicatorRenderer
+import com.globe.app.eclipse.EclipseCatalog
 import com.globe.app.eclipse.EclipseDetector
+import com.globe.app.eclipse.EclipseExplorer
 import com.globe.app.events.label
 import com.globe.app.events.eventCategoryLabel
 import com.globe.app.events.EarthEventsProvider
@@ -138,6 +140,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var journeyResumeButton: TextView
     private lateinit var globeTopControls: LinearLayout
     private lateinit var bottomNavigation: LinearLayout
+    private lateinit var eclipseExplorer: EclipseExplorer
+    private var eclipseFilter: EclipseCatalog.Kind? = null
+    private var eclipseDecade: Int? = null
     private data class JourneyFeedback(val title: String?, val text: String, val spokenText: String, val finished: Boolean = false)
     private var journeyFeedback: JourneyFeedback? = null
     private var pendingWidgetEventId: String? = null
@@ -226,6 +231,7 @@ class MainActivity : AppCompatActivity() {
             minHeight = dp(48f)
             contentDescription = getString(R.string.text_time_controls)
             setOnClickListener {
+                if (::eclipseExplorer.isInitialized && eclipseExplorer.active) return@setOnClickListener
                 if (::globeView.isInitialized && globeView.sceneClock.isExploring)
                     showCompanionPanel("Explore time")
                 else timeScrubber.visibility =
@@ -540,6 +546,14 @@ class MainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams.WRAP_CONTENT,
             Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
         ).apply { setMargins(margin, 0, margin, dp(184f)) })
+
+        // Eclipse explorer — its cards sit above the globe and below panels and overlays
+        eclipseExplorer = EclipseExplorer(this, globeView, object : EclipseExplorer.Host {
+            override fun onEclipseModeChanged(active: Boolean) = eclipseModeChanged(active)
+            override fun onEclipseTimeChanged() = updateTimeLabel()
+            override fun locale() = AppLanguage.locale(this@MainActivity)
+        })
+        eclipseExplorer.attach(root)
 
         // Legend overlay — full screen, initially hidden
         root.addView(legendOverlay, FrameLayout.LayoutParams(
@@ -856,6 +870,7 @@ class MainActivity : AppCompatActivity() {
             "Guide" -> getString(R.string.text_guide)
             "Places" -> getString(R.string.text_places)
             "Explore time" -> getString(R.string.text_explore_time)
+            "Eclipses" -> getString(R.string.eclipse_list_title)
             "Journeys" -> getString(R.string.text_journeys)
             "Journey" -> getString(R.string.text_journey)
             else -> name
@@ -899,6 +914,7 @@ class MainActivity : AppCompatActivity() {
             "Guide" -> populateCompanionGuide()
             "Places" -> populatePlaces()
             "Explore time" -> populateExploreTime()
+            "Eclipses" -> populateEclipses()
             "Journeys" -> populateJourneys()
             "Journey" -> populateJourney()
         }
@@ -1006,6 +1022,7 @@ class MainActivity : AppCompatActivity() {
     private fun populateCompanionExplore() {
         panelAction(getString(R.string.text_places_1_s_saved, placeStore.all().size)) { showCompanionPanel("Places") }
         panelAction(getString(R.string.text_explore_time_and_seasons)) { showCompanionPanel("Explore time") }
+        panelAction(getString(R.string.eclipse_explore_entry)) { showCompanionPanel("Eclipses") }
         panelAction(getString(R.string.text_guided_journeys)) { showCompanionPanel("Journeys") }
         panelAction(getString(R.string.text_field_notebook_1_s_2_s_discoveries, journal.unlockedCount(), journal.total)) {
             showCompanionPanel("Notebook")
@@ -1333,6 +1350,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun enterExploreTime(ms: Long) {
+        eclipseExplorer.exit()
         scrubberAnimator?.cancel(); timeScrubber.visibility = View.GONE
         globeView.sceneClock.enter(ms)
         persistExploreTime()
@@ -1343,6 +1361,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun exitExploreTime() {
+        eclipseExplorer.exit()
         globeView.sceneClock.exit()
         uiHandler.removeCallbacks(timeTick)
         globeView.renderer.showEvents = true
@@ -1369,6 +1388,91 @@ class MainActivity : AppCompatActivity() {
     private fun applyAppLayers() {
         globeView.renderer.applyLayers(layers)
         applySimulationObservations()
+    }
+
+    /** The eclipse explorer borrows the clock, camera and bottom of the screen while it is open. */
+    private fun eclipseModeChanged(active: Boolean) {
+        bottomNavigation.visibility = if (active) View.GONE else View.VISIBLE
+        scrubberAnimator?.cancel(); timeScrubber.visibility = View.GONE
+        hideEventCard()
+        uiHandler.removeCallbacks(timeTick)
+        applyAppLayers()
+        if (active) {
+            globeView.renderer.showIss = false
+            journeyResumeButton.visibility = View.GONE
+        } else {
+            if (globeView.sceneClock.isExploring) uiHandler.post(timeTick)
+            persistExploreTime()
+            updateJourneyResumeButton()
+        }
+        updateTimeLabel()
+    }
+
+    private fun populateEclipses() {
+        panelAction(getString(R.string.text_explore)) { showCompanionPanel("Explore") }
+        companionColumn.addView(panelText(getString(R.string.eclipse_list_intro), 15f))
+        val locale = AppLanguage.locale(this)
+        val all = EclipseCatalog.all { assets.open(EclipseCatalog.ASSET) }
+        val next = all[EclipseCatalog.nextIndex(all, System.currentTimeMillis())]
+        val yearOf = { ms: Long -> Calendar.getInstance().apply { timeInMillis = ms }.get(Calendar.YEAR) }
+        val decade = eclipseDecade ?: (yearOf(next.greatestMs) / 10 * 10)
+
+        fun chip(label: String, selected: Boolean, enabled: Boolean = true, action: () -> Unit) = TextView(this).apply {
+            text = label
+            gravity = Gravity.CENTER
+            minHeight = dpi(44f)
+            setPadding(dpi(12f), 0, dpi(12f), 0)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextColor(when { !enabled -> Color.rgb(90, 104, 122); selected -> Color.rgb(17, 27, 41); else -> Color.rgb(173, 215, 255) })
+            background = GradientDrawable().apply {
+                cornerRadius = dpi(22f).toFloat()
+                setColor(if (selected) Color.rgb(173, 215, 255) else Color.rgb(28, 43, 62))
+            }
+            isEnabled = enabled
+            setOnClickListener { action() }
+        }
+        val gapParams = { LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dpi(8f) } }
+        companionColumn.addView(LinearLayout(this).apply {
+            setPadding(0, dpi(8f), 0, dpi(4f))
+            for ((label, kind) in listOf(R.string.eclipse_filter_all to null,
+                    R.string.eclipse_filter_solar to EclipseCatalog.Kind.SOLAR, R.string.eclipse_filter_lunar to EclipseCatalog.Kind.LUNAR)) {
+                addView(chip(getString(label), eclipseFilter == kind) { eclipseFilter = kind; showCompanionPanel("Eclipses") }, gapParams())
+            }
+        })
+        companionColumn.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dpi(4f), 0, dpi(4f))
+            addView(chip("‹ " + getString(R.string.eclipse_earlier), false, decade > 1900) {
+                eclipseDecade = decade - 10; showCompanionPanel("Eclipses")
+            }, gapParams())
+            addView(panelText(getString(R.string.eclipse_decade, decade.toString()), 17f).apply {
+                gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(chip(getString(R.string.eclipse_later) + " ›", false, decade < 2100) {
+                eclipseDecade = decade + 10; showCompanionPanel("Eclipses")
+            })
+        })
+        val dateFormat = SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMd"), locale)
+        for (e in all.filter { (eclipseFilter == null || it.kind == eclipseFilter) && yearOf(it.greatestMs) / 10 * 10 == decade }) {
+            val isNext = e === next
+            companionColumn.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                minimumHeight = dpi(56f)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dpi(6f), 0, dpi(6f))
+                isClickable = true
+                isFocusable = true
+                addView(panelText(buildString {
+                    append(dateFormat.format(Date(e.greatestMs))); append(" · "); append(EclipseExplorer.typeName(this@MainActivity, e))
+                    if (isNext) { append(" · "); append(getString(R.string.eclipse_next_badge)) }
+                }, 16f, if (isNext) Color.rgb(255, 210, 120) else Color.rgb(173, 215, 255)).apply { setPadding(0, 0, 0, 0) })
+                EclipseExplorer.summary(this@MainActivity, e, locale)?.let {
+                    addView(panelText(it, 13f, Color.rgb(170, 186, 204)).apply { setPadding(0, dpi(2f), 0, 0) })
+                }
+                setOnClickListener { closeCompanionPanel(); eclipseExplorer.enter(e) }
+            })
+        }
+        companionColumn.addView(panelText(getString(R.string.eclipse_credit), 12f, Color.rgb(140, 156, 176)))
     }
 
     private fun chooseExploreDate() {
@@ -1410,6 +1514,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startJourney(journey: Journey, restart: Boolean = false) {
+        eclipseExplorer.exit()
         journeyFeedback = null
         hideEventCard()
         val existing = journeyStore.active()
@@ -1698,6 +1803,7 @@ class MainActivity : AppCompatActivity() {
     // ------------------------------------------------------------------
 
     private fun onGlobeTapped(x: Float, y: Float) {
+        if (eclipseExplorer.onGlobeTap(x, y)) return
         if (handleIndicatorTap(x, y)) return
         if (openPanel == "Journey") return
         if (handleISSTap(x, y)) return
@@ -1745,6 +1851,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onGlobeHeld(x: Float, y: Float) {
+        if (eclipseExplorer.onGlobeTap(x, y)) return
         if (challengeKind != null || openPanel == "Journey") return
         val picked = globeView.renderer.pick(x, y, globeView.width, globeView.height)
         globeView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
@@ -2952,7 +3059,7 @@ class MainActivity : AppCompatActivity() {
     private fun closeTopLayer(): Boolean {
         when {
             onboardingOverlay.visibility == View.VISIBLE -> dismissOnboarding()
-            openPanel != null -> if (openPanel == "Notebook" || openPanel == "Guide" || openPanel == "Places") {
+            openPanel != null -> if (openPanel == "Notebook" || openPanel == "Guide" || openPanel == "Places" || openPanel == "Eclipses") {
                 showCompanionPanel("Explore")
             } else closeCompanionPanel()
             todayOverlay.visibility == View.VISIBLE -> hideToday()
@@ -2960,6 +3067,7 @@ class MainActivity : AppCompatActivity() {
             legendOverlay.visibility == View.VISIBLE -> hideLegend()
             challengeKind != null -> stopChallenge()
             eventCard.visibility == View.VISIBLE -> hideEventCard()
+            eclipseExplorer.active -> eclipseExplorer.exit()
             else -> return false
         }
         return true
@@ -2983,13 +3091,15 @@ class MainActivity : AppCompatActivity() {
 
     /** Persist the camera pose and cloud visibility so the app reopens as left. */
     private fun saveViewState() {
+        // While exploring an eclipse the camera is locked and the clock borrowed; keep what was there before.
+        val before = eclipseExplorer.before.takeIf { eclipseExplorer.active }
         prefs.edit()
-            .putFloat(PREF_CAM_AZ, globeView.camera.azimuth)
-            .putFloat(PREF_CAM_EL, globeView.camera.elevation)
-            .putFloat(PREF_CAM_DIST, globeView.camera.distance)
+            .putFloat(PREF_CAM_AZ, before?.azimuth ?: globeView.camera.azimuth)
+            .putFloat(PREF_CAM_EL, before?.elevation ?: globeView.camera.elevation)
+            .putFloat(PREF_CAM_DIST, before?.distance ?: globeView.camera.distance)
             .putInt(PREF_CLOUD_MODE, layers.cloudMode.ordinal)
-            .putBoolean("explore_time_active", globeView.sceneClock.isExploring)
-            .putLong("explore_time_ms", globeView.sceneClock.nowMs())
+            .putBoolean("explore_time_active", before?.exploring ?: globeView.sceneClock.isExploring)
+            .putLong("explore_time_ms", before?.timeMs ?: globeView.sceneClock.nowMs())
             .apply()
     }
 

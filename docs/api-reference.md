@@ -37,7 +37,11 @@ and text contexts accordingly; stable saved IDs/progress must survive the change
 | `stars/ConstellationRenderer.kt` | `init`, `draw(viewMatrix, projMatrix)`, `destroy`; 15 catalog-based constellations. |
 | `iss/ISSOrbitRenderer.kt` | `init`, `draw(viewMatrix, projectionMatrix, timeMs)`, `currentWorldPosition(timeMs)`, `destroy`; illustrative orbit and marker. |
 | `indicators/IndicatorRenderer.kt` | `init`, `onSurfaceChanged`, `draw(viewMatrix, projectionMatrix, timeMs)`, `destroy`; screen-space sky-body targets. |
-| `eclipse/EclipseDetector.kt` | `detect(timeMs): EclipseState`; approximate solar/lunar and near-alignment states. |
+| `astro/Ephemeris.kt` | `at(timeMs)`: true Sun and Moon positions in Earth radii; `sunDirection`, `moonDirection`. |
+| `eclipse/EclipseDetector.kt` | `detect(timeMs): EclipseState`; solar/lunar and near states from the shadow geometry. |
+| `eclipse/EclipseGeometry.kt` | `discOverlap`, `solarView`, `shadow`, `lunarShadow`, contacts, `localSolar`, `centralPath`. |
+| `eclipse/EclipseCatalog.kt` | `parse`, `all(open)`, `nextIndex`: NASA's 1900–2100 eclipse list. |
+| `eclipse/EclipseExplorer.kt` | `enter(eclipse)`, `exit()`, `onGlobeTap`: the eclipse mode UI. |
 | `render/TextureLoader.kt` | `load(context, resourceId, maxWidth, wrapS)` bounds decoded textures; `TextureQuality` selects surface limits. |
 
 All GPU creation/draw/destruction happens with the owning GL context current.

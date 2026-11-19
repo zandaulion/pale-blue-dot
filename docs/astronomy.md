@@ -13,41 +13,16 @@ Step 4: Equatorial → ECEF via GMST        [Greenwich Mean Sidereal Time]
 
 ---
 
-## Sun Position (`SunPosition.kt`)
+## Sun and Moon positions (`astro/Ephemeris.kt`)
 
-Simplified educational calculation via `calculate(timeMs)`, using an explicit UTC instant. Results are calculated without a global position cache.
-
-| Step | Formula |
-|------|---------|
-| Julian Date | `JD = 2440587.5 + epochMillis / 86400000` |
-| Days since J2000 | `n = JD − 2451545.0` |
-| Mean longitude | `L = 280.460° + 0.9856474° × n` |
-| Mean anomaly | `g = 357.528° + 0.9856003° × n` |
-| Ecliptic longitude | `λ = L + 1.915° sin g + 0.020° sin 2g` |
-| Obliquity | `ε = 23.44°` (fixed axial tilt in the implementation) |
-| Right Ascension | `RA = atan2(cos ε × sin λ, cos λ)` |
-| Declination | `Dec = asin(sin ε × sin λ)` |
-| GMST | `θ = 280.46061837° + 360.98564736629° × n` |
-| Hour angle | `HA = θ − RA` |
-| ECEF X/Y/Z | standard spherical → Cartesian |
-
----
-
-## Moon Position (`MoonPosition.kt`)
-
-Simplified educational calculation via `calculate(timeMs)`, using an explicit UTC instant. Results are calculated without a global position cache.
-
-Uses simplified lunar elements:
-
-| Element | Formula |
-|---------|---------|
-| Mean longitude | `L₀ = 218.316° + 13.176396° × n` |
-| Mean anomaly | `M = 134.963° + 13.064993° × n` |
-| Argument of latitude | `F = 93.272° + 13.229350° × n` |
-| Ecliptic longitude | `λ = L₀ + 6.289° sin M` |
-| Ecliptic latitude | `β = 5.128° sin F` |
-
-Then follows the same ecliptic → equatorial → ECEF conversion as the sun.
+`SunPosition.calculate(timeMs)` and `MoonPosition.calculate(timeMs)` return unit
+directions from `Ephemeris`, which wraps [Astronomy Engine](https://github.com/cosinekitty/astronomy)
+(MIT, vendored unchanged as `io/github/cosinekitty/astronomy/astronomy.kt`, upstream commit `865d3da`).
+The Sun uses truncated VSOP87 and the Moon a truncated ELP lunar theory, both well under an
+arcminute; ΔT, precession, nutation and aberration are included. Equator-of-date vectors are
+rotated into the Earth frame by Greenwich apparent sidereal time and kept in Earth equatorial
+radii, so the true distances are available for eclipse geometry. The latest instant is cached
+because every renderer in a frame asks for the same one.
 
 ---
 
@@ -75,21 +50,33 @@ The ribbon visualizes a complete canonical orbit with a model rotation applied t
 
 ---
 
-## Eclipse Detection (`EclipseDetector.kt`)
+## Eclipses (`eclipse/`)
 
-Eclipses are detected geometrically using the angular separation between the Sun and Moon as seen from Earth's center.
+The scene draws the Moon at 30 and the Sun at 80 Earth radii; eclipse shading ignores those
+and uses the true positions from `Ephemeris`.
 
-```
-sunDir  = normalize(sunEcef)
-moonDir = normalize(moonEcef)
-dot     = dot(sunDir, moonDir)
+- **Shared rule** — `discOverlap(r1, r2, d)` is the fraction of a disc of angular radius `r1`
+  hidden by one of radius `r2` at separation `d`. Seen from a point on Earth, the Moon hides the
+  Sun (solar); seen from a point on the Moon, Earth hides the Sun (lunar). The Earth and Moon
+  fragment shaders evaluate it per pixel (`EclipseShading.GLSL`), and only while a shadow is
+  actually near its target.
+- **Constants** — Sun radius 696,000 km (NASA's 959.63″ at 1 AU), Moon 1,737.4 km, and
+  Earth's shadow enlarged by 1/85 (Danjon), as in NASA's eclipse canon. Places sit on the
+  WGS 84 ellipsoid.
+- **Contacts** — `solarContacts` and `lunarContacts` find greatest eclipse by golden-section
+  search and the penumbral and umbral contacts by bisection. `localSolar` gives what one place
+  sees; `centralPath` traces the centre line and both limits of the path of totality or
+  annularity once a minute.
+- **Catalog** — `assets/eclipses_v1.tsv` lists the 913 eclipses from 1900 to 2100 (see
+  [data provenance](data-credits.md)). `EclipseGeometryTest` checks every one against it:
+  greatest eclipse within 20 s (in practice ≤ 15 s), gamma within 0.001, central duration
+  within 6 %, path width within 8 % or 4 km, and lunar magnitudes within 0.005.
+- **Detector** — `EclipseDetector.detect(timeMs)` reports a solar eclipse while the penumbra
+  touches Earth and a lunar one while the Moon is in the penumbra; "near" means within half an
+  Earth radius or one Moon diameter.
 
-Solar alignment (Moon on Sun side): dot > 0.9995  — bodies nearly aligned, Moon on Sun side
-Lunar alignment (Moon opposite Sun): dot < −0.9995 — bodies nearly anti-aligned
-Near-alignment warning: dot > 0.998 (solar) or dot < −0.998 (lunar)
-```
-
-`EclipseDetector.detect(timeMs)` returns a state during the GL frame; the Activity updates the native alignment label. These checks are approximate geometry, not precise eclipse prediction or local visibility calculations.
+Earth is a sphere in the shader (the ellipsoid moves shadows by at most ~20 km), and the
+sky close-up omits refraction.
 
 ---
 

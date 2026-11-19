@@ -294,7 +294,7 @@ For seasons, provide equator/tropics/polar-circle guides, a year timeline, and m
 
 Keep current observational layers clearly separate from simulated dates. Default to hiding event/cloud observations in explicit historical/future lessons, with a labelled option to restore the latest observations for comparison. Wallpaper, Today, and widgets remain on real time.
 
-Do not extend the existing approximate eclipse detector into a precise prediction feature. If eclipse illustrations appear in a lesson, label them as such and validate the chosen scene independently.
+Eclipse geometry is precise and tested against NASA's catalog (see [astronomy](astronomy.md)); lessons that show an eclipse should still state that Earth is drawn as a sphere and the sky close-up ignores refraction.
 
 ### 7.3 Guided journeys
 

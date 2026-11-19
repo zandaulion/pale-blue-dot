@@ -10,6 +10,9 @@ class AppSceneClock : SceneClock {
     @Volatile private var heldMs: Long? = null
     @Volatile private var playing = false
     @Volatile private var playStartedElapsed = 0L
+    /** Simulated milliseconds per real millisecond while playing. */
+    @Volatile var rate: Double = 1.0
+        private set
 
     val isExploring: Boolean get() = heldMs != null
     val isPlaying: Boolean get() = playing
@@ -17,7 +20,16 @@ class AppSceneClock : SceneClock {
     @Synchronized fun enter(timeMs: Long) {
         heldMs = timeMs
         playing = false
+        rate = 1.0
         offsetMs = 0L
+    }
+
+    @Synchronized fun setRate(value: Double) {
+        if (playing) {
+            heldMs = nowMs()
+            playStartedElapsed = android.os.SystemClock.elapsedRealtime()
+        }
+        rate = value
     }
 
     @Synchronized fun seek(timeMs: Long) {
@@ -35,12 +47,13 @@ class AppSceneClock : SceneClock {
     @Synchronized fun exit() {
         heldMs = null
         playing = false
+        rate = 1.0
         offsetMs = 0L
     }
 
     override fun nowMs(): Long {
         val held = heldMs ?: return System.currentTimeMillis() + offsetMs
-        return if (playing) held + (android.os.SystemClock.elapsedRealtime() - playStartedElapsed) else held
+        return if (playing) held + ((android.os.SystemClock.elapsedRealtime() - playStartedElapsed) * rate).toLong() else held
     }
 }
 

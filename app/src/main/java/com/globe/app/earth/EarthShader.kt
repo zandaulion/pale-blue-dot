@@ -2,6 +2,7 @@ package com.globe.app.earth
 
 import android.opengl.GLES30
 import android.util.Log
+import com.globe.app.eclipse.EclipseShading
 
 /**
  * Compiles and links the GLSL shaders used for Earth rendering.
@@ -29,6 +30,9 @@ class EarthShader {
     var uShowTerminatorLoc: Int = -1; private set
     var uShowAuroraLoc: Int = -1; private set
     var uTimeLoc: Int = -1; private set
+    var uEclipseLoc: Int = -1; private set
+    var uSunPositionLoc: Int = -1; private set
+    var uMoonPositionLoc: Int = -1; private set
 
     // ------------------------------------------------------------------
     // Public API
@@ -76,6 +80,9 @@ class EarthShader {
         uShowTerminatorLoc = GLES30.glGetUniformLocation(program, "uShowTerminator")
         uShowAuroraLoc = GLES30.glGetUniformLocation(program, "uShowAurora")
         uTimeLoc = GLES30.glGetUniformLocation(program, "uTime")
+        uEclipseLoc = GLES30.glGetUniformLocation(program, "uEclipse")
+        uSunPositionLoc = GLES30.glGetUniformLocation(program, "uSunPosition")
+        uMoonPositionLoc = GLES30.glGetUniformLocation(program, "uMoonPosition")
     }
 
     // ------------------------------------------------------------------
@@ -180,9 +187,12 @@ uniform float uCloudOpacity;  // overall cloud layer opacity (0.0–1.0)
 uniform float uShowTerminator; // 1.0 = draw terminator line, 0.0 = off
 uniform float uShowAurora;    // 1.0 = draw aurora zones, 0.0 = off
 uniform float uTime;          // elapsed seconds for aurora animation
+uniform float uEclipse;       // 1.0 while the Moon's penumbra reaches Earth
+uniform vec3 uSunPosition;    // true Sun position, Earth radii
+uniform vec3 uMoonPosition;   // true Moon position, Earth radii
 
 out vec4 fragColor;
-
+${EclipseShading.GLSL}
 void main() {
     vec3 normal = normalize(vWorldNormal);
     vec3 sunDir = normalize(uSunDirection);
@@ -190,10 +200,28 @@ void main() {
     // ---- Day / night lighting ------------------------------------------
     float NdotL = dot(normal, sunDir);
 
+    // ---- Solar eclipse: how much of the Sun the Moon hides from here ----
+    float hidden = 0.0;
+    float umbraEdge = 0.0;
+    float penumbraEdge = 0.0;
+    if (uEclipse > 0.5) {
+        vec3 toSun = uSunPosition - normal;
+        vec3 toMoon = uMoonPosition - normal;
+        float rs = asin(${EclipseShading.SUN_RADIUS} / length(toSun));
+        float rm = asin(${EclipseShading.MOON_RADIUS} / length(toMoon));
+        float sep = angleBetween(toSun, toMoon);
+        hidden = discOverlap(rs, rm, sep);
+        float w = 1.5 * fwidth(sep);
+        umbraEdge = 1.0 - smoothstep(0.0, w, abs(sep - abs(rm - rs)));
+        penumbraEdge = 1.0 - smoothstep(0.0, w, abs(sep - (rs + rm)));
+    }
+    float sunlight = 1.0 - hidden;
+
     // Smooth terminator: map the [-0.15, 0.15] band around the day/night
     // boundary to a [0, 1] blend factor.  Outside that band the value
     // saturates to 0 or 1, giving a gentle transition.
-    float dayFactor = smoothstep(-0.15, 0.15, NdotL);
+    // City lights show through only in the deepest shadow.
+    float dayFactor = smoothstep(-0.15, 0.15, NdotL) * smoothstep(0.0, 0.08, sunlight);
 
     // The mesh maps u=0 to the -X axis (Greenwich in the sun calculation),
     // but the standard equirectangular texture has Greenwich at u=0.5.
@@ -206,7 +234,8 @@ void main() {
     // Night side: show city lights at full brightness.
     // Day side:   lit by diffuse sunlight (clamped to avoid harsh shadows).
     float diffuse = max(NdotL, 0.0);
-    vec3 litDay   = dayColor * (0.1 + 0.9 * diffuse);   // subtle ambient
+    float eclipseDim = mix(0.12, 1.0, sunlight);
+    vec3 litDay   = dayColor * (0.1 + 0.9 * diffuse) * eclipseDim;   // subtle ambient
 
     vec3 surface = mix(nightColor, litDay, dayFactor);
 
@@ -215,7 +244,7 @@ void main() {
     float cloudAlpha = texture(uCloudTexture, cloudUV).r * uCloudOpacity;
 
     // Clouds are white, lit by the sun on the day side, faintly visible at night
-    float cloudBrightness = mix(0.06, 0.1 + 0.9 * diffuse, dayFactor);
+    float cloudBrightness = mix(0.06, (0.1 + 0.9 * diffuse) * eclipseDim, dayFactor);
     vec3 cloudColor = vec3(cloudBrightness);
 
     // Clouds also obscure city lights underneath
@@ -238,6 +267,12 @@ void main() {
         float terminator = 1.0 - smoothstep(0.0, 0.018, abs(NdotL));
         vec3 terminatorColor = vec3(1.0, 0.6, 0.15); // warm amber
         finalColor = mix(finalColor, terminatorColor, terminator * 0.8);
+    }
+
+    // ---- Eclipse shadow outlines -----------------------------------------
+    if (uEclipse > 0.5 && NdotL > 0.0) {
+        finalColor = mix(finalColor, vec3(0.55, 0.7, 0.9), penumbraEdge * 0.35);
+        finalColor = mix(finalColor, vec3(1.0, 0.75, 0.3), umbraEdge * 0.85);
     }
 
     // ---- Aurora zones ---------------------------------------------------

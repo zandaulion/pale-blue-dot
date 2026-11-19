@@ -18,7 +18,7 @@ namespace: `com.globe.app`.
 | [Architecture Decisions](../ARCHITECTURE.md) | Rendering, shared data, localization, and audio rationale |
 | [Architecture](architecture.md) | Packages, ownership, threads, and data flows |
 | [Rendering Pipeline](rendering-pipeline.md) | Frame order, GL state, surfaces, and Moon outline |
-| [Astronomy](astronomy.md) | Sun, Moon, ISS, daylight, and approximate alignment calculations |
+| [Astronomy](astronomy.md) | Sun, Moon, ISS, daylight, and eclipse calculations |
 | [Live Data](live-data.md) | NASA/USGS feeds, cache ownership, freshness, and failures |
 | [API Reference](api-reference.md) | Key implementation entry points and lifecycle requirements |
 | [Build & Release](build-release.md) | Toolchain, signing, validation, and APK handling |
