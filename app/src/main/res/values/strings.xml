@@ -825,6 +825,7 @@
     <string name="eclipse_summary_lunar_total">Totality lasts %1$s</string>
     <string name="eclipse_summary_lunar_partial">Partly in Earth\'s shadow for %1$s</string>
     <string name="eclipse_summary_penumbral">A faint dimming for %1$s</string>
+    <string name="eclipse_seconds">%1$d s</string>
     <string name="eclipse_minutes_seconds">%1$d min %2$d s</string>
     <string name="eclipse_hours_minutes">%1$d h %2$d min</string>
     <string name="eclipse_credit" translatable="false">Eclipse Predictions by Fred Espenak (NASA\'s GSFC)</string>
@@ -854,6 +855,7 @@
     <string name="eclipse_close">Leave the eclipse</string>
     <string name="eclipse_timeline_description">Eclipse timeline. Drag to move through the eclipse.</string>
     <string name="eclipse_observer_hint">Drag the pin or tap the globe to stand anywhere.</string>
+    <string name="eclipse_lunar_space_hint">Tap Sky to choose where on Earth you watch from.</string>
     <string name="eclipse_observer_pin">Your viewpoint</string>
     <string name="eclipse_observer_near">near %1$s</string>
     <string name="eclipse_here_sun_covered">Here: %1$s of the Sun covered · Sun %2$d° up</string>

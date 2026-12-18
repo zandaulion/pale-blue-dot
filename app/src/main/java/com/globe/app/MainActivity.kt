@@ -1413,7 +1413,8 @@ class MainActivity : AppCompatActivity() {
         companionColumn.addView(panelText(getString(R.string.eclipse_list_intro), 15f))
         val locale = AppLanguage.locale(this)
         val all = EclipseCatalog.all { assets.open(EclipseCatalog.ASSET) }
-        val next = all[EclipseCatalog.nextIndex(all, System.currentTimeMillis())]
+        val filtered = all.filter { eclipseFilter == null || it.kind == eclipseFilter }
+        val next = filtered[EclipseCatalog.nextIndex(filtered, System.currentTimeMillis())]
         val yearOf = { ms: Long -> Calendar.getInstance().apply { timeInMillis = ms }.get(Calendar.YEAR) }
         val decade = eclipseDecade ?: (yearOf(next.greatestMs) / 10 * 10)
 
@@ -1453,7 +1454,7 @@ class MainActivity : AppCompatActivity() {
             })
         })
         val dateFormat = SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMd"), locale)
-        for (e in all.filter { (eclipseFilter == null || it.kind == eclipseFilter) && yearOf(it.greatestMs) / 10 * 10 == decade }) {
+        for (e in filtered.filter { yearOf(it.greatestMs) / 10 * 10 == decade }) {
             val isNext = e === next
             companionColumn.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL

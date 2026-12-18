@@ -123,7 +123,7 @@ class EclipseExplorer(
         addView(timeline, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52f).toInt()))
         addView(LinearLayout(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
-            val jumpStart = button("⏮") { seek(contacts.firstOrNull()?.timeMs ?: rangeStart) }
+            val jumpStart = button("⏮\uFE0E") { seek(contacts.firstOrNull()?.timeMs ?: rangeStart) }
                 .apply { contentDescription = activity.getString(R.string.eclipse_jump_start) }
             val jumpMax = button(activity.getString(R.string.eclipse_mark_greatest)) { seek(greatest()) }
                 .apply { contentDescription = activity.getString(R.string.eclipse_jump_greatest) }
@@ -193,10 +193,9 @@ class EclipseExplorer(
         clock.setRate(SPEEDS[speedIndex] * 60.0)
         globe.renderer.showIndicators = false
         globe.renderer.showIss = false
+        skyCard.visibility = View.GONE
         cam.lock = lockFor(e, clock.nowMs())
-        val shadow = EclipseGeometry.shadow(Ephemeris.at(e.greatestMs))
-        cam.restore(0f, if (solar) Math.toDegrees(asin(shadow.gamma.coerceIn(-0.9, 0.9))).toFloat() * 0.8f else 0f,
-            if (solar) 4.2f else 3.2f)
+        framePose(e)
         globe.renderer.beforeFrame = { t -> eclipse?.let { globe.camera.lock = lockFor(it, t) } }
         globe.dragHandle = pinHandle
 
@@ -280,6 +279,8 @@ class EclipseExplorer(
     private fun setSky(value: Boolean) {
         sky = value
         skyCard.visibility = if (sky) View.VISIBLE else View.GONE
+        // Lunar Sky turns the camera to the half of Earth facing the Moon, where the pin is chosen.
+        eclipse?.takeIf { it.kind == Kind.LUNAR }?.let { framePose(it) }
         updateViewButton()
         layout()
         update()
@@ -309,7 +310,7 @@ class EclipseExplorer(
         val t = clock.nowMs()
         if (clock.isPlaying && t >= rangeEnd) { clock.setPlaying(false); clock.seek(rangeEnd) }
         timeline.setTime(t)
-        playButton.text = if (clock.isPlaying) "⏸" else "▶"
+        playButton.text = if (clock.isPlaying) "⏸\uFE0E" else "▶\uFE0E"
         playButton.contentDescription = activity.getString(if (clock.isPlaying) R.string.eclipse_pause else R.string.eclipse_play)
         speedButton.text = activity.getString(R.string.eclipse_speed, SPEEDS[speedIndex])
         speedButton.contentDescription = activity.getString(R.string.eclipse_speed_description, SPEEDS[speedIndex])
@@ -328,7 +329,11 @@ class EclipseExplorer(
                 else activity.getString(R.string.eclipse_here_moon_up, altitude.roundToInt())
             if (sky) skyView.showLunar(EclipseGeometry.lunarShadow(bodies), lunarTrack, altitude >= -0.5)
         }
-        local.text = localSummary ?: if (e.kind == Kind.SOLAR) activity.getString(R.string.eclipse_here_working) else activity.getString(R.string.eclipse_observer_hint)
+        local.text = localSummary ?: activity.getString(when {
+            e.kind == Kind.SOLAR -> R.string.eclipse_here_working
+            sky -> R.string.eclipse_observer_hint
+            else -> R.string.eclipse_lunar_space_hint
+        })
         updatePin()
         host.onEclipseTimeChanged()
     }
@@ -344,15 +349,39 @@ class EclipseExplorer(
         pin.invalidate()
     }
 
-    /** Camera target and viewing direction: Earth from the Sun's side, or the Moon from Earth's side. */
+    /**
+     * Camera target and viewing direction: Earth from the Sun's side (solar), Earth from the
+     * Moon's side (lunar Sky view, to place the pin), or the Moon from Earth's side (lunar Space view).
+     */
     private fun lockFor(e: Eclipse, t: Long): OrbitCamera.Lock {
-        return if (e.kind == Kind.SOLAR) {
-            val s = Ephemeris.sunDirection(t)
+        return if (e.kind == Kind.SOLAR || sky) {
+            val s = if (e.kind == Kind.SOLAR) Ephemeris.sunDirection(t) else Ephemeris.moonDirection(t)
             OrbitCamera.Lock(floatArrayOf(0f, 0f, 0f), floatArrayOf(-s[0], -s[1], -s[2]))
         } else {
             val m = Ephemeris.moonDirection(t)
             OrbitCamera.Lock(floatArrayOf(m[0] * MoonGuide.DISTANCE, m[1] * MoonGuide.DISTANCE, m[2] * MoonGuide.DISTANCE), m)
         }
+    }
+
+    /**
+     * Starting angles for the current view. Solar: aim at the point of greatest eclipse, so the
+     * shadow crosses the middle of the view even when it falls near Earth's limb. Lunar: the Moon
+     * whole in view, or Earth centred under the Moon.
+     */
+    private fun framePose(e: Eclipse) {
+        val cam = globe.camera
+        if (e.kind == Kind.LUNAR) {
+            cam.restore(0f, 0f, if (sky) 4.2f else 8f)
+            return
+        }
+        val toSun = Ephemeris.at(e.greatestMs).sun
+        val f = EclipseGeometry.unit(toSun)
+        val right = EclipseGeometry.unit(EclipseGeometry.cross(EclipseGeometry.scale(f, -1.0), doubleArrayOf(0.0, 1.0, 0.0)))
+        val up = EclipseGeometry.cross(right, EclipseGeometry.scale(f, -1.0))
+        val d = EclipseGeometry.unit(EclipseGeometry.surfacePoint(e.lat, e.lon))
+        val el = Math.toDegrees(asin(EclipseGeometry.dot(d, up).coerceIn(-1.0, 1.0)))
+        val az = Math.toDegrees(kotlin.math.atan2(EclipseGeometry.dot(d, right), EclipseGeometry.dot(d, f)))
+        cam.restore(az.toFloat(), el.toFloat(), 4.2f)
     }
 
     // ------------------------------------------------------ background work
@@ -545,8 +574,11 @@ class EclipseExplorer(
 
         fun duration(context: android.content.Context, ms: Long): String {
             val s = (ms / 1000).toInt()
-            return if (s >= 3600) context.getString(R.string.eclipse_hours_minutes, s / 3600, (s % 3600) / 60)
-            else context.getString(R.string.eclipse_minutes_seconds, s / 60, s % 60)
+            return when {
+                s >= 3600 -> context.getString(R.string.eclipse_hours_minutes, s / 3600, (s % 3600) / 60)
+                s >= 60 -> context.getString(R.string.eclipse_minutes_seconds, s / 60, s % 60)
+                else -> context.getString(R.string.eclipse_seconds, s)
+            }
         }
 
         /** One line describing how long or how deep an eclipse is, from the catalog. */

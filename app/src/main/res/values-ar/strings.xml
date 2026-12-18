@@ -824,6 +824,7 @@
     <string name="eclipse_summary_lunar_total">تدوم الكلية %1$s</string>
     <string name="eclipse_summary_lunar_partial">داخل ظل الأرض جزئيًا لمدة %1$s</string>
     <string name="eclipse_summary_penumbral">خفوت طفيف لمدة %1$s</string>
+    <string name="eclipse_seconds">%1$d ث</string>
     <string name="eclipse_minutes_seconds">%1$d د %2$d ث</string>
     <string name="eclipse_hours_minutes">%1$d س %2$d د</string>
     <string name="eclipse_phase_before">قبل الكسوف</string>
@@ -852,6 +853,7 @@
     <string name="eclipse_close">الخروج من الكسوف</string>
     <string name="eclipse_timeline_description">الخط الزمني للكسوف. اسحب للتنقل خلاله.</string>
     <string name="eclipse_observer_hint">اسحب الدبوس أو المس الكرة الأرضية لتقف في أي مكان.</string>
+    <string name="eclipse_lunar_space_hint">المس «السماء» لتختار من أين على الأرض تشاهد.</string>
     <string name="eclipse_observer_pin">موضع رؤيتك</string>
     <string name="eclipse_observer_near">قرب %1$s</string>
     <string name="eclipse_here_sun_covered">هنا: %1$s من الشمس مغطّى · الشمس على ارتفاع %2$d°</string>

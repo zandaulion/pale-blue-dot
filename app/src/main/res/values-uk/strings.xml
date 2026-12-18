@@ -824,6 +824,7 @@
     <string name="eclipse_summary_lunar_total">Повна фаза триває %1$s</string>
     <string name="eclipse_summary_lunar_partial">Частково в тіні Землі протягом %1$s</string>
     <string name="eclipse_summary_penumbral">Ледь помітне потемніння протягом %1$s</string>
+    <string name="eclipse_seconds">%1$d с</string>
     <string name="eclipse_minutes_seconds">%1$d хв %2$d с</string>
     <string name="eclipse_hours_minutes">%1$d год %2$d хв</string>
     <string name="eclipse_phase_before">До затемнення</string>
@@ -852,6 +853,7 @@
     <string name="eclipse_close">Вийти із затемнення</string>
     <string name="eclipse_timeline_description">Шкала затемнення. Перетягуйте, щоб рухатися затемненням.</string>
     <string name="eclipse_observer_hint">Перетягніть позначку або торкніться глобуса, щоб стати будь-де.</string>
+    <string name="eclipse_lunar_space_hint">Торкніться «Небо», щоб вибрати, звідки на Землі ви спостерігаєте.</string>
     <string name="eclipse_observer_pin">Ваше місце спостереження</string>
     <string name="eclipse_observer_near">біля %1$s</string>
     <string name="eclipse_here_sun_covered">Тут: закрито %1$s Сонця · Сонце на висоті %2$d°</string>

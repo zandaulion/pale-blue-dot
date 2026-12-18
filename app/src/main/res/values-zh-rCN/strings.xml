@@ -824,6 +824,7 @@
     <string name="eclipse_summary_lunar_total">全食持续 %1$s</string>
     <string name="eclipse_summary_lunar_partial">部分进入地球影子 %1$s</string>
     <string name="eclipse_summary_penumbral">轻微变暗 %1$s</string>
+    <string name="eclipse_seconds">%1$d 秒</string>
     <string name="eclipse_minutes_seconds">%1$d 分 %2$d 秒</string>
     <string name="eclipse_hours_minutes">%1$d 小时 %2$d 分</string>
     <string name="eclipse_phase_before">食尚未开始</string>
@@ -852,6 +853,7 @@
     <string name="eclipse_close">退出食的观看</string>
     <string name="eclipse_timeline_description">食的时间轴。拖动可在整个过程中前后移动。</string>
     <string name="eclipse_observer_hint">拖动标记或点按地球，即可站在任何地方。</string>
+    <string name="eclipse_lunar_space_hint">点按“天空”，选择你在地球上的观看地点。</string>
     <string name="eclipse_observer_pin">你的观测位置</string>
     <string name="eclipse_observer_near">%1$s附近</string>
     <string name="eclipse_here_sun_covered">此处：太阳被遮住 %1$s · 太阳高度 %2$d°</string>

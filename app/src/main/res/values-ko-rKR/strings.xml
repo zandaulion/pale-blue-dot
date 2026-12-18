@@ -824,6 +824,7 @@
     <string name="eclipse_summary_lunar_total">개기 %1$s 지속</string>
     <string name="eclipse_summary_lunar_partial">%1$s 동안 지구 그림자에 일부 들어감</string>
     <string name="eclipse_summary_penumbral">%1$s 동안 살짝 어두워짐</string>
+    <string name="eclipse_seconds">%1$d초</string>
     <string name="eclipse_minutes_seconds">%1$d분 %2$d초</string>
     <string name="eclipse_hours_minutes">%1$d시간 %2$d분</string>
     <string name="eclipse_phase_before">식 시작 전</string>
@@ -852,6 +853,7 @@
     <string name="eclipse_close">식 보기 종료</string>
     <string name="eclipse_timeline_description">식 타임라인. 드래그해서 식의 진행을 따라가세요.</string>
     <string name="eclipse_observer_hint">핀을 드래그하거나 지구본을 탭해 원하는 곳에 서 보세요.</string>
+    <string name="eclipse_lunar_space_hint">지구 어디에서 볼지 고르려면 하늘을 탭하세요.</string>
     <string name="eclipse_observer_pin">내 관측 위치</string>
     <string name="eclipse_observer_near">%1$s 근처</string>
     <string name="eclipse_here_sun_covered">여기서는: 태양의 %1$s 가려짐 · 태양 고도 %2$d°</string>

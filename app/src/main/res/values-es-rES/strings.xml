@@ -824,6 +824,7 @@
     <string name="eclipse_summary_lunar_total">La totalidad dura %1$s</string>
     <string name="eclipse_summary_lunar_partial">En parte dentro de la sombra de la Tierra durante %1$s</string>
     <string name="eclipse_summary_penumbral">Un leve oscurecimiento durante %1$s</string>
+    <string name="eclipse_seconds">%1$d s</string>
     <string name="eclipse_minutes_seconds">%1$d min %2$d s</string>
     <string name="eclipse_hours_minutes">%1$d h %2$d min</string>
     <string name="eclipse_phase_before">Antes del eclipse</string>
@@ -852,6 +853,7 @@
     <string name="eclipse_close">Salir del eclipse</string>
     <string name="eclipse_timeline_description">Línea de tiempo del eclipse. Arrastra para recorrer el eclipse.</string>
     <string name="eclipse_observer_hint">Arrastra el marcador o toca el globo para situarte en cualquier lugar.</string>
+    <string name="eclipse_lunar_space_hint">Toca Cielo para elegir desde dónde de la Tierra lo miras.</string>
     <string name="eclipse_observer_pin">Tu punto de vista</string>
     <string name="eclipse_observer_near">cerca de %1$s</string>
     <string name="eclipse_here_sun_covered">Aquí: %1$s del Sol cubierto · Sol a %2$d°</string>

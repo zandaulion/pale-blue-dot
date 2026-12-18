@@ -824,6 +824,7 @@
     <string name="eclipse_summary_lunar_total">पूर्णता %1$s तक रहती है</string>
     <string name="eclipse_summary_lunar_partial">%1$s तक आंशिक रूप से पृथ्वी की छाया में</string>
     <string name="eclipse_summary_penumbral">%1$s तक हल्का धुंधलापन</string>
+    <string name="eclipse_seconds">%1$d सेकंड</string>
     <string name="eclipse_minutes_seconds">%1$d मिनट %2$d सेकंड</string>
     <string name="eclipse_hours_minutes">%1$d घंटे %2$d मिनट</string>
     <string name="eclipse_phase_before">ग्रहण से पहले</string>
@@ -852,6 +853,7 @@
     <string name="eclipse_close">ग्रहण से बाहर निकलें</string>
     <string name="eclipse_timeline_description">ग्रहण की समयरेखा। ग्रहण में आगे-पीछे जाने के लिए खींचें।</string>
     <string name="eclipse_observer_hint">कहीं भी खड़े होने के लिए पिन खींचें या ग्लोब पर टैप करें।</string>
+    <string name="eclipse_lunar_space_hint">पृथ्वी पर कहां से देखना है, चुनने के लिए आकाश पर टैप करें।</string>
     <string name="eclipse_observer_pin">आपका स्थान</string>
     <string name="eclipse_observer_near">%1$s के पास</string>
     <string name="eclipse_here_sun_covered">यहां: सूर्य का %1$s ढका · सूर्य %2$d° ऊपर</string>

@@ -89,14 +89,17 @@ class EclipseSkyView(context: Context) : View(context) {
             canvas.drawCircle(cx, cy, rs * 3.2f, fill)
             fill.shader = null
         } else {
+            // Soft glow around the bright Sun
+            val glow = (90 * (1 - dark)).toInt()
+            fill.shader = RadialGradient(cx, cy, rs * 1.7f, intArrayOf(Color.argb(glow, 255, 240, 200), Color.TRANSPARENT),
+                floatArrayOf(rs / (rs * 1.7f), 1f), Shader.TileMode.CLAMP)
+            canvas.drawCircle(cx, cy, rs * 1.7f, fill)
+            fill.shader = null
             fill.shader = RadialGradient(cx, cy, rs,
                 intArrayOf(Color.rgb(255, 252, 235), Color.rgb(255, 230, 160), Color.rgb(242, 170, 80)),
                 floatArrayOf(0f, 0.75f, 1f), Shader.TileMode.CLAMP)
             canvas.drawCircle(cx, cy, rs, fill)
             fill.shader = null
-            // Faint glow around the bright Sun
-            fill.color = Color.argb((60 * (1 - dark)).toInt(), 255, 240, 200)
-            canvas.drawCircle(cx, cy, rs * 1.25f, fill)
         }
         fill.color = mix(Color.rgb(22, 26, 36), night, dark)
         canvas.drawCircle(mx, my, rm, fill)

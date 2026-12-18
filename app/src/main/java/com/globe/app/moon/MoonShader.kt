@@ -99,7 +99,7 @@ void main() {
         // Sunlight bent through Earth's atmosphere turns the umbra copper red,
         // darker toward the shadow's centre.
         float depth = clamp((re - rs - sep) / (re - rs), 0.0, 1.0);
-        umbraGlow = vec3(0.62, 0.24, 0.10) * (0.42 - 0.24 * depth) * (1.0 - smoothstep(0.0, 0.06, sunlight));
+        umbraGlow = vec3(0.62, 0.24, 0.10) * (0.75 - 0.35 * depth) * (1.0 - smoothstep(0.0, 0.06, sunlight));
         umbraEdge = 1.0 - smoothstep(0.0, 1.5 * fwidth(sep), abs(sep - (re - rs)));
     }
 

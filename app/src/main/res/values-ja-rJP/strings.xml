@@ -824,6 +824,7 @@
     <string name="eclipse_summary_lunar_total">皆既は%1$s続く</string>
     <string name="eclipse_summary_lunar_partial">%1$sのあいだ地球の影に一部入る</string>
     <string name="eclipse_summary_penumbral">%1$sのあいだわずかに暗くなる</string>
+    <string name="eclipse_seconds">%1$d秒</string>
     <string name="eclipse_minutes_seconds">%1$d分%2$d秒</string>
     <string name="eclipse_hours_minutes">%1$d時間%2$d分</string>
     <string name="eclipse_phase_before">食の前</string>
@@ -852,6 +853,7 @@
     <string name="eclipse_close">食の表示を終了</string>
     <string name="eclipse_timeline_description">食のタイムライン。ドラッグして食の進行をたどります。</string>
     <string name="eclipse_observer_hint">ピンをドラッグするか地球儀をタップして、好きな場所に立てます。</string>
+    <string name="eclipse_lunar_space_hint">地球のどこから見るかを選ぶには「空」をタップします。</string>
     <string name="eclipse_observer_pin">あなたの観測地点</string>
     <string name="eclipse_observer_near">%1$s付近</string>
     <string name="eclipse_here_sun_covered">ここでは：太陽の%1$sが隠れている・太陽の高度%2$d°</string>

@@ -824,6 +824,7 @@
     <string name="eclipse_summary_lunar_total">Totalität dauert %1$s</string>
     <string name="eclipse_summary_lunar_partial">%1$s teilweise im Erdschatten</string>
     <string name="eclipse_summary_penumbral">Eine schwache Verdunkelung für %1$s</string>
+    <string name="eclipse_seconds">%1$d s</string>
     <string name="eclipse_minutes_seconds">%1$d Min. %2$d s</string>
     <string name="eclipse_hours_minutes">%1$d Std. %2$d Min.</string>
     <string name="eclipse_phase_before">Vor der Finsternis</string>
@@ -852,6 +853,7 @@
     <string name="eclipse_close">Finsternis verlassen</string>
     <string name="eclipse_timeline_description">Zeitleiste der Finsternis. Ziehen, um dich durch die Finsternis zu bewegen.</string>
     <string name="eclipse_observer_hint">Zieh die Nadel oder tippe auf den Globus, um überall zu stehen.</string>
+    <string name="eclipse_lunar_space_hint">Tippe auf Himmel, um zu wählen, von wo auf der Erde du zusiehst.</string>
     <string name="eclipse_observer_pin">Dein Standort</string>
     <string name="eclipse_observer_near">bei %1$s</string>
     <string name="eclipse_here_sun_covered">Hier: %1$s der Sonne bedeckt · Sonne %2$d° hoch</string>
