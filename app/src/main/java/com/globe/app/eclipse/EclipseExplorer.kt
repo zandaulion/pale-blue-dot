@@ -310,7 +310,7 @@ class EclipseExplorer(
         val t = clock.nowMs()
         if (clock.isPlaying && t >= rangeEnd) { clock.setPlaying(false); clock.seek(rangeEnd) }
         timeline.setTime(t)
-        playButton.text = if (clock.isPlaying) "⏸\uFE0E" else "▶\uFE0E"
+        playButton.text = if (clock.isPlaying) "❚❚" else "▶\uFE0E"
         playButton.contentDescription = activity.getString(if (clock.isPlaying) R.string.eclipse_pause else R.string.eclipse_play)
         speedButton.text = activity.getString(R.string.eclipse_speed, SPEEDS[speedIndex])
         speedButton.contentDescription = activity.getString(R.string.eclipse_speed_description, SPEEDS[speedIndex])
