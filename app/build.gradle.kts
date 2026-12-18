@@ -32,6 +32,13 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // Release code under its own ID, so it installs next to the store version for testing.
+        create("beta") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+            matchingFallbacks += listOf("release")
+        }
     }
 
     compileOptions {

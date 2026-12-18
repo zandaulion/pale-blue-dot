@@ -29,8 +29,6 @@ object ShareManager {
     private const val PLAY_URL =
         "https://play.google.com/store/apps/details?id=com.zandaulion.palebluedot"
 
-    /** Must match the `android:authorities` in AndroidManifest.xml (applicationId + ".fileprovider"). */
-    private const val FILE_PROVIDER_AUTHORITY = "com.zandaulion.palebluedot.fileprovider"
 
     private const val SHARE_DIR = "share"
     private const val SHARE_FILE = "pale_blue_dot.jpg"
@@ -62,7 +60,8 @@ object ShareManager {
         FileOutputStream(file).use { out ->
             bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
         }
-        FileProvider.getUriForFile(activity, FILE_PROVIDER_AUTHORITY, file)
+        // Matches `${applicationId}.fileprovider` in the manifest, so beta builds share too.
+        FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
     } catch (e: Exception) {
         null
     }
