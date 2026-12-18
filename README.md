@@ -45,7 +45,8 @@ uninstalling deletes its locally saved places, notebook, and progress.
 - **Cloud modes** — choose off, generated clouds, or NASA satellite-derived clouds in Layers.
 - **Earth events** — tap markers for earthquakes, volcanoes, wildfires, and severe storms to see their titles, ages, and explanations written for kids.
 - **Sky and space** — 16,000 procedural stars, a Milky Way band, 15 constellations using J2000 star positions, the Sun and Moon, and an illustrative ISS orbit. A thin outline and translated label make new Moons and small crescents visible without lighting their dark surface. Tap the Sun/Moon indicator arrows to bring those bodies into view, or tap the ISS marker for an explanation.
-- **Visual effects** — animated aurora zones and approximate solar/lunar eclipse alignment alerts.
+- **Eclipse explorer** — Explore → Solar and lunar eclipses lists every eclipse from 1900 to 2100. Pick one and move through it: the Moon's shadow crosses Earth with the path of totality drawn, or the Moon turns copper in Earth's shadow. Drag a pin anywhere to see the Sun or Moon from that spot in the Sky view.
+- **Visual effects** — animated aurora zones and eclipse alerts from the real shadow geometry.
 - **Places and Field notebook** — save a named point from the globe or an offline city catalog, set its time zone and primary place, and keep existing discoveries, completed journeys, and saved event observations on-device.
 - **Today and Earth Today widget** — see the Moon, local daylight at a chosen place, a recent attributed event when available, and a short prompt. Each home-screen widget can choose its own place.
 - **Live wallpaper** — configure Whole Earth, Night Lights, or Earth's Horizon, preview it, and launch Android's apply flow.
@@ -80,7 +81,7 @@ The scene combines downloaded observations with calculated and illustrative elem
 | Sun and Moon | Simplified astronomical calculations driven by the simulated clock. |
 | ISS | A simplified circular orbit with fixed orbital parameters and precession, rather than a live position feed or updated TLE data. |
 | Auroras and background stars | Procedural visuals. Constellation lines and their star markers use catalog coordinates. |
-| Eclipse alerts | Approximate alignment checks between Sun and Moon directions, rather than precise eclipse predictions or local visibility calculations. |
+| Eclipses | Shadows and contact times match NASA's catalog to seconds (tested for all 913 eclipses from 1900 to 2100). Earth is drawn as a sphere, so shadows on the globe can be off by up to ~20 km; the sky close-up ignores refraction. |
 
 Cloud and event fetches run through a shared background repository. The processed cloud image and versioned event feeds are cached locally, and stale cached feeds remain labelled when refreshes fail. Rendering surfaces re-upload cached data without starting their own downloads.
 
@@ -146,7 +147,7 @@ Sources live in `app/src/main/java/com/globe/app/`:
 | `stars/` | Procedural starfield and constellation rendering |
 | `iss/` | Simplified ISS orbit and marker rendering |
 | `events/` | NASA/USGS providers, event markers, and screen-to-globe picking |
-| `eclipse/` | Approximate Sun–Earth–Moon alignment detection |
+| `astro/`, `eclipse/` | Precise Sun and Moon positions; eclipse catalog, geometry, shading and explorer |
 | `indicators/` | Screen-space Sun and Moon indicator arrows |
 | `kids/` | Discoveries, challenges, daily facts, Moon phase, parental gate, narration text cleanup, and offline Talia playback |
 | `AppLanguage.kt` | Persisted app locale, system locale integration, and localized contexts |
@@ -171,7 +172,7 @@ Each frame snapshots the simulated time, updates the camera, and draws:
 7. ISS orbit and marker
 8. Sun and Moon indicator arrows
 
-The renderer then checks eclipse alignment and reports changes to the UI. Native Android views display controls and learning overlays above the OpenGL surface.
+The renderer then shades any eclipse shadow, checks for eclipses and reports changes to the UI. Native Android views display controls and learning overlays above the OpenGL surface.
 
 ### Assets and dependencies
 

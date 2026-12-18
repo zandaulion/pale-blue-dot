@@ -1,6 +1,7 @@
 package com.globe.app.moon
 
 import android.opengl.GLES30
+import com.globe.app.eclipse.EclipseShading
 
 /**
  * Shader for rendering the Moon as a lit sphere.
@@ -19,6 +20,9 @@ class MoonShader {
     var uOutlineStrengthLoc: Int = -1; private set
     var uViewportLoc: Int = -1; private set
     var uOutlineWidthLoc: Int = -1; private set
+    var uEclipseLoc: Int = -1; private set
+    var uSunPositionLoc: Int = -1; private set
+    var uMoonPositionLoc: Int = -1; private set
 
     val VERTEX_SOURCE = """#version 300 es
 precision highp float;
@@ -63,9 +67,12 @@ uniform vec3 uSunDirection;
 uniform sampler2D uMoonTexture;
 uniform bool uOutlinePass;
 uniform float uOutlineStrength;
+uniform float uEclipse;       // 1.0 while the Moon is in or near Earth's penumbra
+uniform vec3 uSunPosition;    // true Sun position, Earth radii
+uniform vec3 uMoonPosition;   // true Moon centre, Earth radii
 
 out vec4 fragColor;
-
+${EclipseShading.GLSL}
 void main() {
     if (uOutlinePass) {
         // Neutral UI stroke: no glow, texture, or simulated sunlight.
@@ -78,11 +85,32 @@ void main() {
     float NdotL = dot(normal, sunDir);
     float diffuse = max(NdotL, 0.0);
 
-    // Subtle ambient so the dark side isn't fully black
-    float lighting = 0.03 + 0.97 * diffuse;
+    // ---- Lunar eclipse: how much of the Sun Earth hides from this point ----
+    float sunlight = 1.0;
+    vec3 umbraGlow = vec3(0.0);
+    float umbraEdge = 0.0;
+    if (uEclipse > 0.5) {
+        vec3 point = uMoonPosition + normal * ${EclipseShading.MOON_RADIUS};
+        vec3 toSun = uSunPosition - point;
+        float rs = asin(${EclipseShading.SUN_RADIUS} / length(toSun));
+        float re = asin(${EclipseShading.EARTH_SHADOW_RADIUS} / length(point));
+        float sep = angleBetween(toSun, -point);
+        sunlight = 1.0 - discOverlap(rs, re, sep);
+        // Sunlight bent through Earth's atmosphere turns the umbra copper red,
+        // darker toward the shadow's centre.
+        float depth = clamp((re - rs - sep) / (re - rs), 0.0, 1.0);
+        umbraGlow = vec3(0.62, 0.24, 0.10) * (0.75 - 0.35 * depth) * (1.0 - smoothstep(0.0, 0.06, sunlight));
+        umbraEdge = 1.0 - smoothstep(0.0, 1.5 * fwidth(sep), abs(sep - (re - rs)));
+    }
 
-    vec3 baseColor = texture(uMoonTexture, vTexCoord).rgb;
-    fragColor = vec4(baseColor * lighting, 1.0);
+    // Subtle ambient so the dark side isn't fully black
+    float lighting = 0.03 + 0.97 * diffuse * sunlight;
+
+    // The mesh runs westward like Earth's, so flip u to keep the Moon unmirrored.
+    vec3 baseColor = texture(uMoonTexture, vec2(0.5 - vTexCoord.x, vTexCoord.y)).rgb;
+    vec3 color = baseColor * (lighting + umbraGlow * diffuse);
+    color = mix(color, vec3(1.0, 0.75, 0.3), umbraEdge * 0.5 * step(0.0, NdotL));
+    fragColor = vec4(color, 1.0);
 }
 """
 
@@ -114,6 +142,9 @@ void main() {
         uOutlineStrengthLoc = GLES30.glGetUniformLocation(programId, "uOutlineStrength")
         uViewportLoc = GLES30.glGetUniformLocation(programId, "uViewport")
         uOutlineWidthLoc = GLES30.glGetUniformLocation(programId, "uOutlineWidth")
+        uEclipseLoc = GLES30.glGetUniformLocation(programId, "uEclipse")
+        uSunPositionLoc = GLES30.glGetUniformLocation(programId, "uSunPosition")
+        uMoonPositionLoc = GLES30.glGetUniformLocation(programId, "uMoonPosition")
     }
 
     fun destroy() {

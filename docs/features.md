@@ -13,7 +13,7 @@
 | Sun/Moon arrows | Bring either body into view; the Moon camera framing lifts its disk above Earth |
 | ISS | Tappable illustrative orbit and marker, using a simplified orbit rather than a live feed |
 | Auroras | Optional procedural polar glow, not a forecast |
-| Eclipse alerts | Approximate Sun/Moon alignment checks, not precise local eclipse predictions |
+| Eclipse explorer | Every eclipse from 1900 to 2100; shadow on the globe or the Moon, path of totality, and a sky close-up from any point |
 | Latitude guides | Equator, tropics and polar circles share a persisted Layers switch; independent of simulated time and journey steps |
 | Plate boundaries | Offline PB2002-derived layer, optional in Layers |
 | Places | Occluded pins for manually saved points and city-catalog selections; no GPS access |

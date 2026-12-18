@@ -29,6 +29,8 @@ import com.globe.app.places.PlacePinsRenderer
 import com.globe.app.places.SavedPlace
 import com.globe.app.sun.SunRenderer
 import com.globe.app.eclipse.EclipseDetector
+import com.globe.app.eclipse.EclipsePathRenderer
+import com.globe.app.eclipse.EclipseShading
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
@@ -59,6 +61,7 @@ class GlobeRenderer(
     private val placePinsRenderer = PlacePinsRenderer()
     private val plateBoundariesRenderer = PlateBoundariesRenderer(context)
     private val latitudeGuidesRenderer = LatitudeGuidesRenderer()
+    val eclipsePathRenderer = EclipsePathRenderer()
     private var allEvents: List<EarthEventsProvider.Event> = emptyList()
     private var layerSettings: LayerSettings? = null
     @Volatile var showConstellations = true
@@ -104,6 +107,7 @@ class GlobeRenderer(
         placePinsRenderer.init()
         plateBoundariesRenderer.init()
         latitudeGuidesRenderer.init()
+        eclipsePathRenderer.init()
         // Re-upload CPU data after GL context recreation. Network requests are owned by EarthRepository.
         earthEventsRenderer.setEvents(allEvents.filter { layerSettings?.enabled(it.type) != false })
         EarthRepository.get(context).copyCloudResult()?.let { setCloudResult(it) }
@@ -151,6 +155,11 @@ class GlobeRenderer(
             viewMatrix, projectionMatrix, surfaceWidth, surfaceHeight
         )
 
+        // Eclipse shadows use the true Sun and Moon distances, not the scene's.
+        val eclipse = EclipseShading.at(timeMs)
+        earthRenderer.eclipse = eclipse
+        moonRenderer.eclipse = eclipse
+
         // 1. Stars — drawn first as background (handles its own GL state)
         if (showStars) starsRenderer.draw(viewMatrix, projectionMatrix)
 
@@ -166,6 +175,9 @@ class GlobeRenderer(
         // 4. Earth — pass current camera matrices, then draw
         earthRenderer.setMatrices(viewMatrix, projectionMatrix, camPos)
         earthRenderer.onDrawFrame(timeMs)
+
+        // 4b. Path of totality or annularity while exploring an eclipse
+        eclipsePathRenderer.draw(viewMatrix, projectionMatrix)
 
         // 5. Earthquake/volcano markers — pulsing dots on the globe
         if (showEvents) earthEventsRenderer.draw(viewMatrix, projectionMatrix)
@@ -234,6 +246,7 @@ class GlobeRenderer(
 
     /** Must be called on the owning GL thread while its context is current. */
     fun release() {
+        eclipsePathRenderer.destroy()
         placePinsRenderer.destroy()
         plateBoundariesRenderer.destroy()
         latitudeGuidesRenderer.destroy()

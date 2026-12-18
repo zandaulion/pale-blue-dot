@@ -10,6 +10,10 @@ The offline layer is a simplified derivative of Peter Bird's PB2002 plate-bounda
 
 Sunrise/sunset uses the [NOAA approximation](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) with a 90.833° apparent zenith. The daylight readout is approximate and can differ with local horizon and atmospheric conditions.
 
+## Eclipse catalog
+
+`app/src/main/assets/eclipses_v1.tsv` (SHA-256 `9E66E4E3B33D69F8FFB765AA81EA9648194ED59FC7CB9624FC7BCEB85C86E1A4`) holds the 454 solar and 459 lunar eclipses from 1900 to 2100. `tools/generate_eclipse_catalog.py` builds it from NASA's catalogs, downloaded 2026-11-19 from `https://eclipse.gsfc.nasa.gov/SEcat5/` and `/LEcat5/`: `SE1801-1900.html` `FAD2174DD56B9C663DB73975A83BEDC1136A4BB3A79248F6FF0FCAB9F51A848F`, `SE1901-2000.html` `1DAF90D8B3F1763A09B45CC0D838150FC09EDBEF711FE1BE80F2E0C0D8F6D5FF`, `SE2001-2100.html` `A9C08F5B4B51D5C85CCFA18D8BFCCD98EC8A7D93F06E2D40691943B4105ACF9E`, `LE1801-1900.html` `56BE857A3C5C7088D2CC8F6370684EBABC61BB97B3209EE13602C9F1173CCE34`, `LE1901-2000.html` `972E37819EC3F8E8B3F48FD38A06984636F6733812A1FA2557E25600D2204532`, `LE2001-2100.html` `0F640913669A640418F05C173CEA0BDECA194FCAC6B5B196B6B9AB1B08122792`. Times are converted from TD to UTC with NASA's ΔT. NASA permits reproduction with the acknowledgment "Eclipse Predictions by Fred Espenak (NASA's GSFC)", which the eclipse list shows.
+
 ## Localized content and narration
 
 `places/CityNames.kt` maps stable catalog IDs to Android string resources for all

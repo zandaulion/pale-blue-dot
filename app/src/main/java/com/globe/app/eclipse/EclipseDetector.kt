@@ -1,22 +1,14 @@
 package com.globe.app.eclipse
 
-import com.globe.app.earth.SunPosition
-import com.globe.app.moon.MoonPosition
+import com.globe.app.astro.Ephemeris
 
 /**
- * Detects solar and lunar eclipse conditions based on the alignment
- * of sun and moon direction vectors as seen from Earth.
- *
- * - Solar eclipse: sun and moon directions nearly identical (dot ≈ +1)
- * - Lunar eclipse: sun and moon directions nearly opposite (dot ≈ -1)
+ * Reports whether an eclipse is happening, from the real shadow geometry:
+ * the Moon's penumbra on Earth (solar) or the Moon inside Earth's penumbra
+ * (lunar). "Near" means the shadow passes within half an Earth radius
+ * (solar) or one Moon diameter (lunar) of touching.
  */
 object EclipseDetector {
-
-    /** Tight threshold for declaring a full eclipse (~1.8°). */
-    private const val ECLIPSE_THRESHOLD = 0.9995f
-
-    /** Relaxed threshold for "near eclipse" warning (~3.6°). */
-    private const val NEAR_ECLIPSE_THRESHOLD = 0.998f
 
     enum class EclipseState {
         NONE,
@@ -26,26 +18,25 @@ object EclipseDetector {
         LUNAR
     }
 
-    /**
-     * Computes the current eclipse state by taking the dot product
-     * of the sun and moon direction vectors.
-     *
-     * Call this every frame from the GL thread.
-     */
+    /** Call this every frame from the GL thread. */
     fun detect(timeMs: Long): EclipseState {
-        val sunDir = SunPosition.calculate(timeMs)
-        val moonDir = MoonPosition.calculate(timeMs)
-
-        val dot = sunDir[0] * moonDir[0] +
-                  sunDir[1] * moonDir[1] +
-                  sunDir[2] * moonDir[2]
-
+        val bodies = Ephemeris.at(timeMs)
+        val sunDot = EclipseGeometry.dot(bodies.sun, bodies.moon)
+        if (sunDot > 0) {
+            val shadow = EclipseGeometry.shadow(bodies)
+            val margin = kotlin.math.abs(shadow.gamma) - 1.0 - shadow.penumbraRadius
+            return when {
+                margin < 0 -> EclipseState.SOLAR
+                margin < 0.5 -> EclipseState.NEAR_SOLAR
+                else -> EclipseState.NONE
+            }
+        }
+        val lunar = EclipseGeometry.lunarShadow(bodies)
+        val margin = lunar.offset - lunar.penumbraRadius - lunar.moonRadius
         return when {
-            dot > ECLIPSE_THRESHOLD       -> EclipseState.SOLAR
-            dot > NEAR_ECLIPSE_THRESHOLD   -> EclipseState.NEAR_SOLAR
-            dot < -ECLIPSE_THRESHOLD       -> EclipseState.LUNAR
-            dot < -NEAR_ECLIPSE_THRESHOLD  -> EclipseState.NEAR_LUNAR
-            else                           -> EclipseState.NONE
+            margin < 0 -> EclipseState.LUNAR
+            margin < 2 * lunar.moonRadius -> EclipseState.NEAR_LUNAR
+            else -> EclipseState.NONE
         }
     }
 }

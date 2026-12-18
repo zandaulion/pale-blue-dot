@@ -36,6 +36,16 @@ class GlobeSurfaceView(
     private var isTapCandidate = false
     private var isDragGesture = false
 
+    /** A screen-space handle (the eclipse observer pin) that can take a one-finger drag instead of the camera. */
+    interface DragHandle {
+        fun claims(x: Float, y: Float): Boolean
+        fun moveTo(x: Float, y: Float)
+        fun release()
+    }
+
+    var dragHandle: DragHandle? = null
+    private var handleDragging = false
+
     init {
         // Request OpenGL ES 3.0 context
         setEGLContextClientVersion(3)
@@ -67,6 +77,16 @@ class GlobeSurfaceView(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         scaleDetector.onTouchEvent(event)
         gestureDetector.onTouchEvent(event)
+
+        if (handleDragging || (event.actionMasked == MotionEvent.ACTION_DOWN && dragHandle?.claims(event.x, event.y) == true)) {
+            handleDragging = when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                    dragHandle?.moveTo(event.x, event.y); true
+                }
+                else -> { dragHandle?.release(); false }
+            }
+            return true
+        }
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
