@@ -41,6 +41,9 @@ class OrbitCamera {
 
     @Volatile var lock: Lock? = null
 
+    /** Off while exploring an eclipse, so the globe holds still under the moving shadow. */
+    @Volatile var idleSpin: Boolean = true
+
     // Idle auto-rotation
     @Volatile private var lastInteractionMs: Long = System.currentTimeMillis()
     private var lastUpdateNanos: Long = 0L
@@ -121,7 +124,7 @@ class OrbitCamera {
         }
 
         // Idle auto-rotation — gentle spin once the user has been still a while
-        if (lock == null && !reduceMotion && System.currentTimeMillis() - lastInteractionMs > IDLE_DELAY_MS) {
+        if (lock == null && idleSpin && !reduceMotion && System.currentTimeMillis() - lastInteractionMs > IDLE_DELAY_MS) {
             azimuth += AUTO_ROTATE_SPEED * frames
         }
     }

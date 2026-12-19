@@ -34,7 +34,6 @@ import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.Executors
 import kotlin.math.abs
-import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -90,7 +89,15 @@ class EclipseExplorer(
     private val title = text(17f, Color.WHITE).apply { typeface = Typeface.DEFAULT_BOLD }
     // Phase and time on separate lines: one ticking line would wrap and unwrap as it changes.
     private val phase = text(14f, Color.rgb(255, 225, 160)).apply { minLines = 2 }
-    private val here = text(14f, Color.WHITE)
+    private val here = text(14f, Color.WHITE).apply {
+        // Tapping where you stand brings the pin back to the middle of the view.
+        setOnClickListener {
+            if (eclipse?.kind == Kind.SOLAR || sky) {
+                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                centerOnPin(globe.camera.distance)
+            }
+        }
+    }
     private val local = text(13f, Color.rgb(190, 205, 222))
     private val timeline = EclipseTimelineView(activity)
     private val playButton = button("") { togglePlay() }
@@ -199,6 +206,7 @@ class EclipseExplorer(
         framePose(e)
         globe.renderer.beforeFrame = { t -> eclipse?.let { globe.camera.lock = lockFor(it, t) } }
         globe.dragHandle = pinHandle
+        cam.idleSpin = false
 
         layer.visibility = View.VISIBLE
         updateViewButton()
@@ -217,6 +225,7 @@ class EclipseExplorer(
         globe.renderer.beforeFrame = null
         globe.dragHandle = null
         globe.camera.lock = null
+        globe.camera.idleSpin = true
         globe.renderer.setFraming(0f, 0f)
         globe.renderer.eclipsePathRenderer.setPath(emptyList())
         globe.renderer.showIndicators = true
@@ -351,38 +360,25 @@ class EclipseExplorer(
     }
 
     /**
-     * Camera target and viewing direction: Earth from the Sun's side (solar), Earth from the
-     * Moon's side (lunar Sky view, to place the pin), or the Moon from Earth's side (lunar Space view).
+     * Only the lunar Space view follows a moving body (the Moon, seen from Earth's side). Views of
+     * Earth hold still with the globe, so the pin stays put while the shadow moves across it.
      */
-    private fun lockFor(e: Eclipse, t: Long): OrbitCamera.Lock {
-        return if (e.kind == Kind.SOLAR || sky) {
-            val s = if (e.kind == Kind.SOLAR) Ephemeris.sunDirection(t) else Ephemeris.moonDirection(t)
-            OrbitCamera.Lock(floatArrayOf(0f, 0f, 0f), floatArrayOf(-s[0], -s[1], -s[2]))
-        } else {
-            val m = Ephemeris.moonDirection(t)
-            OrbitCamera.Lock(floatArrayOf(m[0] * MoonGuide.DISTANCE, m[1] * MoonGuide.DISTANCE, m[2] * MoonGuide.DISTANCE), m)
-        }
+    private fun lockFor(e: Eclipse, t: Long): OrbitCamera.Lock? {
+        if (e.kind == Kind.SOLAR || sky) return null
+        val m = Ephemeris.moonDirection(t)
+        return OrbitCamera.Lock(floatArrayOf(m[0] * MoonGuide.DISTANCE, m[1] * MoonGuide.DISTANCE, m[2] * MoonGuide.DISTANCE), m)
     }
 
-    /**
-     * Starting angles for the current view. Solar: aim at the point of greatest eclipse, so the
-     * shadow crosses the middle of the view even when it falls near Earth's limb. Lunar: the Moon
-     * whole in view, or Earth centred under the Moon.
-     */
+    /** Starting angles for the current view: the whole Moon, or the globe centred on the pin. */
     private fun framePose(e: Eclipse) {
-        val cam = globe.camera
-        if (e.kind == Kind.LUNAR) {
-            cam.restore(0f, 0f, if (sky) 4.2f else 8f)
-            return
-        }
-        val toSun = Ephemeris.at(e.greatestMs).sun
-        val f = EclipseGeometry.unit(toSun)
-        val right = EclipseGeometry.unit(EclipseGeometry.cross(EclipseGeometry.scale(f, -1.0), doubleArrayOf(0.0, 1.0, 0.0)))
-        val up = EclipseGeometry.cross(right, EclipseGeometry.scale(f, -1.0))
-        val d = EclipseGeometry.unit(EclipseGeometry.surfacePoint(e.lat, e.lon))
-        val el = Math.toDegrees(asin(EclipseGeometry.dot(d, up).coerceIn(-1.0, 1.0)))
-        val az = Math.toDegrees(kotlin.math.atan2(EclipseGeometry.dot(d, right), EclipseGeometry.dot(d, f)))
-        cam.restore(az.toFloat(), el.toFloat(), 4.2f)
+        if (e.kind == Kind.LUNAR && !sky) globe.camera.restore(0f, 0f, 8f) else centerOnPin(4.2f)
+    }
+
+    /** Turn the still globe so the pin faces the camera (the same angles as OrbitCamera.flyTo). */
+    private fun centerOnPin(distance: Float) {
+        val lonRad = Math.toRadians(lon)
+        val az = Math.toDegrees(kotlin.math.atan2(-cos(lonRad), sin(lonRad)))
+        globe.camera.restore(az.toFloat(), lat.toFloat(), distance)
     }
 
     // ------------------------------------------------------ background work
