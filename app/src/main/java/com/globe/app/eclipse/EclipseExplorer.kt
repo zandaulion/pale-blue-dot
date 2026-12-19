@@ -88,7 +88,8 @@ class EclipseExplorer(
     // ---------------------------------------------------------------- views
 
     private val title = text(17f, Color.WHITE).apply { typeface = Typeface.DEFAULT_BOLD }
-    private val phase = text(14f, Color.rgb(255, 225, 160))
+    // Phase and time on separate lines: one ticking line would wrap and unwrap as it changes.
+    private val phase = text(14f, Color.rgb(255, 225, 160)).apply { minLines = 2 }
     private val here = text(14f, Color.WHITE)
     private val local = text(13f, Color.rgb(190, 205, 222))
     private val timeline = EclipseTimelineView(activity)
@@ -478,7 +479,7 @@ class EclipseExplorer(
             offset < 0 -> activity.getString(R.string.eclipse_before_greatest, duration(activity, -offset))
             else -> activity.getString(R.string.eclipse_after_greatest, duration(activity, offset))
         }
-        return "${activity.getString(name)} · $relative"
+        return "${activity.getString(name)}\n$relative"
     }
 
     private fun percent(value: Double): String = NumberFormat.getPercentInstance(host.locale()).format(value)
