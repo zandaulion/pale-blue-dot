@@ -66,8 +66,11 @@ class EclipseSkyView(context: Context) : View(context) {
         val cx = w / 2; val cy = h / 2
         val scale = min(w, h) * 0.2f / v.sunRadius.toFloat()
         val up = v.sunAltitudeDeg > -0.5
-        // The sky darkens sharply only in the last few percent before totality.
-        val dark = if (up) v.obscuration.pow(6.0).toFloat() else 1f
+        // The sky dims steadily as the Sun is covered and turns to night at totality.
+        val dark = when {
+            !up || v.isTotal -> 1f
+            else -> 0.85f * v.obscuration.pow(1.5).toFloat()
+        }
         val day = Color.rgb(64, 118, 182); val night = Color.rgb(7, 11, 26)
         canvas.drawColor(mix(day, night, dark))
 
@@ -112,6 +115,8 @@ class EclipseSkyView(context: Context) : View(context) {
             canvas.clipPath(clip)
             canvas.drawCircle(mx, my, rm, fill)
             canvas.restore()
+            // A faint outline shows where the rest of the Moon is.
+            canvas.drawCircle(mx, my, rm, dashed)
         }
         if (!up) {
             fill.color = Color.argb(150, 5, 8, 18)
