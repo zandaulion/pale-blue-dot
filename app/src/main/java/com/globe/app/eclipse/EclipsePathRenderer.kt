@@ -25,7 +25,8 @@ class EclipsePathRenderer {
     fun setPath(samples: List<EclipseGeometry.PathSample>) {
         val center = segments(samples.map { it.center })
         val limits = segments(samples.map { it.limitA }) + segments(samples.map { it.limitB })
-        pending.set((center + limits) to center.size / 3)
+        // Second value: how many of the floats belong to the centre line.
+        pending.set((center + limits) to center.size)
     }
 
     /** Line segments between consecutive known points, slightly above the surface. */
