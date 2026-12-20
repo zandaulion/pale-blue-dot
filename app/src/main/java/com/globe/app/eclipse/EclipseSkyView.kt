@@ -102,7 +102,17 @@ class EclipseSkyView(context: Context) : View(context) {
             fill.shader = null
         }
         fill.color = mix(Color.rgb(22, 26, 36), night, dark)
-        canvas.drawCircle(mx, my, rm, fill)
+        if (v.isTotal) {
+            // At totality the Moon is a silhouette against the corona.
+            canvas.drawCircle(mx, my, rm, fill)
+        } else {
+            // In daylight the Moon is lost in the sky: only the part over the Sun shows.
+            canvas.save()
+            clip.reset(); clip.addCircle(cx, cy, rs, Path.Direction.CW)
+            canvas.clipPath(clip)
+            canvas.drawCircle(mx, my, rm, fill)
+            canvas.restore()
+        }
         if (!up) {
             fill.color = Color.argb(150, 5, 8, 18)
             canvas.drawRect(0f, 0f, w, h, fill)
