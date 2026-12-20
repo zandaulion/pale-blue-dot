@@ -1,0 +1,83 @@
+<en-US>
+New: Explore → Solar and lunar eclipses, every eclipse from 1900 to 2100.
+Watch the Moon's shadow cross Earth along the path of totality, or the Moon turn copper in Earth's shadow.
+Drag the pin anywhere and tap Sky to see the eclipse from there, as the sky darkens.
+The Sun and Moon are placed more precisely, and the Moon now shows its true face.
+</en-US>
+
+<de-DE>
+Neu: Entdecken → Sonnen- und Mondfinsternisse, jede Finsternis von 1900 bis 2100.
+Sieh, wie der Mondschatten entlang der Totalitätszone über die Erde zieht oder der Mond im Erdschatten kupferrot wird.
+Zieh die Nadel an einen beliebigen Ort und tippe auf Himmel, um die Finsternis von dort zu sehen, während der Himmel dunkler wird.
+Sonne und Mond stehen jetzt genauer, und der Mond zeigt sein echtes Gesicht.
+</de-DE>
+
+<es-ES>
+Novedad: Explorar → Eclipses de Sol y de Luna, todos los eclipses de 1900 a 2100.
+Mira cómo la sombra de la Luna cruza la Tierra por la franja de totalidad, o cómo la Luna se vuelve cobriza en la sombra de la Tierra.
+Arrastra el marcador a cualquier lugar y toca Cielo para ver el eclipse desde allí mientras el cielo se oscurece.
+El Sol y la Luna se sitúan con más precisión, y la Luna muestra su verdadera cara.
+</es-ES>
+
+<fr-FR>
+Nouveau : Explorer → Éclipses de Soleil et de Lune, toutes les éclipses de 1900 à 2100.
+Regarde l’ombre de la Lune traverser la Terre le long de la bande de totalité, ou la Lune prendre une teinte cuivrée dans l’ombre de la Terre.
+Fais glisser le repère n’importe où et touche Ciel pour voir l’éclipse depuis cet endroit, pendant que le ciel s’assombrit.
+Le Soleil et la Lune sont placés plus précisément, et la Lune montre son vrai visage.
+</fr-FR>
+
+<ar>
+جديد: استكشاف ← كسوف الشمس وخسوف القمر، كل كسوف وخسوف من 1900 إلى 2100.
+شاهد ظل القمر يعبر الأرض على طول مسار الكسوف الكلي، أو القمر يصبح نحاسي اللون في ظل الأرض.
+اسحب الدبوس إلى أي مكان والمس «السماء» لترى الكسوف من هناك بينما تُظلم السماء.
+صار موضعا الشمس والقمر أدق، ويُظهر القمر الآن وجهه الحقيقي.
+</ar>
+
+<hi-IN>
+नया: खोजें → सूर्य और चंद्र ग्रहण, 1900 से 2100 तक का हर ग्रहण।
+देखें कि चंद्रमा की छाया पूर्णता के रास्ते पर पृथ्वी को कैसे पार करती है, या पृथ्वी की छाया में चंद्रमा तांबे जैसा लाल कैसे हो जाता है।
+पिन को कहीं भी खींचें और आकाश पर टैप करें, ताकि अंधेरे होते आकाश के साथ वहां से ग्रहण दिखे।
+सूर्य और चंद्रमा अब ज़्यादा सटीक जगह पर हैं, और चंद्रमा अपना असली चेहरा दिखाता है।
+</hi-IN>
+
+<ja-JP>
+新機能：「探検」→「日食と月食」で、1900年から2100年までのすべての日食・月食を見られます。
+月の影が皆既帯に沿って地球を横切るようすや、地球の影の中で月が赤銅色に染まるようすを観察できます。
+ピンを好きな場所へドラッグし「空」をタップすると、空が暗くなっていくなかで、その場所から見た食を見られます。
+太陽と月の位置がより正確になり、月は本当の顔を地球に向けるようになりました。
+</ja-JP>
+
+<ko-KR>
+새 기능: 탐색 → 일식과 월식에서 1900년부터 2100년까지의 모든 식을 볼 수 있습니다.
+달의 그림자가 개기식 경로를 따라 지구를 가로지르는 모습과, 지구 그림자 속에서 달이 구릿빛으로 변하는 모습을 보세요.
+핀을 원하는 곳으로 끌고 하늘을 탭하면, 하늘이 어두워지는 가운데 그곳에서 본 식을 볼 수 있습니다.
+태양과 달의 위치가 더 정확해졌고, 달이 실제 앞면을 보여 줍니다.
+</ko-KR>
+
+<pt-BR>
+Novidade: Explorar → Eclipses do Sol e da Lua, todos os eclipses de 1900 a 2100.
+Veja a sombra da Lua cruzar a Terra pela faixa de totalidade, ou a Lua ficar cor de cobre na sombra da Terra.
+Arraste o marcador para qualquer lugar e toque em Céu para ver o eclipse de lá, enquanto o céu escurece.
+O Sol e a Lua estão posicionados com mais precisão, e a Lua mostra sua face verdadeira.
+</pt-BR>
+
+<ro>
+Nou: Explorează → Eclipse de Soare și de Lună, toate eclipsele din 1900 până în 2100.
+Privește umbra Lunii traversând Pământul pe drumul totalității sau Luna devenind arămie în umbra Pământului.
+Trage marcajul oriunde și atinge Cer ca să vezi eclipsa de acolo, în timp ce cerul se întunecă.
+Soarele și Luna sunt poziționate mai precis, iar Luna își arată adevărata față.
+</ro>
+
+<uk>
+Нове: Дослідження → Сонячні та місячні затемнення, усі затемнення з 1900 до 2100 року.
+Дивіться, як тінь Місяця перетинає Землю смугою повної фази або як Місяць стає мідно-червоним у тіні Землі.
+Перетягніть позначку будь-куди й торкніться «Небо», щоб побачити затемнення звідти, поки небо темнішає.
+Сонце й Місяць тепер розташовані точніше, а Місяць показує своє справжнє обличчя.
+</uk>
+
+<zh-CN>
+新功能：探索 → 日食和月食，涵盖 1900 年至 2100 年的每一次日食和月食。
+观看月球的影子沿全食带掠过地球，或月球在地球影子里变成铜红色。
+把标记拖到任何地方，点按“天空”，就能在天色渐暗中从那里观看这次食。
+太阳和月球的位置更精确，月球也以真实的一面朝向地球。
+</zh-CN>

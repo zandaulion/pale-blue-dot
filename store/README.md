@@ -15,11 +15,12 @@ Notes for this release (max 500 characters)
 ```
 
 Historical numbered files describe their original releases. Keep them unchanged.
-[3.11.txt](release-notes/3.11.txt) contains draft Play notes in all 12 app
-languages for version 3.11/code 13. The app and notes have not been uploaded to
-Play. [unreleased.md](release-notes/unreleased.md) holds changes after 3.11.
+[3.12.txt](release-notes/3.12.txt) contains draft Play notes in all 12 app
+languages for version 3.12/code 14, the eclipse explorer release. Before it,
+3.11/code 13 was published as a GitHub APK; neither has been uploaded to Play.
+[unreleased.md](release-notes/unreleased.md) holds changes after 3.12.
 
-The 3.11 notes have a `<locale>` block for each of the app's 12 languages.
+The 3.12 notes have a `<locale>` block for each of the app's 12 languages.
 Translation and pronunciation still need independent native-speaker review.
 The app's bundled languages do not automatically localize the store listing;
 the translated listing text must be added separately in Play Console.
@@ -47,7 +48,8 @@ build, including its language and independent voice settings and touch-and-hold 
 | 3.8 | 10 | Target Android 16 (API 36) to satisfy Play's target-API policy |
 | 3.9 | 11 | Earth Today widget, live wallpaper (parallax, Material You colors), saved places with a 303-city offline catalog and time-zone suggestions, guided journeys, Field notebook, plate boundaries, explore time/seasons; lower texture memory for widget and wallpaper |
 | 3.10 | 12 | Full widget Earth background with readable overlays and responsive layouts; wallpaper location selection from saved places or city search, remembered viewpoints, expandable framing controls, and an always-visible preview button |
-| 3.11 (prepared; not uploaded) | 13 | 12-language interface and optional offline Talia narration; new Moon guide, compact journey cards, independent latitude guides, and quieter discovery cards |
+| 3.11 (GitHub APK; not uploaded to Play) | 13 | 12-language interface and optional offline Talia narration; new Moon guide, compact journey cards, independent latitude guides, and quieter discovery cards |
+| 3.12 (prepared; not uploaded) | 14 | Eclipse explorer for every solar and lunar eclipse from 1900 to 2100, with the path of totality, a sky close-up from any point, and precise Sun and Moon positions |
 
 ## Screenshots
 
