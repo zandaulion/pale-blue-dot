@@ -5,7 +5,7 @@ In Play Console, add each language under Main store listing → Manage translati
 then copy only the text below each field heading. Google Play limits the name to
 30 characters, short description to 80, and full description to 4,000. Have a
 native speaker review translations before publication. This copy describes the
-prepared 3.11 release and has not been uploaded to Play.
+3.12 release (eclipse explorer).
 
 ## en-US
 
@@ -29,7 +29,8 @@ EXPLORE EARTH
 TRAVEL THROUGH TIME AND SPACE
 • Move the clock up to 24 hours forward or back, or choose a date within a year to compare the seasons. Return to now with one tap.
 • Look beyond Earth at stars, the Milky Way, 15 constellations, the Sun and Moon. A thin outline and label help you find an unlit new Moon or small crescent.
-• Explore an illustrated ISS orbit and approximate Sun–Moon alignment alerts.
+• Explore an illustrated ISS orbit.
+• Explore every solar and lunar eclipse from 1900 to 2100. Watch the Moon's shadow cross Earth along the path of totality, or the Moon turn copper in Earth's shadow. Drag a pin anywhere to see the eclipse in the sky from there.
 
 LEARN YOUR WAY
 • Follow guided journeys about sunrise, the Ring of Fire and the seasons. Collect discoveries in a Field notebook and try find-it challenges.
@@ -67,7 +68,8 @@ ENTDECKE DIE ERDE
 REISE DURCH ZEIT UND RAUM
 • Verschiebe die Zeit um bis zu 24 Stunden vor oder zurück oder wähle ein Datum innerhalb eines Jahres, um die Jahreszeiten zu vergleichen.
 • Entdecke Sterne, Milchstraße, 15 Sternbilder, Sonne und Mond. Eine feine Umrandung mit Beschriftung zeigt dir den unbeleuchteten Neumond oder eine schmale Sichel.
-• Sieh eine veranschaulichte ISS-Umlaufbahn und ungefähre Hinweise auf Sonne-Mond-Konstellationen.
+• Sieh eine veranschaulichte ISS-Umlaufbahn.
+• Erkunde jede Sonnen- und Mondfinsternis von 1900 bis 2100. Sieh, wie der Mondschatten entlang der Totalitätszone über die Erde zieht oder der Mond im Erdschatten kupferrot wird. Zieh eine Nadel an einen beliebigen Ort und sieh die Finsternis am Himmel von dort aus.
 
 LERNE AUF DEINE ART
 • Folge geführten Reisen zu Sonnenaufgang, Pazifischem Feuerring und Jahreszeiten. Sammle Entdeckungen im Feldnotizbuch und löse Suchaufgaben.
@@ -105,7 +107,8 @@ EXPLORA LA TIERRA
 VIAJA POR EL TIEMPO Y EL ESPACIO
 • Adelanta o retrasa el reloj hasta 24 horas, o elige una fecha dentro de un año para comparar las estaciones.
 • Contempla las estrellas, la Vía Láctea, 15 constelaciones, el Sol y la Luna. Un contorno fino y una etiqueta indican la Luna nueva sin iluminar o un pequeño creciente.
-• Explora una órbita ilustrativa de la EEI y avisos aproximados de alineación entre el Sol y la Luna.
+• Explora una órbita ilustrativa de la EEI.
+• Explora todos los eclipses de Sol y de Luna de 1900 a 2100. Mira cómo la sombra de la Luna cruza la Tierra por la franja de totalidad, o cómo la Luna se vuelve cobriza en la sombra de la Tierra. Arrastra un marcador a cualquier lugar para ver el eclipse en el cielo desde allí.
 
 APRENDE A TU RITMO
 • Sigue recorridos guiados sobre el amanecer, el Cinturón de Fuego y las estaciones. Guarda hallazgos en tu cuaderno de campo y resuelve retos de búsqueda.
@@ -143,7 +146,8 @@ EXPLORE LA TERRE
 VOYAGE DANS LE TEMPS ET L'ESPACE
 • Avance ou recule l'horloge de 24 heures au maximum, ou choisis une date dans l'année pour comparer les saisons.
 • Découvre les étoiles, la Voie lactée, 15 constellations, le Soleil et la Lune. Un fin contour et une étiquette indiquent la nouvelle Lune non éclairée ou un mince croissant.
-• Explore une orbite illustrative de l'ISS et des alertes approximatives d'alignement Soleil–Lune.
+• Explore une orbite illustrative de l'ISS.
+• Explore toutes les éclipses de Soleil et de Lune de 1900 à 2100. Regarde l'ombre de la Lune traverser la Terre le long de la bande de totalité, ou la Lune prendre une teinte cuivrée dans l'ombre de la Terre. Fais glisser un repère n'importe où pour voir l'éclipse dans le ciel depuis cet endroit.
 
 APPRENDS À TON RYTHME
 • Suis des parcours guidés sur le lever du Soleil, la ceinture de feu et les saisons. Collectionne tes découvertes dans un carnet de terrain et relève des défis d'observation.
@@ -181,7 +185,8 @@ Pale Blue Dot
 سافر عبر الزمن والفضاء
 • قدّم الساعة أو أخّرها حتى 24 ساعة، أو اختر تاريخًا خلال عام لمقارنة الفصول.
 • شاهد النجوم ودرب التبانة و15 كوكبة والشمس والقمر. يساعدك إطار رفيع وتسمية على رؤية القمر الجديد غير المضاء أو الهلال الرفيع.
-• استكشف مدارًا توضيحيًا لمحطة الفضاء الدولية وتنبيهات تقريبية لاصطفاف الشمس والقمر.
+• استكشف مدارًا توضيحيًا لمحطة الفضاء الدولية.
+• استكشف كل كسوف للشمس وخسوف للقمر من 1900 إلى 2100. شاهد ظل القمر يعبر الأرض على طول مسار الكسوف الكلي، أو القمر يصبح نحاسي اللون في ظل الأرض. اسحب دبوسًا إلى أي مكان لترى الكسوف في السماء من هناك.
 
 تعلّم بطريقتك
 • اتبع رحلات إرشادية عن شروق الشمس وحزام النار والفصول. اجمع اكتشافاتك في دفتر ميداني وجرّب تحديات البحث.
@@ -219,7 +224,8 @@ Pale Blue Dot जिज्ञासु बच्चों, किशोरों
 समय और अंतरिक्ष की यात्रा
 • समय को 24 घंटे तक आगे या पीछे करें, या ऋतुओं की तुलना के लिए एक वर्ष के भीतर कोई तारीख चुनें।
 • तारे, आकाशगंगा, 15 तारामंडल, सूरज और चाँद देखें। पतली रूपरेखा और लेबल से बिना रोशनी वाला अमावस्या का चाँद या पतला चाँद पहचानें।
-• अंतरराष्ट्रीय अंतरिक्ष स्टेशन की चित्रात्मक कक्षा और सूरज–चाँद के संरेखण के अनुमानित संकेत देखें।
+• अंतरराष्ट्रीय अंतरिक्ष स्टेशन की चित्रात्मक कक्षा देखें।
+• 1900 से 2100 तक का हर सूर्य और चंद्र ग्रहण देखें। चंद्रमा की छाया को पूर्णता के रास्ते पर पृथ्वी पार करते, या पृथ्वी की छाया में चंद्रमा को तांबे जैसा लाल होते देखें। पिन को कहीं भी खींचें और वहां से आकाश में ग्रहण देखें।
 
 अपने तरीके से सीखें
 • सूर्योदय, प्रशांत अग्नि वलय और ऋतुओं पर निर्देशित यात्राएँ करें। अपनी खोजें फ़ील्ड नोटबुक में जोड़ें और खोजने वाली चुनौतियाँ पूरी करें।
@@ -257,7 +263,8 @@ Pale Blue Dotは、好奇心いっぱいの子どもから大人まで、地球�
 時間と宇宙を旅する
 • 時刻を前後24時間まで動かしたり、1年以内の日付を選んで季節を比べたりできます。
 • 星、天の川、15の星座、太陽と月を眺めよう。細い輪郭線とラベルが、光っていない新月や細い月の位置を示します。
-• 国際宇宙ステーションの模式的な軌道や、太陽と月の位置関係に基づく目安の通知もあります。
+• 国際宇宙ステーションの模式的な軌道も見られます。
+• 1900年から2100年までのすべての日食と月食を探検できます。月の影が皆既帯に沿って地球を横切るようすや、地球の影の中で月が赤銅色に染まるようすを観察しましょう。ピンを好きな場所へドラッグすると、そこから見た空の食を見られます。
 
 自分のペースで学ぶ
 • 日の出、環太平洋火山帯、季節についてのガイド付きの旅へ。発見をフィールドノートに集め、探すチャレンジにも挑戦できます。
@@ -295,7 +302,8 @@ Pale Blue Dot은 호기심 많은 어린이와 청소년, 어른을 위한 차�
 시간과 우주 여행
 • 시간을 앞뒤로 최대 24시간 움직이거나 1년 이내의 날짜를 골라 계절을 비교해 보세요.
 • 별과 은하수, 15개 별자리, 태양과 달을 관찰하세요. 가는 윤곽선과 표시가 빛이 비치지 않는 삭의 달이나 가느다란 초승달의 위치를 알려 줍니다.
-• 국제우주정거장의 설명용 궤도와 태양·달 정렬에 관한 대략적인 알림도 확인할 수 있습니다.
+• 국제우주정거장의 설명용 궤도도 확인할 수 있습니다.
+• 1900년부터 2100년까지의 모든 일식과 월식을 탐색하세요. 달의 그림자가 개기식 경로를 따라 지구를 가로지르는 모습이나, 지구 그림자 속에서 달이 구릿빛으로 변하는 모습을 볼 수 있습니다. 핀을 원하는 곳으로 끌면 그곳의 하늘에서 본 식을 볼 수 있습니다.
 
 나만의 방식으로 학습
 • 일출, 환태평양 조산대, 계절에 관한 안내 여행을 따라가세요. 현장 노트에 발견을 모으고 찾기 도전에 참여하세요.
@@ -333,7 +341,8 @@ EXPLORE A TERRA
 VIAJE PELO TEMPO E PELO ESPAÇO
 • Avance ou volte o relógio em até 24 horas ou escolha uma data dentro de um ano para comparar as estações.
 • Observe estrelas, a Via Láctea, 15 constelações, o Sol e a Lua. Um contorno fino e um rótulo ajudam a localizar a Lua nova sem iluminação ou um crescente pequeno.
-• Veja uma órbita ilustrativa da Estação Espacial Internacional e avisos aproximados de alinhamento entre Sol e Lua.
+• Veja uma órbita ilustrativa da Estação Espacial Internacional.
+• Explore todos os eclipses do Sol e da Lua de 1900 a 2100. Veja a sombra da Lua cruzar a Terra pela faixa de totalidade, ou a Lua ficar cor de cobre na sombra da Terra. Arraste um marcador para qualquer lugar e veja o eclipse no céu de lá.
 
 APRENDA DO SEU JEITO
 • Siga jornadas guiadas sobre o nascer do Sol, o Círculo de Fogo e as estações. Guarde descobertas em um caderno de campo e participe de desafios de busca.
@@ -371,7 +380,8 @@ EXPLOREAZĂ PĂMÂNTUL
 CĂLĂTOREȘTE PRIN TIMP ȘI SPAȚIU
 • Mută ceasul cu până la 24 de ore înainte sau înapoi ori alege o dată în decursul unui an pentru a compara anotimpurile.
 • Privește stelele, Calea Lactee, 15 constelații, Soarele și Luna. Un contur subțire și o etichetă te ajută să găsești Luna nouă neiluminată sau o seceră foarte subțire.
-• Explorează o orbită ilustrativă a Stației Spațiale Internaționale și alerte aproximative de aliniere Soare–Lună.
+• Explorează o orbită ilustrativă a Stației Spațiale Internaționale.
+• Explorează toate eclipsele de Soare și de Lună din 1900 până în 2100. Privește umbra Lunii traversând Pământul pe drumul totalității sau Luna devenind arămie în umbra Pământului. Trage un marcaj oriunde ca să vezi eclipsa pe cer de acolo.
 
 ÎNVAȚĂ ÎN RITMUL TĂU
 • Urmează călătorii ghidate despre răsărit, Cercul de Foc și anotimpuri. Adună descoperirile într-un jurnal de teren și încearcă provocările de căutare.
@@ -409,7 +419,8 @@ Pale Blue Dot — це спокійна інтерактивна подорож 
 МАНДРУЙ У ЧАСІ ТА ПРОСТОРІ
 • Переміщуй час на 24 години вперед або назад чи вибирай дату в межах року, щоб порівняти пори року.
 • Розглядай зорі, Чумацький Шлях, 15 сузір'їв, Сонце та Місяць. Тонкий контур і підпис допоможуть знайти неосвітлений молодик або вузький серп Місяця.
-• Досліджуй ілюстративну орбіту Міжнародної космічної станції та приблизні сповіщення про вирівнювання Сонця й Місяця.
+• Досліджуй ілюстративну орбіту Міжнародної космічної станції.
+• Досліджуй усі сонячні та місячні затемнення з 1900 до 2100 року. Дивись, як тінь Місяця перетинає Землю смугою повної фази або як Місяць стає мідно-червоним у тіні Землі. Перетягни позначку будь-куди, щоб побачити затемнення на небі звідти.
 
 НАВЧАЙСЯ ПО-СВОЄМУ
 • Пройди пізнавальні подорожі про світанок, Тихоокеанське вогняне кільце та пори року. Збирай відкриття в польовому записнику й виконуй пошукові завдання.
@@ -447,7 +458,8 @@ Pale Blue Dot 是一款宁静、有趣的地球与天空探索应用，适合充
 穿越时间与太空
 • 将时钟前后调整最多24小时，或选择一年范围内的日期比较四季。
 • 观赏恒星、银河、15个星座，以及太阳和月亮。细轮廓和标签帮助你找到未被照亮的新月或纤细的月牙。
-• 查看国际空间站的示意轨道，以及太阳与月亮大致对齐的提示。
+• 查看国际空间站的示意轨道。
+• 探索 1900 年至 2100 年的每一次日食和月食。观看月球的影子沿全食带掠过地球，或月球在地球影子里变成铜红色。把标记拖到任何地方，就能从那里观看天空中的这次食。
 
 按自己的节奏学习
 • 跟随引导旅程，探索日出、环太平洋火山带和四季。把发现记录在野外笔记中，并尝试寻找挑战。
