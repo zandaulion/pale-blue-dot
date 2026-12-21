@@ -20,9 +20,10 @@ languages for version 3.12/code 14, the eclipse explorer release. Before it,
 3.11/code 13 was published as a GitHub APK; neither has been uploaded to Play.
 [unreleased.md](release-notes/unreleased.md) holds changes after 3.12.
 
-The 3.12 bundle (`app-release.aab`, built 2026-12-20 21:01 from commit 5890886,
-signed with the Play upload key) has SHA-256
-`1fb94e8407e76cae84865b571279dc92397f03eca0812e5773cdb48f0d7ec1a1`.
+The 3.12 bundle (`app-release.aab`, built 2026-12-21 16:49 from commit 445fd4e,
+signed with this app's Play upload key, certificate SHA-1
+`89:CB:A2:6B:CA:EE:AC:C3:0A:35:24:C4:9B:96:FE:02:78:B3:F9:B2`) has SHA-256
+`cb23dfb60a670fca966733293df4ef34f12700c399047d710beb7b78a4c7fca9`.
 
 The 3.12 notes have a `<locale>` block for each of the app's 12 languages.
 Translation and pronunciation still need independent native-speaker review.
