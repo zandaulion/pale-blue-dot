@@ -34,7 +34,7 @@ namespace: `com.globe.app`.
 
 | Property | Value |
 |---|---|
-| Version metadata | 3.12 / versionCode 14; not published to Play |
+| Version metadata | 3.12 / versionCode 14; in Play closed testing |
 | minSdk | 24 (Android 7.0) |
 | compileSdk / targetSdk | 36 (Android 16) |
 | Rendering | OpenGL ES 3.0, explicitly required by the manifest |

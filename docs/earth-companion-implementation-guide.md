@@ -26,7 +26,7 @@ not a runtime AI service or a new backend. See [localization](localization.md),
 [Moon visibility](moon-visibility.md), and [voiceover](voiceover.md).
 
 The configured app version is 3.12/code 14. These changes are tested in a
-sideload APK, not published to Play. Complete the outstanding acceptance items
+sideload APK and uploaded to Play closed testing. Complete the outstanding acceptance items
 before claiming full device/accessibility coverage.
 
 ## 1. Assignment and product direction
