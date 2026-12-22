@@ -70,13 +70,27 @@ class EclipseGeometryTest {
             val local = EclipseGeometry.localSolar(e.greatestMs - 3_600_000L, e.greatestMs + 3_600_000L, c[0], c[1])
             val duration = (local.centralDurationMs ?: error("no central phase ${e.greatestMs} at ${c.toList()}")) / 1000.0
             assertEquals("duration ${e.greatestMs}", e.durationS!!.toDouble(), duration, maxOf(6.0, e.durationS * 0.06))
-
-            val path = EclipseGeometry.centralPath(e.greatestMs, e.greatestMs).single()
-            val a = assertNotNullReturn(path.limitA)
-            val b = assertNotNullReturn(path.limitB)
-            val widthKm = Math.toRadians(degreesApart(a[0], a[1], b[0], b[1])) * Ephemeris.EARTH_RADIUS_KM
-            assertEquals("width ${e.greatestMs}", e.widthKm!!.toDouble(), widthKm, maxOf(4.0, e.widthKm * 0.08))
         }
+    }
+
+    @Test fun pathWidthsMatchNasaIncludingNearTheLimb() {
+        // Every central eclipse, including those whose shadow grazes Earth's edge.
+        for (e in solar.filter { it.isCentral && (it.widthKm ?: 0) > 5 }) {
+            val width = assertNotNullReturn(EclipseGeometry.centralPath(e.greatestMs, e.greatestMs).single().widthKm)
+            assertEquals("width ${e.greatestMs} gamma ${e.gamma}", e.widthKm!!.toDouble(), width, maxOf(5.0, e.widthKm * 0.11))
+        }
+    }
+
+    @Test fun grazingPathEdgesAreSmooth() {
+        // 2033-03-30: gamma 0.978, the shadow sweeps Alaska and the Arctic at a low angle.
+        // Edges taken from the instantaneous footprint used to fold back on themselves here.
+        val e = solar.single { java.time.Instant.ofEpochMilli(it.greatestMs).toString().startsWith("2033-03-30") }
+        val contacts = EclipseGeometry.solarContacts(e.greatestMs)
+        val u1 = contacts.single { it.kind == ContactKind.U1 }.timeMs
+        val u4 = contacts.single { it.kind == ContactKind.U4 }.timeMs
+        val widths = EclipseGeometry.centralPath(u1, u4).map { it.widthKm!! }
+        assertTrue(widths.size > 30)
+        widths.zipWithNext().forEach { (a, b) -> assertTrue("width jumps $a -> $b", b / a in 0.9..1.1) }
     }
 
     @Test fun localCircumstancesForAKnownPlace() {

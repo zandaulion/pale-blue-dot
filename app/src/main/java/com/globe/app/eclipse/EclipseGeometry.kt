@@ -471,52 +471,101 @@ object EclipseGeometry {
 
     // ------------------------------------------------------------------ path
 
-    /** One sample of the central path: centre line and the two limits (lat/lon degrees). */
-    class PathSample(val timeMs: Long, val center: DoubleArray, val limitA: DoubleArray?, val limitB: DoubleArray?)
+    /** One sample of the path of totality or annularity (lat/lon degrees) and its width across the track. */
+    class PathSample(
+        val timeMs: Long,
+        val center: DoubleArray,
+        val limitA: DoubleArray?,
+        val limitB: DoubleArray?,
+        val widthKm: Double?
+    )
 
-    /** The path of totality or annularity, sampled once a minute between [startMs] and [endMs]. */
+    /** The path of totality or annularity, sampled every [stepMs] from [startMs] to [endMs] inclusive. */
     fun centralPath(startMs: Long, endMs: Long, stepMs: Long = MINUTE): List<PathSample> {
+        val track = BodyTrack(startMs - PATH_WINDOW - MINUTE, endMs + PATH_WINDOW + MINUTE)
         val out = ArrayList<PathSample>()
         var t = startMs
-        while (t <= endMs) {
-            centerPoint(t)?.let { c ->
-                val before = centerPoint(t - 30_000L)
-                val after = centerPoint(t + 30_000L)
-                val limits = if (before != null && after != null) limits(t, c, sub(after, before)) else null
-                out += PathSample(t, latLonOf(c), limits?.first, limits?.second)
-            }
-            t += stepMs
+        while (true) {
+            pathSample(t, track)?.let { out += it }
+            if (t >= endMs) break
+            t = min(t + stepMs, endMs)
         }
         return out
     }
 
-    private fun centerPoint(t: Long): DoubleArray? {
-        val b = Ephemeris.at(t)
-        return axisHit(b.moon, unit(sub(b.moon, b.sun)))
+    /**
+     * The path's two edges across the track at [t]. A place is inside the path if the umbra
+     * covers it at some moment while the Sun is up, so each edge is where that stops being true
+     * along the line through the shadow's centre, perpendicular to its motion. Near Earth's limb
+     * the footprint is a long oval that stretches and turns as it moves, so its outline at a
+     * single instant would not give the edge of the swept path.
+     */
+    private fun pathSample(t: Long, track: BodyTrack): PathSample? {
+        val bodies = track.at(t)
+        // Only while the shadow's axis meets the ground: in the first and last minutes, when just
+        // the umbra's edge touches Earth, there is no centre to measure across from.
+        val hit = axisHit(bodies.moon, unit(sub(bodies.moon, bodies.sun))) ?: return null
+        val anchor = unit(hit)
+        val travel = sub(unit(anchorOf(track.at(t + 30_000L))), unit(anchorOf(track.at(t - 30_000L))))
+        if (length(travel) < 1e-9) return null
+        val across = unit(cross(anchor, travel))
+        val at = { d: Double -> add(scale(anchor, cos(d)), scale(across, sin(d))) }
+        // Most negative margin into the umbra while the Sun is up, over the shadow's pass near t.
+        val deepest = { q: DoubleArray ->
+            val ll = latLonOf(q)
+            val margin = { tt: Long ->
+                val v = solarView(track.at(tt), ll[0], ll[1])
+                if (v.sunAltitudeDeg < -0.5) 1.0 else v.separation - abs(v.moonRadius - v.sunRadius)
+            }
+            var best = t; var bestValue = margin(t)
+            var tt = t - PATH_WINDOW
+            while (tt <= t + PATH_WINDOW) {
+                val m = margin(tt)
+                if (m < bestValue) { bestValue = m; best = tt }
+                tt += MINUTE
+            }
+            if (bestValue < 0) bestValue
+            else margin(minimize(best - MINUTE, best + MINUTE, margin))
+        }
+        if (deepest(anchor) >= 0) return null
+        val reach = { sign: Double ->
+            var lo = 0.0; var hi = 0.005
+            while (hi < 1.0 && deepest(at(sign * hi)) < 0) { lo = hi; hi *= 2 }
+            repeat(20) { val mid = 0.5 * (lo + hi); if (deepest(at(sign * mid)) < 0) lo = mid else hi = mid }
+            0.5 * (lo + hi)
+        }
+        val dA = reach(1.0)
+        val dB = reach(-1.0)
+        return PathSample(t, latLonOf(hit), latLonOf(at(dA)), latLonOf(at(-dB)),
+            (dA + dB) * Ephemeris.EARTH_RADIUS_KM)
     }
 
-    private fun limits(t: Long, center: DoubleArray, track: DoubleArray): Pair<DoubleArray, DoubleArray>? {
-        val bodies = Ephemeris.at(t)
-        val c = unit(center)
-        val perp = unit(cross(c, track))
-        val edge = { theta: Double ->
-            val q = add(scale(c, cos(theta)), scale(perp, sin(theta)))
-            val ll = latLonOf(q)
-            solarView(bodies, ll[0], ll[1]).let { it.separation - abs(it.moonRadius - it.sunRadius) }
-        }
-        val side = { sign: Double ->
-            val maxTheta = 0.2
-            if (edge(sign * maxTheta) <= 0) null
-            else {
-                var lo = 0.0; var hi = maxTheta
-                repeat(40) { val mid = 0.5 * (lo + hi); if (edge(sign * mid) < 0) lo = mid else hi = mid }
-                val theta = sign * 0.5 * (lo + hi)
-                latLonOf(add(scale(c, cos(theta)), scale(perp, sin(theta))))
+    /** How far from [t] the umbra may still be passing a point across the track (long ovals at the limb). */
+    private const val PATH_WINDOW = 20 * 60_000L
+
+    /**
+     * Sun and Moon positions precomputed once a minute and interpolated quadratically: the path
+     * search asks for thousands of instants, and the interpolation error is about a kilometre.
+     */
+    private class BodyTrack(private val startMs: Long, endMs: Long) {
+        private val bodies = (0..((endMs - startMs) / MINUTE + 2).toInt()).map { Ephemeris.at(startMs + it * MINUTE) }
+
+        fun at(t: Long): Bodies {
+            val x = ((t - startMs).toDouble() / MINUTE).coerceIn(0.0, (bodies.size - 1).toDouble())
+            val i = x.toInt().coerceIn(1, bodies.size - 2)
+            val f = x - i
+            // Quadratic through the samples at i-1, i, i+1.
+            val w0 = 0.5 * f * (f - 1); val w1 = 1 - f * f; val w2 = 0.5 * f * (f + 1)
+            fun mix(get: (Bodies) -> DoubleArray) = DoubleArray(3) { k ->
+                w0 * get(bodies[i - 1])[k] + w1 * get(bodies[i])[k] + w2 * get(bodies[i + 1])[k]
             }
+            return Bodies(t, mix { it.sun }, mix { it.moon })
         }
-        val a = side(1.0) ?: return null
-        val b = side(-1.0) ?: return null
-        return a to b
+    }
+
+    private fun anchorOf(b: Bodies): DoubleArray {
+        val axis = unit(sub(b.moon, b.sun))
+        return axisHit(b.moon, axis) ?: add(b.moon, scale(axis, -dot(b.moon, axis)))
     }
 
     // --------------------------------------------------------------- solvers
