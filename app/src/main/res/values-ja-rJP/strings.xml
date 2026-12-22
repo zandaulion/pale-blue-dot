@@ -844,6 +844,9 @@
     <string name="eclipse_pause">一時停止</string>
     <string name="eclipse_speed">%1$d分/秒</string>
     <string name="eclipse_speed_description">再生速度：1秒あたり%1$d分</string>
+    <string name="eclipse_speed_auto_short">自動</string>
+    <string name="eclipse_speed_auto">自動・%1$d分/秒</string>
+    <string name="eclipse_speed_auto_description">再生速度：自動（食の最大付近で遅くなります）。現在1秒あたり%1$d分</string>
     <string name="eclipse_jump_greatest">食の最大へ移動</string>
     <string name="eclipse_jump_start">開始へ移動</string>
     <string name="eclipse_view_space">宇宙</string>

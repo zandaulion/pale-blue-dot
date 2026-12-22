@@ -844,6 +844,9 @@
     <string name="eclipse_pause">रोकें</string>
     <string name="eclipse_speed">%1$d मिनट/से</string>
     <string name="eclipse_speed_description">चलाने की गति: प्रति सेकंड %1$d मिनट</string>
+    <string name="eclipse_speed_auto_short">स्वतः</string>
+    <string name="eclipse_speed_auto">स्वतः · %1$d मिनट/से</string>
+    <string name="eclipse_speed_auto_description">चलाने की गति: स्वतः, अधिकतम के आसपास धीमी। अभी प्रति सेकंड %1$d मिनट</string>
     <string name="eclipse_jump_greatest">अधिकतम ग्रहण पर जाएं</string>
     <string name="eclipse_jump_start">शुरुआत पर जाएं</string>
     <string name="eclipse_view_space">अंतरिक्ष</string>

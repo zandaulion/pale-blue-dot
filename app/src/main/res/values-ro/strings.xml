@@ -844,6 +844,9 @@
     <string name="eclipse_pause">Pauză</string>
     <string name="eclipse_speed">%1$d min/s</string>
     <string name="eclipse_speed_description">Viteza de redare: %1$d minute pe secundă</string>
+    <string name="eclipse_speed_auto_short">Auto</string>
+    <string name="eclipse_speed_auto">Auto · %1$d min/s</string>
+    <string name="eclipse_speed_auto_description">Viteza de redare: automată, mai lentă în jurul maximului. Acum %1$d minute pe secundă</string>
     <string name="eclipse_jump_greatest">Mergi la maximul eclipsei</string>
     <string name="eclipse_jump_start">Mergi la început</string>
     <string name="eclipse_view_space">Spațiu</string>

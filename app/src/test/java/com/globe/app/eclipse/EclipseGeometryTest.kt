@@ -191,6 +191,17 @@ class EclipseGeometryTest {
         assertTrue(!EclipseGeometry.isSolarPeak(partialContacts, g - 30 * 60_000L))
     }
 
+    @Test fun filterKeepsShortSunriseAndSunsetEclipses() {
+        // Seen only briefly near sunrise or sunset, with the maximum below the horizon;
+        // a 15-minute scan alone used to drop them.
+        val day = { iso: String -> java.time.LocalDate.parse(iso) }
+        fun solarOn(iso: String) = solar.single {
+            java.time.Instant.ofEpochMilli(it.greatestMs).atZone(java.time.ZoneOffset.UTC).toLocalDate() == day(iso)
+        }
+        assertTrue(EclipseGeometry.isSolarVisibleFrom(solarOn("2025-09-21"), listOf(-33.87 to 151.21))) // Sydney
+        assertTrue(EclipseGeometry.isSolarVisibleFrom(solarOn("2021-12-04"), listOf(-54.8 to -68.3)))   // Ushuaia
+    }
+
     @Test fun preciseDirectionsAgreeWithLowPrecisionModels() {
         // The old models were good to a degree or two; the new ones must land close to them.
         val t = 1_786_556_751_000L

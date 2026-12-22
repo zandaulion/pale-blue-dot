@@ -844,6 +844,9 @@
     <string name="eclipse_pause">Pause</string>
     <string name="eclipse_speed">%1$d min/s</string>
     <string name="eclipse_speed_description">Vitesse de lecture : %1$d minutes par seconde</string>
+    <string name="eclipse_speed_auto_short">Auto</string>
+    <string name="eclipse_speed_auto">Auto · %1$d min/s</string>
+    <string name="eclipse_speed_auto_description">Vitesse de lecture : automatique, plus lente autour du maximum. Actuellement %1$d minutes par seconde</string>
     <string name="eclipse_jump_greatest">Aller au maximum de l’éclipse</string>
     <string name="eclipse_jump_start">Aller au début</string>
     <string name="eclipse_view_space">Espace</string>

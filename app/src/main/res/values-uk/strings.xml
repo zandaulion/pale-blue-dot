@@ -844,6 +844,9 @@
     <string name="eclipse_pause">Пауза</string>
     <string name="eclipse_speed">%1$d хв/с</string>
     <string name="eclipse_speed_description">Швидкість відтворення: %1$d хвилин за секунду</string>
+    <string name="eclipse_speed_auto_short">Авто</string>
+    <string name="eclipse_speed_auto">Авто · %1$d хв/с</string>
+    <string name="eclipse_speed_auto_description">Швидкість відтворення: автоматична, повільніша біля максимуму. Зараз %1$d хвилин за секунду</string>
     <string name="eclipse_jump_greatest">До максимуму затемнення</string>
     <string name="eclipse_jump_start">До початку</string>
     <string name="eclipse_view_space">Космос</string>

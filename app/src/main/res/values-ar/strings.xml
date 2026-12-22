@@ -844,6 +844,9 @@
     <string name="eclipse_pause">إيقاف مؤقت</string>
     <string name="eclipse_speed">%1$d د/ث</string>
     <string name="eclipse_speed_description">سرعة التشغيل: %1$d دقيقة في الثانية</string>
+    <string name="eclipse_speed_auto_short">تلقائي</string>
+    <string name="eclipse_speed_auto">تلقائي · %1$d د/ث</string>
+    <string name="eclipse_speed_auto_description">سرعة التشغيل: تلقائية، تبطؤ حول الذروة. الآن %1$d دقيقة في الثانية</string>
     <string name="eclipse_jump_greatest">الانتقال إلى الذروة</string>
     <string name="eclipse_jump_start">الانتقال إلى البداية</string>
     <string name="eclipse_view_space">الفضاء</string>

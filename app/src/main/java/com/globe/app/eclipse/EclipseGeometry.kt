@@ -294,32 +294,41 @@ object EclipseGeometry {
         val step = 15 * MINUTE
         val start = e.greatestMs - 3 * HOUR - 15 * MINUTE
         val end = e.greatestMs + 3 * HOUR + 15 * MINUTE
-        var bestMargin = Double.MAX_VALUE
-        var bestTime = e.greatestMs
-        var bestPoint = candidates.first()
+        // Closest sampled approach per place, near or above the horizon, for the exact check below.
+        val bestMargin = DoubleArray(candidates.size) { Double.MAX_VALUE }
+        val bestTime = LongArray(candidates.size) { e.greatestMs }
         var t = start
         while (t <= end) {
             val b = Ephemeris.at(t)
-            for (pt in candidates) {
+            candidates.forEachIndexed { i, pt ->
                 val v = solarView(b, pt.first, pt.second)
                 val margin = v.separation - (v.sunRadius + v.moonRadius)
                 if (margin < 0.0 && v.sunAltitudeDeg >= -0.5) return true
-                if (v.sunAltitudeDeg > -10.0 && margin < bestMargin) {
-                    bestMargin = margin
-                    bestTime = t
-                    bestPoint = pt
+                if (v.sunAltitudeDeg > -10.0 && margin < bestMargin[i]) {
+                    bestMargin[i] = margin
+                    bestTime[i] = t
                 }
             }
             t += step
         }
-        if (bestMargin < 0.008) {
-            val peak = minimize(bestTime - step, bestTime + step) {
-                solarView(Ephemeris.at(it), bestPoint.first, bestPoint.second).separation
-            }
-            val v = solarView(Ephemeris.at(peak), bestPoint.first, bestPoint.second)
-            return v.separation < v.sunRadius + v.moonRadius && v.sunAltitudeDeg >= -0.5
+        return candidates.indices.any { i ->
+            bestMargin[i] < 0.008 && overlapAboveHorizon(candidates[i].first, candidates[i].second, bestTime[i], step)
         }
-        return false
+    }
+
+    /**
+     * Whether the Moon overlaps the Sun from one place near [nearMs] while the Sun is up. The
+     * overlap is bounded exactly, and the Sun's altitude checked at its start, peak and end: a
+     * short eclipse right after sunrise or before sunset has its maximum below the horizon.
+     */
+    private fun overlapAboveHorizon(latDeg: Double, lonDeg: Double, nearMs: Long, step: Long): Boolean {
+        val view = { t: Long -> solarView(Ephemeris.at(t), latDeg, lonDeg) }
+        val margin = { t: Long -> view(t).let { it.separation - it.sunRadius - it.moonRadius } }
+        val peak = minimize(nearMs - step, nearMs + step) { view(it).separation }
+        if (margin(peak) >= 0) return false
+        val begin = root(peak - 4 * HOUR, peak, margin) ?: (peak - 4 * HOUR)
+        val end = root(peak, peak + 4 * HOUR, margin) ?: (peak + 4 * HOUR)
+        return listOf(begin, peak, end).any { view(it).sunAltitudeDeg >= -0.5 }
     }
 
     /** True if [e] is visible from at least one place in [points]. */

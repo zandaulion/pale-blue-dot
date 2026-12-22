@@ -844,6 +844,9 @@
     <string name="eclipse_pause">일시정지</string>
     <string name="eclipse_speed">%1$d분/초</string>
     <string name="eclipse_speed_description">재생 속도: 초당 %1$d분</string>
+    <string name="eclipse_speed_auto_short">자동</string>
+    <string name="eclipse_speed_auto">자동 · %1$d분/초</string>
+    <string name="eclipse_speed_auto_description">재생 속도: 자동, 최대식 부근에서 느려집니다. 현재 초당 %1$d분</string>
     <string name="eclipse_jump_greatest">최대식으로 이동</string>
     <string name="eclipse_jump_start">시작으로 이동</string>
     <string name="eclipse_view_space">우주</string>

@@ -146,11 +146,13 @@ class EclipseExplorer(
         setPadding(dp(8f).toInt(), 0, dp(8f).toInt(), 0)
         ellipsize = android.text.TextUtils.TruncateAt.END
     }
-    private val prevEclipseButton = button("‹") { stepEclipse(-1) }.apply {
+    // In right-to-left layouts "previous" points right.
+    private val rtl = activity.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    private val prevEclipseButton = button(if (rtl) "›" else "‹") { stepEclipse(-1) }.apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
         contentDescription = activity.getString(R.string.eclipse_prev)
     }
-    private val nextEclipseButton = button("›") { stepEclipse(1) }.apply {
+    private val nextEclipseButton = button(if (rtl) "‹" else "›") { stepEclipse(1) }.apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
         contentDescription = activity.getString(R.string.eclipse_next)
     }
@@ -172,15 +174,15 @@ class EclipseExplorer(
             addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginEnd = dp(6f).toInt()
             })
-            addView(prevEclipseButton, LinearLayout.LayoutParams(dp(40f).toInt(), dp(40f).toInt()).apply {
+            addView(prevEclipseButton, LinearLayout.LayoutParams(dp(48f).toInt(), dp(48f).toInt()).apply {
                 marginEnd = dp(4f).toInt()
             })
-            addView(nextEclipseButton, LinearLayout.LayoutParams(dp(40f).toInt(), dp(40f).toInt()).apply {
+            addView(nextEclipseButton, LinearLayout.LayoutParams(dp(48f).toInt(), dp(48f).toInt()).apply {
                 marginEnd = dp(2f).toInt()
             })
             addView(text(28f, Color.WHITE).apply {
                 text = "×"; gravity = Gravity.CENTER
-                minWidth = dp(44f).toInt(); minHeight = dp(44f).toInt()
+                minWidth = dp(48f).toInt(); minHeight = dp(48f).toInt()
                 contentDescription = activity.getString(R.string.eclipse_close)
                 setOnClickListener { exit() }
             })
@@ -361,23 +363,30 @@ class EclipseExplorer(
         update()
     }
 
+    /** Solar: Auto → 1 → 5 → 20 → Auto (min/s). Lunar has no automatic slowdown: 1 → 5 → 20 → 1. */
     private fun cycleSpeed() {
-        val current = eclipse?.let { effectiveSpeedMinPerSec(it, globe.sceneClock.nowMs()).roundToInt() } ?: SPEEDS[speedIndex]
-        val nextIdx = SPEEDS.indexOfFirst { it > current }.takeIf { it >= 0 } ?: 0
-        speedIndex = nextIdx
-        manualSpeed = true
-        globe.sceneClock.setRate(SPEEDS[speedIndex] * 60.0)
+        val e = eclipse ?: return
+        if (e.kind == Kind.SOLAR) {
+            when {
+                !manualSpeed -> { manualSpeed = true; speedIndex = 0 }
+                speedIndex == SPEEDS.lastIndex -> manualSpeed = false
+                else -> speedIndex++
+            }
+        } else {
+            manualSpeed = true
+            speedIndex = (speedIndex + 1) % SPEEDS.size
+        }
+        globe.sceneClock.setRate(effectiveSpeedMinPerSec(e, globe.sceneClock.nowMs()) * 60.0)
         update()
     }
 
     private fun effectiveSpeedMinPerSec(e: Eclipse, t: Long): Double {
-        val chosen = SPEEDS[speedIndex]
-        return if (!manualSpeed && e.kind == Kind.SOLAR && chosen == 5) {
-            EclipseGeometry.solarPeakSpeed(contacts, t, localPeakMs)
-        } else {
-            chosen.toDouble()
-        }
+        return if (autoSpeed(e)) EclipseGeometry.solarPeakSpeed(contacts, t, localPeakMs)
+        else SPEEDS[speedIndex].toDouble()
     }
+
+    /** Solar eclipses start in Auto: 5 min/s, easing to 1 min/s around the maximum seen from the pin. */
+    private fun autoSpeed(e: Eclipse) = !manualSpeed && e.kind == Kind.SOLAR
 
     private fun setSky(value: Boolean) {
         sky = value
@@ -486,10 +495,12 @@ class EclipseExplorer(
         val targetRate = speedMinPerSec * 60.0
         if (abs(clock.rate - targetRate) > 0.5) clock.setRate(targetRate)
         val displaySpeed = speedMinPerSec.roundToInt().coerceAtLeast(1)
-        val speedText = activity.getString(R.string.eclipse_speed, displaySpeed)
-        val slowMo = e.kind == Kind.SOLAR && !manualSpeed && SPEEDS[speedIndex] == 5 && speedMinPerSec < 4.95
-        speedButton.text = speedText
-        speedButton.contentDescription = activity.getString(R.string.eclipse_speed_description, displaySpeed)
+        val auto = autoSpeed(e)
+        val speedText = activity.getString(if (auto) R.string.eclipse_speed_auto else R.string.eclipse_speed, displaySpeed)
+        val slowMo = auto && speedMinPerSec < 4.95
+        speedButton.text = if (auto) activity.getString(R.string.eclipse_speed_auto_short) else speedText
+        speedButton.contentDescription = activity.getString(
+            if (auto) R.string.eclipse_speed_auto_description else R.string.eclipse_speed_description, displaySpeed)
         phase.text = phaseText(e, t)
 
         val bodies = Ephemeris.at(t)

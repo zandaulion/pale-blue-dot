@@ -49,6 +49,7 @@ import java.util.Calendar
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.core.view.doOnLayout
 import android.view.View
 import com.globe.app.earth.EarthRenderer
 import com.globe.app.indicators.IndicatorRenderer
@@ -957,17 +958,12 @@ class MainActivity : AppCompatActivity() {
         updateCompanionLayout()
         companionPanel.post { updateCompanionLayout() }
         if (focusTarget != null) {
-            val target = focusTarget
-            target.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
-                    if (companionScroll.height <= 0 || target.height <= 0) return
-                    val vto = target.viewTreeObserver
-                    if (vto.isAlive) vto.removeOnGlobalLayoutListener(this)
-                    val y = (target.top - dpi(8f)).coerceAtLeast(0)
-                    companionScroll.scrollTo(0, y)
-                    target.requestFocus()
-                }
-            })
+            // Scroll the next eclipse into view once it has a position; skipped if the panel changed meanwhile.
+            focusTarget.doOnLayout { target ->
+                if (openPanel != "Eclipses" || !target.isAttachedToWindow) return@doOnLayout
+                companionScroll.scrollTo(0, (target.top - dpi(8f)).coerceAtLeast(0))
+                target.requestFocus()
+            }
         } else {
             companionScroll.post { companionScroll.scrollTo(0, 0) }
         }

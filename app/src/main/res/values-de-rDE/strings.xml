@@ -844,6 +844,9 @@
     <string name="eclipse_pause">Pause</string>
     <string name="eclipse_speed">%1$d Min./s</string>
     <string name="eclipse_speed_description">Abspielgeschwindigkeit: %1$d Minuten pro Sekunde</string>
+    <string name="eclipse_speed_auto_short">Auto</string>
+    <string name="eclipse_speed_auto">Auto · %1$d Min./s</string>
+    <string name="eclipse_speed_auto_description">Abspielgeschwindigkeit: automatisch, langsamer um das Maximum. Jetzt %1$d Minuten pro Sekunde</string>
     <string name="eclipse_jump_greatest">Zum Maximum springen</string>
     <string name="eclipse_jump_start">Zum Beginn springen</string>
     <string name="eclipse_view_space">All</string>

@@ -844,6 +844,9 @@
     <string name="eclipse_pause">暂停</string>
     <string name="eclipse_speed">%1$d 分/秒</string>
     <string name="eclipse_speed_description">播放速度：每秒 %1$d 分钟</string>
+    <string name="eclipse_speed_auto_short">自动</string>
+    <string name="eclipse_speed_auto">自动 · %1$d 分/秒</string>
+    <string name="eclipse_speed_auto_description">播放速度：自动，在食甚附近变慢。当前每秒 %1$d 分钟</string>
     <string name="eclipse_jump_greatest">跳到食甚</string>
     <string name="eclipse_jump_start">跳到开始</string>
     <string name="eclipse_view_space">太空</string>
