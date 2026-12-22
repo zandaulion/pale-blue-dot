@@ -30,7 +30,6 @@
     <string name="text_time_now" formatted="false">"Час · Зараз"</string>
     <string name="text_time_controls" formatted="false">"Контроль часу"</string>
     <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"Перемістити час на 24 години до або після цього"</string>
-    <string name="text_share" formatted="false">"↑ Поділитися"</string>
     <string name="text_today" formatted="false">"🗓 Сьогодні"</string>
     <string name="text_save_this_place" formatted="false">"+ Зберегти це місце"</string>
     <string name="text_planetary_briefing_real_time" formatted="false">"Планетарний брифінг · реальний час"</string>
@@ -71,7 +70,6 @@
     <string name="text_read_aloud" formatted="false">"Читати вголос"</string>
     <string name="text_speak_cards_when_narration_is_enabled" formatted="false">"Промовляйте картки, коли ввімкнено дикторський текст"</string>
     <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"Зупиняє холосте обертання та рух декоративного маркера"</string>
-    <string name="text_share_globe_image" formatted="false">"Поділіться зображенням глобуса"</string>
     <string name="text_earth_live_wallpaper" formatted="false">"Земля живі шпалери"</string>
     <string name="text_explore" formatted="false">"‹ Досліджуйте"</string>
     <string name="text_completed_journeys" formatted="false">"Завершені подорожі"</string>
@@ -332,13 +330,6 @@
     <string name="text_nighttime_now" formatted="false">"Зараз ніч"</string>
     <string name="text_updated_1_s">"Оновлено %1$s"</string>
     <string name="text_illustration_1_s">"Ілюстрація · %1$s"</string>
-    <string name="text_couldn_t_capture_the_view_try_again" formatted="false">"Не вдалося зафіксувати зображення — спробуйте ще раз."</string>
-    <string name="text_couldn_t_prepare_the_image" formatted="false">"Не вдалося підготувати зображення."</string>
-    <string name="text_share_your_view" formatted="false">"Поділіться своїм поглядом"</string>
-    <string name="text_earth_1_s_made_with_pale_blue_dot_2_s">"🌍 Земля — %1$s\nЗроблено за допомогою Pale Blue Dot → %2$s"</string>
-    <string name="text_ask_a_grown_up" formatted="false">"Запитай у дорослого"</string>
-    <string name="text_what_is_1_s_2_s">"Що таке %1$d × %2$d?"</string>
-    <string name="text_maybe_later" formatted="false">"Можливо пізніше"</string>
     <string name="text_earthquake" formatted="false">"Землетрус"</string>
     <string name="text_you_found_where_the_ground_was_shaking" formatted="false">"Ви знайшли, де земля тремтить!"</string>
     <string name="text_volcano" formatted="false">"Вулкан"</string>

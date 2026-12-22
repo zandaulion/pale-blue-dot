@@ -30,7 +30,6 @@
     <string name="text_time_now" formatted="false">"时间·现在"</string>
     <string name="text_time_controls" formatted="false">"时间控制"</string>
     <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"将时间移动至现在之前或之后 24 小时"</string>
-    <string name="text_share" formatted="false">"↑ 分享"</string>
     <string name="text_today" formatted="false">"🗓 今天"</string>
     <string name="text_save_this_place" formatted="false">"+ 保存这个地方"</string>
     <string name="text_planetary_briefing_real_time" formatted="false">"行星简报·实时"</string>
@@ -71,7 +70,6 @@
     <string name="text_read_aloud" formatted="false">"朗读"</string>
     <string name="text_speak_cards_when_narration_is_enabled" formatted="false">"启用旁白时朗读卡片"</string>
     <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"停止空转和装饰标记移动"</string>
-    <string name="text_share_globe_image" formatted="false">"分享地球图像"</string>
     <string name="text_earth_live_wallpaper" formatted="false">"地球动态壁纸"</string>
     <string name="text_explore" formatted="false">"← 探索"</string>
     <string name="text_completed_journeys" formatted="false">"已完成的旅程"</string>
@@ -332,13 +330,6 @@
     <string name="text_nighttime_now" formatted="false">"现在是晚上"</string>
     <string name="text_updated_1_s">"更新%1$s"</string>
     <string name="text_illustration_1_s">"图解·%1$s"</string>
-    <string name="text_couldn_t_capture_the_view_try_again" formatted="false">"无法捕捉视图 - 请重试。"</string>
-    <string name="text_couldn_t_prepare_the_image" formatted="false">"无法准备图像。"</string>
-    <string name="text_share_your_view" formatted="false">"分享您的观点"</string>
-    <string name="text_earth_1_s_made_with_pale_blue_dot_2_s">"🌍 地球 — %1$s\n用 Pale Blue Dot 制作 → %2$s"</string>
-    <string name="text_ask_a_grown_up" formatted="false">"问一个大人"</string>
-    <string name="text_what_is_1_s_2_s">"什么是 %1$d × %2$d ？"</string>
-    <string name="text_maybe_later" formatted="false">"也许稍后"</string>
     <string name="text_earthquake" formatted="false">"地震"</string>
     <string name="text_you_found_where_the_ground_was_shaking" formatted="false">"你发现地面在震动！"</string>
     <string name="text_volcano" formatted="false">"火山"</string>

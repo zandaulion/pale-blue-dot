@@ -30,7 +30,6 @@
     <string name="text_time_now" formatted="false">"الوقت · الآن"</string>
     <string name="text_time_controls" formatted="false">"ضوابط الوقت"</string>
     <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"نقل الوقت حتى 24 ساعة قبل أو بعد الآن"</string>
-    <string name="text_share" formatted="false">"↑ شارك"</string>
     <string name="text_today" formatted="false">"🗓 اليوم"</string>
     <string name="text_save_this_place" formatted="false">"+ احفظ هذا المكان"</string>
     <string name="text_planetary_briefing_real_time" formatted="false">"إحاطة الكواكب · في الوقت الحقيقي"</string>
@@ -71,7 +70,6 @@
     <string name="text_read_aloud" formatted="false">"القراءة بصوت مسموع"</string>
     <string name="text_speak_cards_when_narration_is_enabled" formatted="false">"نطق البطاقات عند تمكين السرد"</string>
     <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"يوقف الدوران الخامل وحركة العلامة المزخرفة"</string>
-    <string name="text_share_globe_image" formatted="false">"مشاركة صورة الكرة الأرضية"</string>
     <string name="text_earth_live_wallpaper" formatted="false">"خلفية حية للأرض"</string>
     <string name="text_explore" formatted="false">"‹ اكتشف"</string>
     <string name="text_completed_journeys" formatted="false">"الرحلات المكتملة"</string>
@@ -332,13 +330,6 @@
     <string name="text_nighttime_now" formatted="false">"الليل الآن"</string>
     <string name="text_updated_1_s">"تم تحديث %1$s"</string>
     <string name="text_illustration_1_s">"رسم توضيحي · %1$s"</string>
-    <string name="text_couldn_t_capture_the_view_try_again" formatted="false">"تعذر التقاط العرض — حاول مرة أخرى."</string>
-    <string name="text_couldn_t_prepare_the_image" formatted="false">"لا يمكن تحضير الصورة."</string>
-    <string name="text_share_your_view" formatted="false">"شارك وجهة نظرك"</string>
-    <string name="text_earth_1_s_made_with_pale_blue_dot_2_s">"🌍 الأرض — %1$s\nمصنوعة باستخدام Pale Blue Dot → %2$s"</string>
-    <string name="text_ask_a_grown_up" formatted="false">"اسأل شخصًا بالغًا"</string>
-    <string name="text_what_is_1_s_2_s">"ما هو %1$d × %2$d ؟"</string>
-    <string name="text_maybe_later" formatted="false">"ربما في وقت لاحق"</string>
     <string name="text_earthquake" formatted="false">"زلزال"</string>
     <string name="text_you_found_where_the_ground_was_shaking" formatted="false">"لقد وجدت حيث كانت الأرض تهتز!"</string>
     <string name="text_volcano" formatted="false">"بركان"</string>

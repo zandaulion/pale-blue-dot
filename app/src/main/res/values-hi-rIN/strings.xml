@@ -30,7 +30,6 @@
     <string name="text_time_now" formatted="false">"समय · अभी"</string>
     <string name="text_time_controls" formatted="false">"समय नियंत्रित करता है"</string>
     <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"समय को अब से 24 घंटे पहले या बाद तक ले जाएँ"</string>
-    <string name="text_share" formatted="false">"↑ साझा करें"</string>
     <string name="text_today" formatted="false">"🗓 आज"</string>
     <string name="text_save_this_place" formatted="false">"+ इस स्थान को बचाएं"</string>
     <string name="text_planetary_briefing_real_time" formatted="false">"ग्रह संबंधी ब्रीफिंग · वास्तविक समय"</string>
@@ -71,7 +70,6 @@
     <string name="text_read_aloud" formatted="false">"पढ़कर सुनाएँ"</string>
     <string name="text_speak_cards_when_narration_is_enabled" formatted="false">"कथन सक्षम होने पर कार्ड बोलें"</string>
     <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"निष्क्रिय स्पिन और सजावटी मार्कर मूवमेंट को रोकता है"</string>
-    <string name="text_share_globe_image" formatted="false">"ग्लोब छवि साझा करें"</string>
     <string name="text_earth_live_wallpaper" formatted="false">"पृथ्वी लाइव वॉलपेपर"</string>
     <string name="text_explore" formatted="false">"‹ अन्वेषण करें"</string>
     <string name="text_completed_journeys" formatted="false">"यात्राएँ पूरी कीं"</string>
@@ -332,13 +330,6 @@
     <string name="text_nighttime_now" formatted="false">"अभी रात का समय है"</string>
     <string name="text_updated_1_s">"अद्यतन %1$s"</string>
     <string name="text_illustration_1_s">"चित्रण · %1$s"</string>
-    <string name="text_couldn_t_capture_the_view_try_again" formatted="false">"दृश्य कैप्चर नहीं किया जा सका - पुनः प्रयास करें।"</string>
-    <string name="text_couldn_t_prepare_the_image" formatted="false">"छवि तैयार नहीं की जा सकी."</string>
-    <string name="text_share_your_view" formatted="false">"अपना विचार साझा करें"</string>
-    <string name="text_earth_1_s_made_with_pale_blue_dot_2_s">"🌍 पृथ्वी - %1$s\nPale Blue Dot से निर्मित → %2$s"</string>
-    <string name="text_ask_a_grown_up" formatted="false">"किसी बड़े से पूछो"</string>
-    <string name="text_what_is_1_s_2_s">"%1$d × %2$d क्या है?"</string>
-    <string name="text_maybe_later" formatted="false">"शायद बाद में"</string>
     <string name="text_earthquake" formatted="false">"भूकंप"</string>
     <string name="text_you_found_where_the_ground_was_shaking" formatted="false">"आपने पाया कि ज़मीन कहाँ हिल रही थी!"</string>
     <string name="text_volcano" formatted="false">"ज्वालामुखी"</string>

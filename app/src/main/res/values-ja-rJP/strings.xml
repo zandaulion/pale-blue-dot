@@ -30,7 +30,6 @@
     <string name="text_time_now" formatted="false">"時間・今"</string>
     <string name="text_time_controls" formatted="false">"時間制御"</string>
     <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"現在の前後 24 時間までの時間を移動します"</string>
-    <string name="text_share" formatted="false">"↑シェア"</string>
     <string name="text_today" formatted="false">"🗓 今日"</string>
     <string name="text_save_this_place" formatted="false">"+ この場所を保存"</string>
     <string name="text_planetary_briefing_real_time" formatted="false">"惑星ブリーフィング・リアルタイム"</string>
@@ -71,7 +70,6 @@
     <string name="text_read_aloud" formatted="false">"読み上げ"</string>
     <string name="text_speak_cards_when_narration_is_enabled" formatted="false">"ナレーションが有効になっているときにカードを読み上げる"</string>
     <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"空回りや装飾マーカーの動きを停止します。"</string>
-    <string name="text_share_globe_image" formatted="false">"地球儀の画像を共有する"</string>
     <string name="text_earth_live_wallpaper" formatted="false">"地球ライブ壁紙"</string>
     <string name="text_explore" formatted="false">"‹ 探検する"</string>
     <string name="text_completed_journeys" formatted="false">"完了した旅"</string>
@@ -332,13 +330,6 @@
     <string name="text_nighttime_now" formatted="false">"今は夜です"</string>
     <string name="text_updated_1_s">"%1$s を更新しました"</string>
     <string name="text_illustration_1_s">"イラスト・%1$s"</string>
-    <string name="text_couldn_t_capture_the_view_try_again" formatted="false">"ビューをキャプチャできませんでした。もう一度お試しください。"</string>
-    <string name="text_couldn_t_prepare_the_image" formatted="false">"画像を用意できませんでした。"</string>
-    <string name="text_share_your_view" formatted="false">"あなたの意見を共有してください"</string>
-    <string name="text_earth_1_s_made_with_pale_blue_dot_2_s">"🌍 地球 — %1$s\nPale Blue Dot → %2$s で作られました"</string>
-    <string name="text_ask_a_grown_up" formatted="false">"大人に聞いてください"</string>
-    <string name="text_what_is_1_s_2_s">"%1$d × %2$d とは何ですか?"</string>
-    <string name="text_maybe_later" formatted="false">"たぶん後で"</string>
     <string name="text_earthquake" formatted="false">"地震"</string>
     <string name="text_you_found_where_the_ground_was_shaking" formatted="false">"地面が揺れている場所を見つけました！"</string>
     <string name="text_volcano" formatted="false">"火山"</string>

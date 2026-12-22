@@ -30,7 +30,6 @@
     <string name="text_time_now" formatted="false">"Timp · Acum"</string>
     <string name="text_time_controls" formatted="false">"Controlul timpului"</string>
     <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"Mutați timpul cu până la 24 de ore înainte sau după acum"</string>
-    <string name="text_share" formatted="false">"↑ Distribuie"</string>
     <string name="text_today" formatted="false">"🗓 Astăzi"</string>
     <string name="text_save_this_place" formatted="false">"+ Salvați acest loc"</string>
     <string name="text_planetary_briefing_real_time" formatted="false">"Briefing planetar · timp real"</string>
@@ -71,7 +70,6 @@
     <string name="text_read_aloud" formatted="false">"Citește cu voce tare"</string>
     <string name="text_speak_cards_when_narration_is_enabled" formatted="false">"Rostiți cărți când narațiunea este activată"</string>
     <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"Oprește rotirea în gol și mișcarea markerului decorativ"</string>
-    <string name="text_share_globe_image" formatted="false">"Partajați imaginea globului"</string>
     <string name="text_earth_live_wallpaper" formatted="false">"Tapet viu Pământ"</string>
     <string name="text_explore" formatted="false">"‹ Explorează"</string>
     <string name="text_completed_journeys" formatted="false">"Călătorii finalizate"</string>
@@ -332,13 +330,6 @@
     <string name="text_nighttime_now" formatted="false">"Noaptea acum"</string>
     <string name="text_updated_1_s">"Actualizat %1$s"</string>
     <string name="text_illustration_1_s">"Ilustrație · %1$s"</string>
-    <string name="text_couldn_t_capture_the_view_try_again" formatted="false">"Nu s-a putut captura vizualizarea — încercați din nou."</string>
-    <string name="text_couldn_t_prepare_the_image" formatted="false">"Nu am putut pregăti imaginea."</string>
-    <string name="text_share_your_view" formatted="false">"Împărtășește-ți punctul de vedere"</string>
-    <string name="text_earth_1_s_made_with_pale_blue_dot_2_s">"🌍 Pământ — %1$s\nRealizat cu Pale Blue Dot → %2$s"</string>
-    <string name="text_ask_a_grown_up" formatted="false">"Întreabă un adult"</string>
-    <string name="text_what_is_1_s_2_s">"Ce este %1$d × %2$d?"</string>
-    <string name="text_maybe_later" formatted="false">"Poate mai târziu"</string>
     <string name="text_earthquake" formatted="false">"Cutremur"</string>
     <string name="text_you_found_where_the_ground_was_shaking" formatted="false">"Ai găsit unde tremura pământul!"</string>
     <string name="text_volcano" formatted="false">"Vulcan"</string>

@@ -30,7 +30,6 @@
     <string name="text_time_now" formatted="false">"시간 · 지금"</string>
     <string name="text_time_controls" formatted="false">"시간 제어"</string>
     <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"지금으로부터 최대 24시간 전후로 시간 이동"</string>
-    <string name="text_share" formatted="false">"↑ 공유"</string>
     <string name="text_today" formatted="false">"🗓 오늘"</string>
     <string name="text_save_this_place" formatted="false">"+ 이 장소를 저장하세요"</string>
     <string name="text_planetary_briefing_real_time" formatted="false">"행성 브리핑 · 실시간"</string>
@@ -71,7 +70,6 @@
     <string name="text_read_aloud" formatted="false">"소리 내어 읽기"</string>
     <string name="text_speak_cards_when_narration_is_enabled" formatted="false">"내레이션이 활성화된 경우 카드 말하기"</string>
     <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"유휴 회전 및 장식 마커 이동을 중지합니다."</string>
-    <string name="text_share_globe_image" formatted="false">"지구본 이미지 공유"</string>
     <string name="text_earth_live_wallpaper" formatted="false">"지구 라이브 배경화면"</string>
     <string name="text_explore" formatted="false">"`` 탐색"</string>
     <string name="text_completed_journeys" formatted="false">"완료된 여정"</string>
@@ -332,13 +330,6 @@
     <string name="text_nighttime_now" formatted="false">"지금은 야간"</string>
     <string name="text_updated_1_s">"업데이트된 %1$s"</string>
     <string name="text_illustration_1_s">"일러스트 · %1$s"</string>
-    <string name="text_couldn_t_capture_the_view_try_again" formatted="false">"보기를 캡처할 수 없습니다. 다시 시도하세요."</string>
-    <string name="text_couldn_t_prepare_the_image" formatted="false">"이미지를 준비하지 못했습니다."</string>
-    <string name="text_share_your_view" formatted="false">"당신의 견해를 공유하세요"</string>
-    <string name="text_earth_1_s_made_with_pale_blue_dot_2_s">"🌍 지구 — %1$s\nPale Blue Dot로 제작 → %2$s"</string>
-    <string name="text_ask_a_grown_up" formatted="false">"어른에게 물어보세요"</string>
-    <string name="text_what_is_1_s_2_s">"%1$d × %2$d 란 무엇입니까?"</string>
-    <string name="text_maybe_later" formatted="false">"어쩌면 나중에"</string>
     <string name="text_earthquake" formatted="false">"지진"</string>
     <string name="text_you_found_where_the_ground_was_shaking" formatted="false">"땅이 흔들리는 곳을 발견했습니다!"</string>
     <string name="text_volcano" formatted="false">"화산"</string>

@@ -88,7 +88,7 @@ error substitutes Android speech. `TaliaNarrator.speak` returns false for unmatc
 text and true for matched recordings, including when audio focus is denied. See [voiceover](voiceover.md)
 for exact narrated surfaces and lifecycle behavior. Fixed educational UI calls `speakFixed` explicitly, so a catalog miss stays silent even when Android is enabled. Dialog handoffs retire the previous dismiss callback before starting the next passage.
 
-## Home screen and sharing
+## Home screen
 
 `wallpaper/EarthWallpaperService.kt` owns independent engines, render threads,
 and EGL contexts; `WallpaperSceneController` applies real-time preferences.
@@ -99,9 +99,6 @@ presets, motion, chosen viewpoint and framing separately from app state.
 broadcasts. `EarthWidgetConfigActivity`, `WidgetSize`, and `WidgetSnapshotRenderer`
 provide per-instance place choices, size selection, and independent offscreen
 rendering. Widget contexts use the app locale. Neither surface starts narration.
-
-`share/FrameCapturer`, `ShareWatermark`, and `ShareManager` produce/cache branded
-captures and open the Android share sheet after `kids/ParentalGate`.
 
 ## Tests
 

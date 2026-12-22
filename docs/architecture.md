@@ -18,10 +18,9 @@ All Kotlin source is under `app/src/main/java/com/globe/app/`.
 | `time/` | App exploration clock and independent real-time clocks |
 | `render/` | Shared projection, texture limits, layers, plate boundaries, latitude guides |
 | `places/` | Local place storage, city names/catalog, time-zone suggestions, daylight, pins |
-| `kids/` | Discoveries, challenges, facts, Moon phase, parental gate, text cleanup, Talia player |
+| `kids/` | Discoveries, challenges, facts, Moon phase, text cleanup, Talia player |
 | `explore/` | Journey content/localization, scene snapshots, Field notebook migration/storage |
 | `ui/` | ReadingColumn bounds prose/control width on wide windows |
-| `share/` | Capture, branded image, cache files and Android share intent |
 | `wallpaper/` | Settings/preview, real-time scene controller, per-engine EGL render thread |
 | `widget/` | Per-widget place configuration, RemoteViews, offscreen globe snapshots |
 

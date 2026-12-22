@@ -24,7 +24,7 @@ namespace: `com.globe.app`.
 | [Build & Release](build-release.md) | Toolchain, signing, validation, and APK handling |
 | [Data Credits](data-credits.md) | Offline city, time-zone, and plate-boundary provenance |
 | [Credits](../CREDITS.md) | Textures, live data, music, and generated narration |
-| [Privacy](../PRIVACY.md) | On-device storage, public-data downloads, sharing, and speech engines |
+| [Privacy](../PRIVACY.md) | On-device storage, public-data downloads, and speech engines |
 | [Earth Companion Guide](earth-companion-implementation-guide.md) | Original milestone specification with current follow-up requirements |
 | [Earth Companion Progress](earth-companion-progress.md) | Dated implementation/test history and outstanding acceptance checks |
 | [Backlog](../TODO.md) | Completed additions and follow-up ideas |
@@ -55,7 +55,7 @@ app/src/main/
 │   ├── GlobeRenderer.kt, GlobeSurfaceView.kt
 │   ├── camera/, earth/, moon/, sun/, stars/, iss/, indicators/, eclipse/
 │   ├── data/, events/, render/, time/
-│   └── kids/, explore/, places/, share/, wallpaper/, widget/
+│   └── kids/, explore/, places/, wallpaper/, widget/
 ├── assets/                    # journeys, offline datasets, narration/<locale>/
 └── res/                       # values + 11 locale directories, textures, music, widgets
 app/src/androidTest/           # instrumented state, rendering, and layout checks

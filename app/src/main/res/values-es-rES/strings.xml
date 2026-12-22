@@ -30,7 +30,6 @@
     <string name="text_time_now" formatted="false">"Tiempo · Ahora"</string>
     <string name="text_time_controls" formatted="false">"Controles de tiempo"</string>
     <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"Mover el tiempo hasta 24 horas antes o después de ahora"</string>
-    <string name="text_share" formatted="false">"↑ Compartir"</string>
     <string name="text_today" formatted="false">"🗓 Hoy"</string>
     <string name="text_save_this_place" formatted="false">"+ Guarda este lugar"</string>
     <string name="text_planetary_briefing_real_time" formatted="false">"Briefing planetario · tiempo real"</string>
@@ -71,7 +70,6 @@
     <string name="text_read_aloud" formatted="false">"Leer en voz alta"</string>
     <string name="text_speak_cards_when_narration_is_enabled" formatted="false">"Hablar tarjetas cuando la narración esté habilitada."</string>
     <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"Detiene el giro inactivo y el movimiento del marcador decorativo"</string>
-    <string name="text_share_globe_image" formatted="false">"Compartir imagen del globo"</string>
     <string name="text_earth_live_wallpaper" formatted="false">"Fondo de pantalla en vivo de la Tierra"</string>
     <string name="text_explore" formatted="false">"‹ Explorar"</string>
     <string name="text_completed_journeys" formatted="false">"Viajes completados"</string>
@@ -332,13 +330,6 @@
     <string name="text_nighttime_now" formatted="false">"De noche ahora"</string>
     <string name="text_updated_1_s">"Actualizado %1$s"</string>
     <string name="text_illustration_1_s">"Ilustración · %1$s"</string>
-    <string name="text_couldn_t_capture_the_view_try_again" formatted="false">"No se pudo capturar la vista. Inténtalo de nuevo."</string>
-    <string name="text_couldn_t_prepare_the_image" formatted="false">"No se pudo preparar la imagen."</string>
-    <string name="text_share_your_view" formatted="false">"Comparte tu opinión"</string>
-    <string name="text_earth_1_s_made_with_pale_blue_dot_2_s">"🌍 Tierra — %1$s\nHecho con Pale Blue Dot → %2$s"</string>
-    <string name="text_ask_a_grown_up" formatted="false">"Pregúntale a un adulto"</string>
-    <string name="text_what_is_1_s_2_s">"¿Qué es %1$d × %2$d?"</string>
-    <string name="text_maybe_later" formatted="false">"tal vez más tarde"</string>
     <string name="text_earthquake" formatted="false">"Terremoto"</string>
     <string name="text_you_found_where_the_ground_was_shaking" formatted="false">"¡Encontraste dónde temblaba el suelo!"</string>
     <string name="text_volcano" formatted="false">"volcán"</string>

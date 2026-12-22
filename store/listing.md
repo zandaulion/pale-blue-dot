@@ -42,7 +42,7 @@ MAKE EARTH YOURS
 • Save places from an offline catalog of over 300 cities or pick a point on the globe; see local time, sunrise and sunset.
 • Add the Earth Today widget to your home screen, or choose one of three live Earth wallpapers.
 
-No ads, purchases, accounts or tracking. The app does not request your location; saved places stay on your device. Sharing is behind a parental gate.
+No ads, purchases, accounts or tracking. The app does not request your location; saved places stay on your device.
 
 Earth imagery and data: NASA and USGS. City data: GeoNames contributors (CC BY 4.0). Plate boundaries: Bird (2003), PB2002.
 
@@ -81,7 +81,7 @@ GESTALTE DEINE ERDE
 • Speichere Orte aus einem Offline-Katalog mit über 300 Städten oder wähle einen Punkt auf dem Globus; sieh Ortszeit, Sonnenaufgang und Sonnenuntergang.
 • Nutze das Earth-Today-Widget oder eines von drei animierten Erde-Hintergrundbildern.
 
-Keine Werbung, Käufe, Konten oder Nachverfolgung. Die App fordert keinen Standortzugriff an; gespeicherte Orte bleiben auf deinem Gerät. Teilen ist durch eine Elternsperre geschützt.
+Keine Werbung, Käufe, Konten oder Nachverfolgung. Die App fordert keinen Standortzugriff an; gespeicherte Orte bleiben auf deinem Gerät.
 
 Erdaufnahmen und Daten: NASA und USGS. Städtedaten: GeoNames-Mitwirkende (CC BY 4.0). Plattengrenzen: Bird (2003), PB2002.
 
@@ -120,7 +120,7 @@ HAZLA TUYA
 • Guarda lugares de un catálogo sin conexión de más de 300 ciudades o elige un punto del globo; consulta la hora local, la salida y la puesta del Sol.
 • Añade el widget Earth Today a la pantalla de inicio o escoge uno de los tres fondos animados de la Tierra.
 
-Sin anuncios, compras, cuentas ni seguimiento. La aplicación no solicita tu ubicación; los lugares guardados permanecen en tu dispositivo. Para compartir se requiere un control parental.
+Sin anuncios, compras, cuentas ni seguimiento. La aplicación no solicita tu ubicación; los lugares guardados permanecen en tu dispositivo.
 
 Imágenes y datos de la Tierra: NASA y USGS. Ciudades: colaboradores de GeoNames (CC BY 4.0). Límites de placas: Bird (2003), PB2002.
 
@@ -159,7 +159,7 @@ PERSONNALISE TON GLOBE
 • Enregistre des lieux parmi plus de 300 villes disponibles hors ligne, ou choisis un point sur le globe ; consulte l'heure locale, le lever et le coucher du Soleil.
 • Ajoute le widget Earth Today à l'écran d'accueil ou choisis l'un des trois fonds d'écran animés de la Terre.
 
-Sans publicité, achat, compte ni suivi. L'application ne demande pas ta position ; les lieux enregistrés restent sur ton appareil. Le partage est protégé par un contrôle parental.
+Sans publicité, achat, compte ni suivi. L'application ne demande pas ta position ; les lieux enregistrés restent sur ton appareil.
 
 Images et données terrestres : NASA et USGS. Villes : contributeurs GeoNames (CC BY 4.0). Limites des plaques : Bird (2003), PB2002.
 
@@ -198,7 +198,7 @@ Pale Blue Dot
 • احفظ أماكن من دليل يضم أكثر من 300 مدينة يعمل دون اتصال، أو اختر نقطة على الكرة الأرضية؛ واعرف الوقت المحلي وموعدي شروق الشمس وغروبها.
 • أضف أداة Earth Today إلى شاشتك الرئيسية أو اختر إحدى خلفيات الأرض الحية الثلاث.
 
-بلا إعلانات أو مشتريات أو حسابات أو تتبّع. لا يطلب التطبيق الوصول إلى موقعك؛ وتبقى الأماكن المحفوظة على جهازك. المشاركة محمية ببوابة للوالدين.
+بلا إعلانات أو مشتريات أو حسابات أو تتبّع. لا يطلب التطبيق الوصول إلى موقعك؛ وتبقى الأماكن المحفوظة على جهازك.
 
 صور الأرض وبياناتها: NASA وUSGS. بيانات المدن: مساهمو GeoNames ‏(CC BY 4.0). حدود الصفائح: Bird (2003)،‏ PB2002.
 
@@ -237,7 +237,7 @@ Pale Blue Dot जिज्ञासु बच्चों, किशोरों
 • 300 से अधिक शहरों की ऑफ़लाइन सूची से जगह सहेजें या ग्लोब पर कोई बिंदु चुनें; स्थानीय समय, सूर्योदय और सूर्यास्त देखें।
 • होम स्क्रीन पर Earth Today विजेट लगाएँ या धरती के तीन लाइव वॉलपेपर में से एक चुनें।
 
-कोई विज्ञापन, खरीदारी, खाता या ट्रैकिंग नहीं। ऐप आपकी लोकेशन की अनुमति नहीं माँगता; सहेजी जगहें आपके डिवाइस पर रहती हैं। शेयर करने से पहले अभिभावक जाँच होती है।
+कोई विज्ञापन, खरीदारी, खाता या ट्रैकिंग नहीं। ऐप आपकी लोकेशन की अनुमति नहीं माँगता; सहेजी जगहें आपके डिवाइस पर रहती हैं।
 
 धरती की तस्वीरें और डेटा: NASA और USGS। शहरों का डेटा: GeoNames योगदानकर्ता (CC BY 4.0)। प्लेट सीमाएँ: Bird (2003), PB2002।
 
@@ -276,7 +276,7 @@ Pale Blue Dotは、好奇心いっぱいの子どもから大人まで、地球�
 • オフラインで使える300以上の都市一覧から場所を保存するか、地球儀で地点を選択。現地時刻と日の出・日の入りを確認できます。
 • ホーム画面にEarth Todayウィジェットを置いたり、3種類の地球のライブ壁紙を選んだりできます。
 
-広告、アプリ内購入、アカウント、追跡はありません。位置情報の許可は求めず、保存した場所は端末内に残ります。共有には保護者向けの確認が必要です。
+広告、アプリ内購入、アカウント、追跡はありません。位置情報の許可は求めず、保存した場所は端末内に残ります。
 
 地球の画像とデータ：NASA、USGS。都市データ：GeoNamesの協力者（CC BY 4.0）。プレート境界：Bird（2003）、PB2002。
 
@@ -315,7 +315,7 @@ Pale Blue Dot은 호기심 많은 어린이와 청소년, 어른을 위한 차�
 • 오프라인 목록의 300개 이상 도시에서 장소를 저장하거나 지구본의 한 지점을 고르세요. 현지 시각과 일출·일몰을 확인할 수 있습니다.
 • 홈 화면에 Earth Today 위젯을 놓거나 세 가지 지구 라이브 배경화면 중 하나를 선택하세요.
 
-광고, 구매, 계정, 추적이 없습니다. 위치 정보 권한을 요청하지 않으며 저장한 장소는 기기에 남습니다. 공유 기능에는 보호자 확인이 필요합니다.
+광고, 구매, 계정, 추적이 없습니다. 위치 정보 권한을 요청하지 않으며 저장한 장소는 기기에 남습니다.
 
 지구 영상 및 데이터: NASA와 USGS. 도시 데이터: GeoNames 기여자(CC BY 4.0). 판 경계: Bird(2003), PB2002.
 
@@ -354,7 +354,7 @@ DEIXE A TERRA DO SEU JEITO
 • Salve lugares de um catálogo offline com mais de 300 cidades ou escolha um ponto no globo; veja a hora local e os horários do nascer e pôr do Sol.
 • Adicione o widget Earth Today à tela inicial ou escolha um dos três papéis de parede animados da Terra.
 
-Sem anúncios, compras, contas ou rastreamento. O app não pede acesso à sua localização; os lugares salvos ficam no aparelho. O compartilhamento exige uma verificação para responsáveis.
+Sem anúncios, compras, contas ou rastreamento. O app não pede acesso à sua localização; os lugares salvos ficam no aparelho.
 
 Imagens e dados da Terra: NASA e USGS. Dados de cidades: colaboradores do GeoNames (CC BY 4.0). Limites de placas: Bird (2003), PB2002.
 
@@ -393,7 +393,7 @@ FĂ PĂMÂNTUL AL TĂU
 • Salvează locuri dintr-un catalog offline cu peste 300 de orașe sau alege un punct de pe glob; vezi ora locală, răsăritul și apusul.
 • Adaugă widgetul Earth Today pe ecranul principal sau alege unul dintre cele trei imagini de fundal animate cu Pământul.
 
-Fără reclame, cumpărături, conturi sau urmărire. Aplicația nu cere acces la locația ta; locurile salvate rămân pe dispozitiv. Distribuirea este protejată printr-un control pentru părinți.
+Fără reclame, cumpărături, conturi sau urmărire. Aplicația nu cere acces la locația ta; locurile salvate rămân pe dispozitiv.
 
 Imagini și date despre Pământ: NASA și USGS. Date despre orașe: contribuitorii GeoNames (CC BY 4.0). Limitele plăcilor: Bird (2003), PB2002.
 
@@ -432,7 +432,7 @@ Pale Blue Dot — це спокійна інтерактивна подорож 
 • Зберігай місця з офлайн-каталогу понад 300 міст або вибирай точку на глобусі; дивись місцевий час, схід і захід Сонця.
 • Додай віджет Earth Today на головний екран або вибери одні з трьох живих шпалер із Землею.
 
-Без реклами, покупок, облікових записів і стеження. Застосунок не запитує доступу до геолокації; збережені місця залишаються на пристрої. Для поширення потрібно пройти батьківський контроль.
+Без реклами, покупок, облікових записів і стеження. Застосунок не запитує доступу до геолокації; збережені місця залишаються на пристрої.
 
 Зображення й дані Землі: NASA та USGS. Дані міст: учасники GeoNames (CC BY 4.0). Межі плит: Bird (2003), PB2002.
 
@@ -471,6 +471,6 @@ Pale Blue Dot 是一款宁静、有趣的地球与天空探索应用，适合充
 • 从包含300多个城市的离线目录中保存地点，或在地球上选取一点；查看当地时间、日出和日落。
 • 在主屏幕添加 Earth Today 小组件，或选择三款地球动态壁纸之一。
 
-没有广告、购买、账户或跟踪。应用不请求定位权限；保存的地点留在你的设备上。分享功能设有家长验证。
+没有广告、购买、账户或跟踪。应用不请求定位权限；保存的地点留在你的设备上。
 
 地球影像与数据：NASA 和 USGS。城市数据：GeoNames 贡献者（CC BY 4.0）。板块边界：Bird（2003），PB2002。

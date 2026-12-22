@@ -48,7 +48,7 @@ The experience has three parts:
 - Keep no accounts, ads, tracking, backend, or mandatory location access. Saved places are chosen manually.
 - Distinguish observations, forecasts, calculations, and illustrative visuals. Display the relevant times and sources.
 - Preserve existing preferences and earned discoveries. Broader positioning must not erase progress or silently change existing audio choices.
-- Preserve the current sharing gate during implementation. Changing the intended audience does not by itself settle store declarations or distribution requirements; do not remove safeguards based on that assumption.
+- Sharing was removed in December 2026, together with its parental gate. Changing the intended audience does not by itself settle store declarations or distribution requirements; do not remove other safeguards based on that assumption.
 - Do not add an AI service, subscription, social feed, push notifications, flight tracker, AR mode, or additional planets in this scope.
 
 ### Delivery sequence
@@ -83,8 +83,7 @@ the current package map is in [architecture](architecture.md).
 | `events/EarthEventsProvider.kt` | USGS/EONET download and parsing; failures currently become empty lists |
 | `events/EarthEventsRenderer.kt` | Marker upload/draw and event list used by hit testing |
 | `events/GlobePicker.kt` | Ray/sphere picking; projection assumptions must match rendering |
-| `kids/` | Eight discoveries, six challenge types, daily facts, Moon phase, and sharing gate |
-| `share/` | Surface capture, branded image, and Android share sheet |
+| `kids/` | Eight discoveries, six challenge types, daily facts, and Moon phase |
 
 Paths above are relative to `app/src/main/java/com/globe/app/`.
 
@@ -99,7 +98,7 @@ Retain Kotlin, native Android Views, and OpenGL ES 3.0. Extract focused componen
 1. Read repository instructions, inspect `git status`, and record pre-existing changes.
 2. Build with the configured wrapper and local SDK. Record toolchain errors separately from application failures. Make only necessary, explained build fixes.
 3. Identify available devices/emulators. Capture the current globe, Today, journal, event card, and legend where execution is possible.
-4. Exercise rotation, pinch, tapping, time scrubbing, audio, cloud modes, sharing, orientation changes, and pause/resume.
+4. Exercise rotation, pinch, tapping, time scrubbing, audio, cloud modes, orientation changes, and pause/resume.
 5. Record where tests exist. Add a focused test harness when implementing logic that needs it; do not invent a passing baseline if no tests exist.
 6. Keep a concise implementation record in `docs/earth-companion-progress.md`: milestone status, decisions, changed behavior, validation evidence, and unresolved blockers.
 
@@ -115,7 +114,7 @@ The launch screen shows the globe immediately, with a compact top status/time ar
 - Replace the existing first-run full-screen introduction with a short dismissible introduction to rotation, zoom, and tapping. Respect the existing onboarded flag for upgrades.
 - Today, Layers, Explore, and Settings use one consistent panel pattern. Only one major panel is open at once; Back closes the current detail or panel before leaving the app.
 - Keep the time control readily available but compact when inactive. Preserve the current temporary +/-24-hour scrub and return-to-now behavior until M4 adds explicit exploration time.
-- Move music, volume, narration, wallpaper configuration, legend/help, and sharing to appropriate panels. Share remains easy to find and keeps the existing gate.
+- Move music, volume, narration, wallpaper configuration, and legend/help to appropriate panels.
 - Make event cards persist until dismissed or replaced, rather than expiring while being read. Offer an obvious close control and optional narration.
 - Start new installs silently and offer the first-launch Talia/quiet choice described above; preserve stored choices for existing users. Wallpaper and widgets must never play audio or invoke narration.
 
@@ -386,7 +385,7 @@ Capture before/after screenshots for the main globe, panels, event details, wall
 - Preserve app ID, namespace, and users' existing data. Change version metadata only for an actual release preparation step.
 - Do not add placeholder controls, fabricated live data, broken menu destinations, or unfinished feature toggles to the shipped UI.
 - NOAA forecast auroras, storm trails, precise satellite tracking, and a full geographic label system are follow-up candidates, not required to complete these milestones.
-- Keep the sharing gate and current external-action behavior unless a separate explicit requirement changes them. No store publication or signing-secret handling is needed to implement this guide.
+- Keep the current external-action behavior unless a separate explicit requirement changes it. No store publication or signing-secret handling is needed to implement this guide.
 
 ## 10. Completion and handoff
 

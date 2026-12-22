@@ -31,7 +31,6 @@
     <string name="text_time_now" formatted="false">"Time · Now"</string>
     <string name="text_time_controls" formatted="false">"Time controls"</string>
     <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"Move time up to 24 hours before or after now"</string>
-    <string name="text_share" formatted="false">"↑  Share"</string>
     <string name="text_today" formatted="false">"🗓  Today"</string>
     <string name="text_save_this_place" formatted="false">"+  Save this place"</string>
     <string name="text_planetary_briefing_real_time" formatted="false">"Planetary briefing · real time"</string>
@@ -72,7 +71,6 @@
     <string name="text_read_aloud" formatted="false">"Read aloud"</string>
     <string name="text_speak_cards_when_narration_is_enabled" formatted="false">"Speak cards when narration is enabled"</string>
     <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"Stops idle spin and decorative marker movement"</string>
-    <string name="text_share_globe_image" formatted="false">"Share globe image"</string>
     <string name="text_earth_live_wallpaper" formatted="false">"Earth live wallpaper"</string>
     <string name="text_explore" formatted="false">"‹ Explore"</string>
     <string name="text_completed_journeys" formatted="false">"Completed journeys"</string>
@@ -333,13 +331,6 @@
     <string name="text_nighttime_now" formatted="false">"Nighttime now"</string>
     <string name="text_updated_1_s">"Updated %1$s"</string>
     <string name="text_illustration_1_s">"Illustration · %1$s"</string>
-    <string name="text_couldn_t_capture_the_view_try_again" formatted="false">"Couldn\'t capture the view — try again."</string>
-    <string name="text_couldn_t_prepare_the_image" formatted="false">"Couldn\'t prepare the image."</string>
-    <string name="text_share_your_view" formatted="false">"Share your view"</string>
-    <string name="text_earth_1_s_made_with_pale_blue_dot_2_s">"🌍 Earth — %1$s\nMade with Pale Blue Dot → %2$s"</string>
-    <string name="text_ask_a_grown_up" formatted="false">"Ask a grown-up"</string>
-    <string name="text_what_is_1_s_2_s">"What is  %1$d × %2$d ?"</string>
-    <string name="text_maybe_later" formatted="false">"Maybe later"</string>
     <string name="text_earthquake" formatted="false">"Earthquake"</string>
     <string name="text_you_found_where_the_ground_was_shaking" formatted="false">"You found where the ground was shaking!"</string>
     <string name="text_volcano" formatted="false">"Volcano"</string>

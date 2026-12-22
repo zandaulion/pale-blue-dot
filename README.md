@@ -54,7 +54,6 @@ uninstalling deletes its locally saved places, notebook, and progress.
 - **Find-it challenges** — find daytime, night-time, or a particular event type. Event challenges are offered only when that type is present in the downloaded data.
 - **Audio** — optional offline Talia narration for fixed cards, event explanations and journeys in all 12 languages, plus reading actions for reference sections; a separate Android voice switch opts into changing event facts and scores. Ambient music has a separate switch and volume slider.
 - **Onboarding and legend** — first launch offers “Explore with Talia” or “Explore quietly” and remembers the choice. Settings has separate Talia voice and Android voice switches; choosing Talia enables only the natural voice. An illustrated guide explains the scene.
-- **Sharing** — capture a branded image of the globe and share it through Android's share sheet after a parental gate.
 
 Day/night and night-sky lessons appear once as new discoveries. Touch and hold Earth or the sky to revisit its lesson; holding Earth also lets you save that point. Later ordinary taps stay quiet. See [globe interactions](docs/globe-interactions.md).
 
@@ -149,9 +148,8 @@ Sources live in `app/src/main/java/com/globe/app/`:
 | `events/` | NASA/USGS providers, event markers, and screen-to-globe picking |
 | `astro/`, `eclipse/` | Precise Sun and Moon positions; eclipse catalog, geometry, shading and explorer |
 | `indicators/` | Screen-space Sun and Moon indicator arrows |
-| `kids/` | Discoveries, challenges, daily facts, Moon phase, parental gate, narration text cleanup, and offline Talia playback |
+| `kids/` | Discoveries, challenges, daily facts, Moon phase, narration text cleanup, and offline Talia playback |
 | `AppLanguage.kt` | Persisted app locale, system locale integration, and localized contexts |
-| `share/` | Frame capture, branding, cache output, and Android sharing |
 | `data/` | Shared event repository and deterministic Today briefing |
 | `places/` | Local saved places, city catalog, sunrise/sunset, and pins |
 | `wallpaper/`, `widget/` | Independent wallpaper engine and home-screen widget |

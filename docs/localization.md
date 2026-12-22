@@ -14,7 +14,7 @@ also expose the supported languages in the system's app settings.
 
 The interface, accessibility descriptions, discoveries, challenges, daily facts,
 Moon phases, all three guided journeys, city catalog, wallpaper setup, widget
-configuration, widget text, and share caption use Android string resources.
+configuration, and widget text use Android string resources.
 Translations are bundled and require no network access at runtime.
 
 US English is the complete fallback in `app/src/main/res/values/strings.xml`.

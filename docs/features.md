@@ -32,7 +32,7 @@ Leo, Gemini, Taurus, Scorpius, Crux, Canis Major, Centaurus, and Orion.
 | Today | Real-time Moon/daylight briefing, attributed recent event, and short prompt; opens on demand |
 | Layers | Persisted cloud mode, event categories, constellations, ISS, aurora, terminator, latitude guides, and plate boundaries |
 | Explore | Places, journeys, Field notebook, challenges, time exploration, and scene guide |
-| Settings | Language, music, volume, Talia voice, Android voice, Reduce motion, wallpaper, guide, and sharing |
+| Settings | Language, music, volume, Talia voice, Android voice, Reduce motion, wallpaper, and guide |
 | Day/night lessons | First discovery opens once; touch and hold Earth to revisit or save a point; repeated ordinary taps stay quiet |
 | Night-sky lesson | First sky tap opens once; touch and hold the sky to revisit; repeated ordinary taps stay quiet |
 | Event cards | Persistent until dismissed/replaced; titles, dates, sources, known scientific facts, expandable explanation, save and read-aloud actions |
@@ -40,7 +40,6 @@ Leo, Gemini, Taurus, Scorpius, Crux, Canis Major, Centaurus, and Orion.
 | Challenges | Day/night and available event-category targets; feedback and a local session score |
 | Journeys | Follow sunrise, Explore the Ring of Fire, Understand the seasons; native predictions, feedback, resume/restart, and scene restoration |
 | Time | Temporary ±24-hour scrub, or held date within ±1 year with play/pause, steps, SIMULATED label, seasons comparison, and Now |
-| Sharing | Branded on-device capture, parental gate, then Android's share sheet |
 
 Current clouds/events are hidden by default during historical/future time
 exploration; an explicitly labelled comparison can show latest observations.

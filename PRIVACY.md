@@ -8,8 +8,8 @@ policy explains what data the app accesses and how it is handled.
 The app has **no user accounts, no ads, and no analytics or tracking**.
 We (the developer) do not operate an app server or receive your saved places,
 notebook entries, preferences or app-usage records. Public-data downloads,
-optional Android speech, home-screen widgets and sharing involve the services
-or apps described below.
+optional Android speech and home-screen widgets involve the services or apps
+described below.
 
 ## Information the app accesses
 
@@ -69,21 +69,6 @@ voices; a network voice may send text to its provider under that provider's
 privacy policy. The app does not send saved place names or notebook records to
 ElevenLabs. The wallpaper and widget do not play narration or music.
 
-## Sharing images
-
-The app includes a **Share** feature that lets you capture an image of your
-current view of the globe and share it using your device's standard share
-options (for example, to a messaging or social app of your choice).
-
-- Images are created **on your device** and are only shared when **you** choose
-  to share them. Sharing is placed behind a parental gate.
-- The image can include visible saved-place pins. The share caption includes
-  the displayed scene's date/time and the app's Play Store link. The chosen
-  recipient app receives the image and caption through Android's share sheet;
-  the app grants temporary read access to its cached image.
-- Once you share an image to another app, **that app's privacy policy** governs
-  what happens to it.
-
 ## Retention and deletion
 
 Saved places, notebook records, discoveries, journey progress and preferences
@@ -94,11 +79,8 @@ clear the app's storage/data, or uninstall the app. Clearing storage also resets
 your settings and progress.
 
 Downloaded public data is cached locally and replaced as feeds and imagery are
-refreshed. The most recently prepared share image is kept in the app cache and
-overwritten when you prepare another image. Android may clear cached files;
-clearing the app's storage or uninstalling also removes its local cache.
-Copies already shared or saved by another app are controlled by that app and
-are not deleted by clearing Pale Blue Dot's storage.
+refreshed. Android may clear cached files; clearing the app's storage or
+uninstalling also removes its local cache.
 
 ## What we do NOT do
 
@@ -111,9 +93,8 @@ are not deleted by clearing Pale Blue Dot's storage.
 ## Children's privacy
 
 Pale Blue Dot is designed for curious children aged 9–12 and adults. It does
-not collect personal information from anyone, including children. Sharing is
-behind a parental gate, and the Android voice, which may use a network speech
-service, is off unless turned on.
+not collect personal information from anyone, including children. The Android
+voice, which may use a network speech service, is off unless turned on.
 
 ## Permissions summary
 

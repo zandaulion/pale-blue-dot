@@ -83,7 +83,6 @@ import com.globe.app.kids.Discovery
 import com.globe.app.kids.DiscoveryJournal
 import com.globe.app.kids.MoonPhase
 import com.globe.app.moon.MoonGuideOverlay
-import com.globe.app.kids.ParentalGate
 import com.globe.app.kids.NarrationText
 import com.globe.app.kids.TaliaNarrator
 import java.text.SimpleDateFormat
@@ -120,7 +119,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var narrateButton: TextView
     private lateinit var volumeSlider: SeekBar
     private lateinit var onboardingOverlay: FrameLayout
-    private lateinit var shareButton: TextView
     private lateinit var journalButton: TextView
     private lateinit var journalOverlay: FrameLayout
     private lateinit var journalColumn: LinearLayout
@@ -389,13 +387,6 @@ class MainActivity : AppCompatActivity() {
             isClickable = true
         }
         updateNarrateButton()
-
-        shareButton = makePillButton(getString(R.string.text_share), dp).apply {
-            setOnClickListener {
-                it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                shareCurrentView()
-            }
-        }
 
         journalButton = makePillButton("📖", dp).apply {
             setOnClickListener {
@@ -1246,7 +1237,6 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.text_stops_idle_spin_and_decorative_marker_movement), layers.reduceMotion) {
             layers.reduceMotion = it; applyAppLayers()
         }
-        panelAction(getString(R.string.text_share_globe_image)) { closeCompanionPanel(); shareCurrentView() }
         panelAction(getString(R.string.text_earth_live_wallpaper)) {
             closeCompanionPanel()
             startActivity(Intent(this, WallpaperConfigActivity::class.java))
@@ -2124,17 +2114,6 @@ class MainActivity : AppCompatActivity() {
             AlertDialog.Builder(this).setMessage(getString(R.string.text_this_observation_is_no_longer_in_the_saved_feed))
                 .setPositiveButton(getString(R.string.text_current_events)) { _, _ -> showCompanionPanel("Explore") }
                 .setNegativeButton(getString(R.string.companion_close), null).show()
-        }
-    }
-
-    /**
-     * Capture the current globe view and share it. Sharing leaves the app and
-     * carries a store link, so per Google Play Families policy it is placed
-     * behind a parental gate.
-     */
-    private fun shareCurrentView() {
-        ParentalGate.show(this) {
-            com.globe.app.share.ShareManager.share(this, globeView, globeView.sceneClock.nowMs())
         }
     }
 
