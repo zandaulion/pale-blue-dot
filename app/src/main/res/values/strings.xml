@@ -872,4 +872,24 @@
     <string name="eclipse_sky_north">N</string>
     <string name="eclipse_sky_description">Close-up of the Sun and Moon as seen from the pin</string>
     <string name="eclipse_sky_lunar_description">The Moon\'s path through Earth\'s shadow</string>
+    <!-- Explore hub -->
+    <string name="explore_eclipse_title">Chase an eclipse</string>
+    <string name="explore_next">Next: %1$s</string>
+    <string name="explore_time_title">Travel through time</string>
+    <string name="explore_season_today">%1$s today</string>
+    <string name="explore_march_equinox">March equinox</string>
+    <string name="explore_june_solstice">June solstice</string>
+    <string name="explore_september_equinox">September equinox</string>
+    <string name="explore_december_solstice">December solstice</string>
+    <string name="explore_journey_title">Take a journey</string>
+    <string name="explore_journey_progress">%1$d of %2$d finished</string>
+    <string name="explore_journey_continue">Continue: %1$s</string>
+    <string name="explore_challenge_title">Quick challenge</string>
+    <string name="explore_challenge_sub">Find it on the globe</string>
+    <string name="explore_notebook_title">Field notebook</string>
+    <string name="explore_notebook_progress">%1$d of %2$d discoveries</string>
+    <string name="explore_your_earth">Your Earth</string>
+    <string name="explore_places_empty">Save your first place to see its sunrise</string>
+    <string name="explore_happening_now">Happening now</string>
+    <string name="explore_see_all">See all</string>
 </resources>

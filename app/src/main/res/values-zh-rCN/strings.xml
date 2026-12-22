@@ -870,4 +870,24 @@
     <string name="eclipse_sky_north">北</string>
     <string name="eclipse_sky_description">从标记处看到的太阳和月球特写</string>
     <string name="eclipse_sky_lunar_description">月球穿过地球影子的路径</string>
+    <!-- Explore hub -->
+    <string name="explore_eclipse_title">追逐一次食</string>
+    <string name="explore_next">下一次：%1$s</string>
+    <string name="explore_time_title">穿越时间</string>
+    <string name="explore_season_today">今天是%1$s</string>
+    <string name="explore_march_equinox">三月分点</string>
+    <string name="explore_june_solstice">六月至点</string>
+    <string name="explore_september_equinox">九月分点</string>
+    <string name="explore_december_solstice">十二月至点</string>
+    <string name="explore_journey_title">踏上旅程</string>
+    <string name="explore_journey_progress">已完成 %1$d / %2$d</string>
+    <string name="explore_journey_continue">继续：%1$s</string>
+    <string name="explore_challenge_title">快速挑战</string>
+    <string name="explore_challenge_sub">在地球上找到它</string>
+    <string name="explore_notebook_title">野外笔记</string>
+    <string name="explore_notebook_progress">已发现 %1$d / %2$d</string>
+    <string name="explore_your_earth">你的地球</string>
+    <string name="explore_places_empty">保存你的第一个地点，看看那里的日出</string>
+    <string name="explore_happening_now">正在发生</string>
+    <string name="explore_see_all">查看全部</string>
 </resources>

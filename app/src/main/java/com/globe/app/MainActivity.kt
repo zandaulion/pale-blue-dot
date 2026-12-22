@@ -60,6 +60,7 @@ import com.globe.app.places.SavedPlace
 import com.globe.app.places.CityCatalog
 import com.globe.app.places.TimeZoneSuggester
 import com.globe.app.places.Daylight
+import com.globe.app.explore.ExploreHub
 import com.globe.app.explore.JourneyContent
 import com.globe.app.explore.JourneyStore
 import com.globe.app.explore.JourneySceneSnapshot
@@ -871,6 +872,7 @@ class MainActivity : AppCompatActivity() {
             "Places" -> getString(R.string.text_places)
             "Explore time" -> getString(R.string.text_explore_time)
             "Eclipses" -> getString(R.string.eclipse_list_title)
+            "Observations" -> getString(R.string.companion_events)
             "Journeys" -> getString(R.string.text_journeys)
             "Journey" -> getString(R.string.text_journey)
             else -> name
@@ -915,6 +917,7 @@ class MainActivity : AppCompatActivity() {
             "Places" -> populatePlaces()
             "Explore time" -> populateExploreTime()
             "Eclipses" -> populateEclipses()
+            "Observations" -> populateObservations()
             "Journeys" -> populateJourneys()
             "Journey" -> populateJourney()
         }
@@ -1020,17 +1023,136 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun populateCompanionExplore() {
-        panelAction(getString(R.string.text_places_1_s_saved, placeStore.all().size)) { showCompanionPanel("Places") }
-        panelAction(getString(R.string.text_explore_time_and_seasons)) { showCompanionPanel("Explore time") }
-        panelAction(getString(R.string.eclipse_explore_entry)) { showCompanionPanel("Eclipses") }
-        panelAction(getString(R.string.text_guided_journeys)) { showCompanionPanel("Journeys") }
-        panelAction(getString(R.string.text_field_notebook_1_s_2_s_discoveries, journal.unlockedCount(), journal.total)) {
-            showCompanionPanel("Notebook")
+        val hub = ExploreHub(this)
+        val locale = AppLanguage.locale(this)
+        val now = System.currentTimeMillis()
+
+        // Next eclipse, with a countdown in days.
+        val eclipses = EclipseCatalog.all { assets.open(EclipseCatalog.ASSET) }
+        val next = eclipses[EclipseCatalog.nextIndex(eclipses, now)]
+        val nextDate = SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMd"), locale)
+            .format(Date(next.greatestMs))
+        companionColumn.addView(hub.hero(R.drawable.ic_explore_eclipse, getString(R.string.explore_eclipse_title),
+            getString(R.string.explore_next, "${EclipseExplorer.typeName(this, next)} · $nextDate"),
+            daysUntil(next.greatestMs, locale)) { showCompanionPanel("Eclipses") })
+
+        // Next solstice or equinox, by its month so it reads the same in both hemispheres.
+        val (seasonName, seasonMs) = nextSeasonMarker(now)
+        val seasonDays = calendarDaysUntil(seasonMs)
+        val seasonLine = if (seasonDays == 0) getString(R.string.explore_season_today, seasonName)
+            else "$seasonName · ${daysUntil(seasonMs, locale)}"
+
+        val journeys = JourneyContent.all(this)
+        val activeJourney = journeyStore.active()?.let { a -> journeys.firstOrNull { it.id == a.journeyId } }
+        val finished = journeys.count { journeyStore.completed(it.id) }
+        companionColumn.addView(hub.grid(listOf(
+            hub.card(R.drawable.ic_explore_seasons, getString(R.string.explore_time_title), seasonLine,
+                lineColor = if (seasonDays == 0) hub.amber else Color.rgb(170, 186, 204)) { showCompanionPanel("Explore time") },
+            hub.card(R.drawable.ic_explore_journey, getString(R.string.explore_journey_title),
+                activeJourney?.let { getString(R.string.explore_journey_continue, it.title) }
+                    ?: getString(R.string.explore_journey_progress, finished, journeys.size),
+                progress = finished to journeys.size) { if (activeJourney != null) showCompanionPanel("Journey") else showCompanionPanel("Journeys") },
+            hub.card(R.drawable.ic_explore_challenge, getString(R.string.explore_challenge_title),
+                getString(R.string.explore_challenge_sub)) { closeCompanionPanel(); startChallenge() },
+            hub.card(R.drawable.ic_explore_notebook, getString(R.string.explore_notebook_title),
+                getString(R.string.explore_notebook_progress, journal.unlockedCount(), journal.total),
+                progress = journal.unlockedCount() to journal.total) { showCompanionPanel("Notebook") }
+        )))
+
+        companionColumn.addView(hub.section(getString(R.string.explore_your_earth)))
+        val places = placeStore.all()
+        val placesLine = if (places.isEmpty()) getString(R.string.explore_places_empty)
+            else places.take(2).joinToString(", ") { it.name.substringBefore(',') } +
+                if (places.size > 2) " +${places.size - 2}" else ""
+        companionColumn.addView(hub.row(R.drawable.ic_explore_place, getString(R.string.text_places), placesLine) {
+            showCompanionPanel("Places")
+        })
+
+        companionColumn.addView(hub.section(getString(R.string.explore_happening_now), getString(R.string.explore_see_all)) {
+            showCompanionPanel("Observations")
+        })
+        val recent = repository.snapshot().feeds.filterKeys { layers.enabled(it) }.values
+            .flatMap { it.events }
+            .sortedByDescending { it.observedAtMs ?: it.updatedAtMs ?: 0L }
+            .take(3)
+        if (recent.isEmpty()) companionColumn.addView(panelText(getString(R.string.companion_no_events), 13f))
+        recent.forEach { event ->
+            companionColumn.addView(hub.event(eventColor(event.type), eventSummary(event),
+                timeAgo(event.observedAtMs ?: event.updatedAtMs ?: 0L, locale)) { showEventCard(event) })
         }
-        panelAction(getString(R.string.text_try_a_quick_challenge)) { closeCompanionPanel(); startChallenge() }
-        panelAction(getString(R.string.text_scene_guide_and_legend)) { showCompanionPanel("Guide") }
-        companionColumn.addView(panelText(getString(R.string.companion_events), 19f))
+        companionColumn.addView(hub.quietLink(R.drawable.ic_explore_guide, getString(R.string.text_scene_guide_and_legend)) {
+            showCompanionPanel("Guide")
+        })
+    }
+
+    private fun populateObservations() {
+        panelAction(getString(R.string.text_explore)) { showCompanionPanel("Explore") }
         addEventList(limitPerType = 12)
+    }
+
+    /** "today", "tomorrow" or "in 46 days", worded and pluralised by ICU for the app language. */
+    private fun daysUntil(timeMs: Long, locale: java.util.Locale): String {
+        val f = android.icu.text.RelativeDateTimeFormatter.getInstance(android.icu.util.ULocale.forLocale(locale))
+        return when (val days = calendarDaysUntil(timeMs)) {
+            0 -> f.format(android.icu.text.RelativeDateTimeFormatter.Direction.THIS, android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit.DAY)
+            1 -> f.format(android.icu.text.RelativeDateTimeFormatter.Direction.NEXT, android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit.DAY)
+            else -> f.format(days.toDouble(), android.icu.text.RelativeDateTimeFormatter.Direction.NEXT, android.icu.text.RelativeDateTimeFormatter.RelativeUnit.DAYS)
+        }
+    }
+
+    /** "now", "1 hour ago", "3 days ago", worded and pluralised by ICU for the app language. */
+    private fun timeAgo(timeMs: Long, locale: java.util.Locale): String {
+        if (timeMs <= 0L) return getString(R.string.text_ongoing)
+        val f = android.icu.text.RelativeDateTimeFormatter.getInstance(android.icu.util.ULocale.forLocale(locale))
+        val minutes = (System.currentTimeMillis() - timeMs) / 60_000L
+        val last = android.icu.text.RelativeDateTimeFormatter.Direction.LAST
+        return when {
+            minutes < 1 -> f.format(android.icu.text.RelativeDateTimeFormatter.Direction.PLAIN, android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit.NOW)
+            minutes < 60 -> f.format(minutes.toDouble(), last, android.icu.text.RelativeDateTimeFormatter.RelativeUnit.MINUTES)
+            minutes < 48 * 60 -> f.format((minutes / 60).toDouble(), last, android.icu.text.RelativeDateTimeFormatter.RelativeUnit.HOURS)
+            else -> f.format((minutes / (24 * 60)).toDouble(), last, android.icu.text.RelativeDateTimeFormatter.RelativeUnit.DAYS)
+        }
+    }
+
+    /** Local calendar days from today to [timeMs] (0 when it falls today). */
+    private fun calendarDaysUntil(timeMs: Long): Int {
+        fun day(ms: Long) = Calendar.getInstance().apply {
+            timeInMillis = ms; set(Calendar.HOUR_OF_DAY, 12); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        return Math.round((day(timeMs) - day(System.currentTimeMillis())) / 86_400_000.0).toInt().coerceAtLeast(0)
+    }
+
+    /** The next solstice or equinox that has not yet passed today. */
+    private fun nextSeasonMarker(now: Long): Pair<String, Long> {
+        val year = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.YEAR)
+        val startOfToday = Calendar.getInstance().apply {
+            timeInMillis = now; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        for (y in year..year + 1) {
+            val s = io.github.cosinekitty.astronomy.seasons(y)
+            for ((name, t) in listOf(R.string.explore_march_equinox to s.marchEquinox, R.string.explore_june_solstice to s.juneSolstice,
+                    R.string.explore_september_equinox to s.septemberEquinox, R.string.explore_december_solstice to s.decemberSolstice)) {
+                val ms = t.toMillisecondsSince1970()
+                if (ms >= startOfToday) return getString(name) to ms
+            }
+        }
+        error("no season marker found")
+    }
+
+    /** Marker colours from the globe: earthquakes amber, volcanoes magenta, wildfires red, storms blue. */
+    private fun eventColor(type: EarthEventsProvider.Event.Type): Int = when (type) {
+        EarthEventsProvider.Event.Type.EARTHQUAKE -> Color.rgb(255, 153, 0)
+        EarthEventsProvider.Event.Type.VOLCANO -> Color.rgb(255, 26, 128)
+        EarthEventsProvider.Event.Type.WILDFIRE -> Color.rgb(255, 46, 13)
+        EarthEventsProvider.Event.Type.STORM -> Color.rgb(64, 166, 255)
+    }
+
+    /** "M 5.5 · Atka, Alaska" for earthquakes; the type and the report's place for others. */
+    private fun eventSummary(event: EarthEventsProvider.Event): String {
+        val place = event.title.substringAfter(" of ", event.title.substringAfter(" - ", event.title)).trim()
+        return if (event.type == EarthEventsProvider.Event.Type.EARTHQUAKE && event.magnitude != null)
+            String.format(AppLanguage.locale(this), "M %.1f · %s", event.magnitude, place)
+        else "${event.type.label(this)} · $place"
     }
 
     private fun populateCompanionSettings() {
@@ -3060,7 +3182,7 @@ class MainActivity : AppCompatActivity() {
     private fun closeTopLayer(): Boolean {
         when {
             onboardingOverlay.visibility == View.VISIBLE -> dismissOnboarding()
-            openPanel != null -> if (openPanel == "Notebook" || openPanel == "Guide" || openPanel == "Places" || openPanel == "Eclipses") {
+            openPanel != null -> if (openPanel == "Notebook" || openPanel == "Guide" || openPanel == "Places" || openPanel == "Eclipses" || openPanel == "Observations") {
                 showCompanionPanel("Explore")
             } else closeCompanionPanel()
             todayOverlay.visibility == View.VISIBLE -> hideToday()

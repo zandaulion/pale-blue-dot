@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explore hub icon, line style on the app's dark panel. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="34dp" android:height="34dp" android:viewportWidth="34" android:viewportHeight="34">
+    <path android:strokeColor="#ADD7FF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M7,17 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0"/>
+    <path android:strokeColor="#ADD7FF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M10,9 L24,25"/>
+    <path android:strokeColor="#ADD7FF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M7,17 h2 M11,17 h2 M15,17 h2 M19,17 h2 M23,17 h2"/>
+</vector>

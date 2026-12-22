@@ -870,4 +870,24 @@
     <string name="eclipse_sky_north">उ</string>
     <string name="eclipse_sky_description">पिन से दिखते सूर्य और चंद्रमा का नज़दीकी दृश्य</string>
     <string name="eclipse_sky_lunar_description">पृथ्वी की छाया से होकर चंद्रमा का रास्ता</string>
+    <!-- Explore hub -->
+    <string name="explore_eclipse_title">ग्रहण का पीछा करें</string>
+    <string name="explore_next">अगला: %1$s</string>
+    <string name="explore_time_title">समय में सफ़र करें</string>
+    <string name="explore_season_today">आज %1$s है</string>
+    <string name="explore_march_equinox">मार्च विषुव</string>
+    <string name="explore_june_solstice">जून संक्रांति</string>
+    <string name="explore_september_equinox">सितंबर विषुव</string>
+    <string name="explore_december_solstice">दिसंबर संक्रांति</string>
+    <string name="explore_journey_title">एक सफ़र पर चलें</string>
+    <string name="explore_journey_progress">%2$d में से %1$d पूरे</string>
+    <string name="explore_journey_continue">जारी रखें: %1$s</string>
+    <string name="explore_challenge_title">झटपट चुनौती</string>
+    <string name="explore_challenge_sub">इसे ग्लोब पर ढूंढें</string>
+    <string name="explore_notebook_title">फ़ील्ड नोटबुक</string>
+    <string name="explore_notebook_progress">%2$d में से %1$d खोजें</string>
+    <string name="explore_your_earth">आपकी पृथ्वी</string>
+    <string name="explore_places_empty">सूर्योदय देखने के लिए अपनी पहली जगह सहेजें</string>
+    <string name="explore_happening_now">अभी हो रहा है</string>
+    <string name="explore_see_all">सब देखें</string>
 </resources>

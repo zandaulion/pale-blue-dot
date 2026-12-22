@@ -870,4 +870,24 @@
     <string name="eclipse_sky_north">Пн</string>
     <string name="eclipse_sky_description">Великий план Сонця й Місяця з місця позначки</string>
     <string name="eclipse_sky_lunar_description">Шлях Місяця крізь тінь Землі</string>
+    <!-- Explore hub -->
+    <string name="explore_eclipse_title">Полюй на затемнення</string>
+    <string name="explore_next">Наступне: %1$s</string>
+    <string name="explore_time_title">Мандруй у часі</string>
+    <string name="explore_season_today">Сьогодні: %1$s</string>
+    <string name="explore_march_equinox">Березневе рівнодення</string>
+    <string name="explore_june_solstice">Червневе сонцестояння</string>
+    <string name="explore_september_equinox">Вересневе рівнодення</string>
+    <string name="explore_december_solstice">Грудневе сонцестояння</string>
+    <string name="explore_journey_title">Вирушай у подорож</string>
+    <string name="explore_journey_progress">Завершено: %1$d з %2$d</string>
+    <string name="explore_journey_continue">Продовжити: %1$s</string>
+    <string name="explore_challenge_title">Швидкий виклик</string>
+    <string name="explore_challenge_sub">Знайди на глобусі</string>
+    <string name="explore_notebook_title">Польовий записник</string>
+    <string name="explore_notebook_progress">Відкриття: %1$d з %2$d</string>
+    <string name="explore_your_earth">Твоя Земля</string>
+    <string name="explore_places_empty">Збережи своє перше місце, щоб побачити схід сонця там</string>
+    <string name="explore_happening_now">Відбувається зараз</string>
+    <string name="explore_see_all">Усі</string>
 </resources>

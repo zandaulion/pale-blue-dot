@@ -870,4 +870,24 @@
     <string name="eclipse_sky_north">N</string>
     <string name="eclipse_sky_description">Gros plan du Soleil et de la Lune vus depuis le repère</string>
     <string name="eclipse_sky_lunar_description">Le trajet de la Lune dans l’ombre de la Terre</string>
+    <!-- Explore hub -->
+    <string name="explore_eclipse_title">Chasse une éclipse</string>
+    <string name="explore_next">Prochaine : %1$s</string>
+    <string name="explore_time_title">Voyage dans le temps</string>
+    <string name="explore_season_today">%1$s aujourd’hui</string>
+    <string name="explore_march_equinox">Équinoxe de mars</string>
+    <string name="explore_june_solstice">Solstice de juin</string>
+    <string name="explore_september_equinox">Équinoxe de septembre</string>
+    <string name="explore_december_solstice">Solstice de décembre</string>
+    <string name="explore_journey_title">Pars en voyage</string>
+    <string name="explore_journey_progress">%1$d sur %2$d terminés</string>
+    <string name="explore_journey_continue">Continuer : %1$s</string>
+    <string name="explore_challenge_title">Défi rapide</string>
+    <string name="explore_challenge_sub">Trouve-le sur le globe</string>
+    <string name="explore_notebook_title">Carnet de terrain</string>
+    <string name="explore_notebook_progress">%1$d découvertes sur %2$d</string>
+    <string name="explore_your_earth">Ta Terre</string>
+    <string name="explore_places_empty">Enregistre ton premier lieu pour voir son lever de soleil</string>
+    <string name="explore_happening_now">En ce moment</string>
+    <string name="explore_see_all">Tout voir</string>
 </resources>

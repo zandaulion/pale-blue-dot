@@ -870,4 +870,24 @@
     <string name="eclipse_sky_north">북</string>
     <string name="eclipse_sky_description">핀 위치에서 본 태양과 달의 확대 모습</string>
     <string name="eclipse_sky_lunar_description">지구 그림자를 지나는 달의 경로</string>
+    <!-- Explore hub -->
+    <string name="explore_eclipse_title">식을 쫓아가 보세요</string>
+    <string name="explore_next">다음: %1$s</string>
+    <string name="explore_time_title">시간 여행</string>
+    <string name="explore_season_today">오늘은 %1$s</string>
+    <string name="explore_march_equinox">3월 분점</string>
+    <string name="explore_june_solstice">6월 지점</string>
+    <string name="explore_september_equinox">9월 분점</string>
+    <string name="explore_december_solstice">12월 지점</string>
+    <string name="explore_journey_title">여행 떠나기</string>
+    <string name="explore_journey_progress">%2$d개 중 %1$d개 완료</string>
+    <string name="explore_journey_continue">계속하기: %1$s</string>
+    <string name="explore_challenge_title">빠른 도전</string>
+    <string name="explore_challenge_sub">지구본에서 찾아보세요</string>
+    <string name="explore_notebook_title">현장 노트</string>
+    <string name="explore_notebook_progress">%2$d개 중 %1$d개 발견</string>
+    <string name="explore_your_earth">나의 지구</string>
+    <string name="explore_places_empty">첫 장소를 저장하고 그곳의 일출을 확인하세요</string>
+    <string name="explore_happening_now">지금 일어나는 일</string>
+    <string name="explore_see_all">모두 보기</string>
 </resources>

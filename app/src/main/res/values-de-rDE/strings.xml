@@ -870,4 +870,24 @@
     <string name="eclipse_sky_north">N</string>
     <string name="eclipse_sky_description">Nahaufnahme von Sonne und Mond, gesehen von der Nadel</string>
     <string name="eclipse_sky_lunar_description">Der Weg des Mondes durch den Erdschatten</string>
+    <!-- Explore hub -->
+    <string name="explore_eclipse_title">Jag eine Finsternis</string>
+    <string name="explore_next">Als Nächstes: %1$s</string>
+    <string name="explore_time_title">Reise durch die Zeit</string>
+    <string name="explore_season_today">Heute: %1$s</string>
+    <string name="explore_march_equinox">März-Tagundnachtgleiche</string>
+    <string name="explore_june_solstice">Junisonnenwende</string>
+    <string name="explore_september_equinox">September-Tagundnachtgleiche</string>
+    <string name="explore_december_solstice">Dezembersonnenwende</string>
+    <string name="explore_journey_title">Geh auf eine Reise</string>
+    <string name="explore_journey_progress">%1$d von %2$d geschafft</string>
+    <string name="explore_journey_continue">Weiter: %1$s</string>
+    <string name="explore_challenge_title">Schnelle Aufgabe</string>
+    <string name="explore_challenge_sub">Finde es auf dem Globus</string>
+    <string name="explore_notebook_title">Feldnotizbuch</string>
+    <string name="explore_notebook_progress">%1$d von %2$d Entdeckungen</string>
+    <string name="explore_your_earth">Deine Erde</string>
+    <string name="explore_places_empty">Speichere deinen ersten Ort und sieh seinen Sonnenaufgang</string>
+    <string name="explore_happening_now">Gerade passiert</string>
+    <string name="explore_see_all">Alle ansehen</string>
 </resources>

@@ -870,4 +870,24 @@
     <string name="eclipse_sky_north">ش</string>
     <string name="eclipse_sky_description">لقطة قريبة للشمس والقمر كما يُريان من موضع الدبوس</string>
     <string name="eclipse_sky_lunar_description">مسار القمر عبر ظل الأرض</string>
+    <!-- Explore hub -->
+    <string name="explore_eclipse_title">طارد كسوفًا</string>
+    <string name="explore_next">التالي: %1$s</string>
+    <string name="explore_time_title">سافر عبر الزمن</string>
+    <string name="explore_season_today">%1$s اليوم</string>
+    <string name="explore_march_equinox">اعتدال مارس</string>
+    <string name="explore_june_solstice">انقلاب يونيو</string>
+    <string name="explore_september_equinox">اعتدال سبتمبر</string>
+    <string name="explore_december_solstice">انقلاب ديسمبر</string>
+    <string name="explore_journey_title">انطلق في رحلة</string>
+    <string name="explore_journey_progress">%1$d من %2$d مكتملة</string>
+    <string name="explore_journey_continue">تابع: %1$s</string>
+    <string name="explore_challenge_title">تحدٍّ سريع</string>
+    <string name="explore_challenge_sub">اعثر عليه على الكرة الأرضية</string>
+    <string name="explore_notebook_title">دفتر الميدان</string>
+    <string name="explore_notebook_progress">%1$d من %2$d اكتشافات</string>
+    <string name="explore_your_earth">أرضك</string>
+    <string name="explore_places_empty">احفظ أول مكان لك لترى شروق الشمس فيه</string>
+    <string name="explore_happening_now">يحدث الآن</string>
+    <string name="explore_see_all">عرض الكل</string>
 </resources>

@@ -870,4 +870,24 @@
     <string name="eclipse_sky_north">N</string>
     <string name="eclipse_sky_description">Prim-plan cu Soarele și Luna, văzute de la marcaj</string>
     <string name="eclipse_sky_lunar_description">Drumul Lunii prin umbra Pământului</string>
+    <!-- Explore hub -->
+    <string name="explore_eclipse_title">Urmărește o eclipsă</string>
+    <string name="explore_next">Următoarea: %1$s</string>
+    <string name="explore_time_title">Călătorește în timp</string>
+    <string name="explore_season_today">Azi: %1$s</string>
+    <string name="explore_march_equinox">Echinocțiul din martie</string>
+    <string name="explore_june_solstice">Solstițiul din iunie</string>
+    <string name="explore_september_equinox">Echinocțiul din septembrie</string>
+    <string name="explore_december_solstice">Solstițiul din decembrie</string>
+    <string name="explore_journey_title">Pornește într-o călătorie</string>
+    <string name="explore_journey_progress">%1$d din %2$d terminate</string>
+    <string name="explore_journey_continue">Continuă: %1$s</string>
+    <string name="explore_challenge_title">Provocare rapidă</string>
+    <string name="explore_challenge_sub">Găsește-l pe glob</string>
+    <string name="explore_notebook_title">Caiet de teren</string>
+    <string name="explore_notebook_progress">%1$d din %2$d descoperiri</string>
+    <string name="explore_your_earth">Pământul tău</string>
+    <string name="explore_places_empty">Salvează primul loc ca să-i vezi răsăritul</string>
+    <string name="explore_happening_now">Se întâmplă acum</string>
+    <string name="explore_see_all">Vezi tot</string>
 </resources>

@@ -870,4 +870,24 @@
     <string name="eclipse_sky_north">北</string>
     <string name="eclipse_sky_description">ピンの位置から見た太陽と月の拡大図</string>
     <string name="eclipse_sky_lunar_description">地球の影の中を通る月の道すじ</string>
+    <!-- Explore hub -->
+    <string name="explore_eclipse_title">日食・月食を追いかけよう</string>
+    <string name="explore_next">次回：%1$s</string>
+    <string name="explore_time_title">時間を旅しよう</string>
+    <string name="explore_season_today">今日は%1$s</string>
+    <string name="explore_march_equinox">3月の分点</string>
+    <string name="explore_june_solstice">6月の至点</string>
+    <string name="explore_september_equinox">9月の分点</string>
+    <string name="explore_december_solstice">12月の至点</string>
+    <string name="explore_journey_title">旅に出よう</string>
+    <string name="explore_journey_progress">%2$d件中%1$d件完了</string>
+    <string name="explore_journey_continue">続ける：%1$s</string>
+    <string name="explore_challenge_title">クイックチャレンジ</string>
+    <string name="explore_challenge_sub">地球儀で見つけよう</string>
+    <string name="explore_notebook_title">フィールドノート</string>
+    <string name="explore_notebook_progress">%2$d件中%1$d件の発見</string>
+    <string name="explore_your_earth">あなたの地球</string>
+    <string name="explore_places_empty">最初の場所を保存して、その日の出を見よう</string>
+    <string name="explore_happening_now">いま起きていること</string>
+    <string name="explore_see_all">すべて見る</string>
 </resources>
