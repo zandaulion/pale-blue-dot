@@ -23,37 +23,36 @@ object FrameCapturer {
     /**
      * Asynchronously copies the current surface contents into a Bitmap.
      *
-     * @param onResult invoked on a background thread with the captured bitmap,
-     *                 or null on failure. Callers must marshal back to the UI
-     *                 thread themselves before touching UI.
+     * @param onResult always invoked on the capture's background thread, with the bitmap or
+     *                 null on failure, never synchronously on the caller's thread. Callers
+     *                 marshal back to the UI thread themselves before touching UI.
      */
     fun captureStill(surface: SurfaceView, onResult: (Bitmap?) -> Unit) {
+        val thread = HandlerThread("FrameCapturer").apply { start() }
+        val handler = Handler(thread.looper)
+        val deliver = { result: Bitmap? -> onResult(result); thread.quitSafely() }
+
         val width = surface.width
         val height = surface.height
         if (width <= 0 || height <= 0 || !surface.holder.surface.isValid) {
-            onResult(null)
+            handler.post { deliver(null) }
             return
         }
 
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val thread = HandlerThread("FrameCapturer").apply { start() }
-        val handler = Handler(thread.looper)
-
         try {
             PixelCopy.request(surface, bitmap, { copyResult ->
                 if (copyResult == PixelCopy.SUCCESS) {
-                    onResult(bitmap)
+                    deliver(bitmap)
                 } else {
                     bitmap.recycle()
-                    onResult(null)
+                    deliver(null)
                 }
-                thread.quitSafely()
             }, handler)
         } catch (e: IllegalArgumentException) {
             // Surface became invalid between the check and the request.
             bitmap.recycle()
-            thread.quitSafely()
-            onResult(null)
+            handler.post { deliver(null) }
         }
     }
 }

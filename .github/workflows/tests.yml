@@ -25,5 +25,5 @@ jobs:
       - name: Install Android API 37 platform
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"'
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - name: Unit tests and build (instrumented tests need a device and stay manual)
-        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+      - name: Unit tests, lint and build (instrumented tests need a device and stay manual)
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug

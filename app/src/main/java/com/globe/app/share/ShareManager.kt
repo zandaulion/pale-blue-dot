@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.view.SurfaceView
 import android.widget.Toast
+import androidx.annotation.WorkerThread
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
@@ -54,6 +55,7 @@ object ShareManager {
         }
     }
 
+    @WorkerThread
     private fun writeToCache(activity: Activity, bitmap: Bitmap): Uri? = try {
         val dir = File(activity.cacheDir, SHARE_DIR).apply { mkdirs() }
         val file = File(dir, SHARE_FILE)
