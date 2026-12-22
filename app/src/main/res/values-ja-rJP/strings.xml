@@ -825,8 +825,8 @@
     <string name="eclipse_summary_lunar_partial">%1$sのあいだ地球の影に一部入る</string>
     <string name="eclipse_summary_penumbral">%1$sのあいだわずかに暗くなる</string>
     <string name="eclipse_seconds">%1$d秒</string>
-    <string name="eclipse_minutes_seconds">%1$d分%2$d秒</string>
-    <string name="eclipse_hours_minutes">%1$d時間%2$d分</string>
+    <string name="eclipse_minutes_seconds">%1$d分%2$s秒</string>
+    <string name="eclipse_hours_minutes">%1$d時間%2$s分</string>
     <string name="eclipse_phase_before">食の前</string>
     <string name="eclipse_phase_after">食の後</string>
     <string name="eclipse_phase_partial">部分食</string>

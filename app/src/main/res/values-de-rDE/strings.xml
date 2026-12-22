@@ -825,8 +825,8 @@
     <string name="eclipse_summary_lunar_partial">%1$s teilweise im Erdschatten</string>
     <string name="eclipse_summary_penumbral">Eine schwache Verdunkelung für %1$s</string>
     <string name="eclipse_seconds">%1$d s</string>
-    <string name="eclipse_minutes_seconds">%1$d Min. %2$d s</string>
-    <string name="eclipse_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="eclipse_minutes_seconds">%1$d Min. %2$s s</string>
+    <string name="eclipse_hours_minutes">%1$d Std. %2$s Min.</string>
     <string name="eclipse_phase_before">Vor der Finsternis</string>
     <string name="eclipse_phase_after">Nach der Finsternis</string>
     <string name="eclipse_phase_partial">Partielle Finsternis</string>

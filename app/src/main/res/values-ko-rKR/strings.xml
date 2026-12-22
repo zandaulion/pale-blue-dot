@@ -825,8 +825,8 @@
     <string name="eclipse_summary_lunar_partial">%1$s 동안 지구 그림자에 일부 들어감</string>
     <string name="eclipse_summary_penumbral">%1$s 동안 살짝 어두워짐</string>
     <string name="eclipse_seconds">%1$d초</string>
-    <string name="eclipse_minutes_seconds">%1$d분 %2$d초</string>
-    <string name="eclipse_hours_minutes">%1$d시간 %2$d분</string>
+    <string name="eclipse_minutes_seconds">%1$d분 %2$s초</string>
+    <string name="eclipse_hours_minutes">%1$d시간 %2$s분</string>
     <string name="eclipse_phase_before">식 시작 전</string>
     <string name="eclipse_phase_after">식 종료 후</string>
     <string name="eclipse_phase_partial">부분식</string>

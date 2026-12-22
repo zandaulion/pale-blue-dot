@@ -825,8 +825,8 @@
     <string name="eclipse_summary_lunar_partial">部分进入地球影子 %1$s</string>
     <string name="eclipse_summary_penumbral">轻微变暗 %1$s</string>
     <string name="eclipse_seconds">%1$d 秒</string>
-    <string name="eclipse_minutes_seconds">%1$d 分 %2$d 秒</string>
-    <string name="eclipse_hours_minutes">%1$d 小时 %2$d 分</string>
+    <string name="eclipse_minutes_seconds">%1$d 分 %2$s 秒</string>
+    <string name="eclipse_hours_minutes">%1$d 小时 %2$s 分</string>
     <string name="eclipse_phase_before">食尚未开始</string>
     <string name="eclipse_phase_after">食已结束</string>
     <string name="eclipse_phase_partial">偏食</string>

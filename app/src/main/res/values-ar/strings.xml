@@ -825,8 +825,8 @@
     <string name="eclipse_summary_lunar_partial">داخل ظل الأرض جزئيًا لمدة %1$s</string>
     <string name="eclipse_summary_penumbral">خفوت طفيف لمدة %1$s</string>
     <string name="eclipse_seconds">%1$d ث</string>
-    <string name="eclipse_minutes_seconds">%1$d د %2$d ث</string>
-    <string name="eclipse_hours_minutes">%1$d س %2$d د</string>
+    <string name="eclipse_minutes_seconds">%1$d د %2$s ث</string>
+    <string name="eclipse_hours_minutes">%1$d س %2$s د</string>
     <string name="eclipse_phase_before">قبل الكسوف</string>
     <string name="eclipse_phase_after">بعد الكسوف</string>
     <string name="eclipse_phase_partial">كسوف جزئي</string>

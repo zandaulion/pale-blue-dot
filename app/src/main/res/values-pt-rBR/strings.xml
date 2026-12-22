@@ -825,8 +825,8 @@
     <string name="eclipse_summary_lunar_partial">Parcialmente na sombra da Terra por %1$s</string>
     <string name="eclipse_summary_penumbral">Um leve escurecimento por %1$s</string>
     <string name="eclipse_seconds">%1$d s</string>
-    <string name="eclipse_minutes_seconds">%1$d min %2$d s</string>
-    <string name="eclipse_hours_minutes">%1$d h %2$d min</string>
+    <string name="eclipse_minutes_seconds">%1$d min %2$s s</string>
+    <string name="eclipse_hours_minutes">%1$d h %2$s min</string>
     <string name="eclipse_phase_before">Antes do eclipse</string>
     <string name="eclipse_phase_after">Depois do eclipse</string>
     <string name="eclipse_phase_partial">Eclipse parcial</string>

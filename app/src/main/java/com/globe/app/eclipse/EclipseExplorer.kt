@@ -93,7 +93,11 @@ class EclipseExplorer(
 
     private val title = text(17f, Color.WHITE).apply { typeface = Typeface.DEFAULT_BOLD }
     // Phase and time on separate lines: one ticking line would wrap and unwrap as it changes.
-    private val phase = text(14f, Color.rgb(255, 225, 160)).apply { minLines = 2 }
+    private val phase = text(14f, Color.rgb(255, 225, 160)).apply {
+        minLines = 2
+        // Equal-width digits, so the ticking time does not shift the line.
+        fontFeatureSettings = "tnum"
+    }
     private val here = text(14f, Color.WHITE).apply {
         // Tapping where you stand brings the pin back to the middle of the view.
         setOnClickListener {
@@ -752,9 +756,11 @@ class EclipseExplorer(
 
         fun duration(context: android.content.Context, ms: Long): String {
             val s = (ms / 1000).toInt()
+            // The second number is zero-padded so a ticking readout keeps its width ("7 min 09 s").
+            val pad = { n: Int -> String.format(context.resources.configuration.locales[0], "%02d", n) }
             return when {
-                s >= 3600 -> context.getString(R.string.eclipse_hours_minutes, s / 3600, (s % 3600) / 60)
-                s >= 60 -> context.getString(R.string.eclipse_minutes_seconds, s / 60, s % 60)
+                s >= 3600 -> context.getString(R.string.eclipse_hours_minutes, s / 3600, pad((s % 3600) / 60))
+                s >= 60 -> context.getString(R.string.eclipse_minutes_seconds, s / 60, pad(s % 60))
                 else -> context.getString(R.string.eclipse_seconds, s)
             }
         }

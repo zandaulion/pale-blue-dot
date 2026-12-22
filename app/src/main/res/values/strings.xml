@@ -826,8 +826,8 @@
     <string name="eclipse_summary_lunar_partial">Partly in Earth\'s shadow for %1$s</string>
     <string name="eclipse_summary_penumbral">A faint dimming for %1$s</string>
     <string name="eclipse_seconds">%1$d s</string>
-    <string name="eclipse_minutes_seconds">%1$d min %2$d s</string>
-    <string name="eclipse_hours_minutes">%1$d h %2$d min</string>
+    <string name="eclipse_minutes_seconds">%1$d min %2$s s</string>
+    <string name="eclipse_hours_minutes">%1$d h %2$s min</string>
     <string name="eclipse_credit" translatable="false">Eclipse Predictions by Fred Espenak (NASA\'s GSFC)</string>
     <string name="eclipse_phase_before">Before the eclipse</string>
     <string name="eclipse_phase_after">After the eclipse</string>

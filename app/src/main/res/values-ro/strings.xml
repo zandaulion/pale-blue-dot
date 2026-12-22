@@ -825,8 +825,8 @@
     <string name="eclipse_summary_lunar_partial">Parțial în umbra Pământului timp de %1$s</string>
     <string name="eclipse_summary_penumbral">O întunecare slabă timp de %1$s</string>
     <string name="eclipse_seconds">%1$d s</string>
-    <string name="eclipse_minutes_seconds">%1$d min %2$d s</string>
-    <string name="eclipse_hours_minutes">%1$d h %2$d min</string>
+    <string name="eclipse_minutes_seconds">%1$d min %2$s s</string>
+    <string name="eclipse_hours_minutes">%1$d h %2$s min</string>
     <string name="eclipse_phase_before">Înainte de eclipsă</string>
     <string name="eclipse_phase_after">După eclipsă</string>
     <string name="eclipse_phase_partial">Eclipsă parțială</string>
