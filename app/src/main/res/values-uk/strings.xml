@@ -870,6 +870,22 @@
     <string name="eclipse_sky_north">Пн</string>
     <string name="eclipse_sky_description">Великий план Сонця й Місяця з місця позначки</string>
     <string name="eclipse_sky_lunar_description">Шлях Місяця крізь тінь Землі</string>
+    <string name="eclipse_lunar_legend_all">Усе затемнення</string>
+    <string name="eclipse_lunar_legend_edge">Схід / захід</string>
+    <string name="eclipse_lunar_legend_now">Зараз</string>
+    <string name="eclipse_lunar_here_all">Тут видно від початку до кінця</string>
+    <string name="eclipse_lunar_here_rising">Тут видно на сході Місяця</string>
+    <string name="eclipse_lunar_here_setting">Тут видно на заході Місяця</string>
+    <string name="eclipse_lunar_here_partial">Тут видно частково</string>
+    <string name="eclipse_prev">Попереднє затемнення</string>
+    <string name="eclipse_next">Наступне затемнення</string>
+    <string name="eclipse_filter_place">Фільтр за містом або країною</string>
+    <string name="eclipse_filter_place_hint">Місто або країна</string>
+    <string name="eclipse_filter_place_any">Будь-де (скинути фільтр)</string>
+    <string name="eclipse_filter_place_clear">Скинути фільтр місця</string>
+    <string name="eclipse_filter_working">Пошук затемнень, видимих тут…</string>
+    <string name="eclipse_filter_none_decade">У %1$s-х роках немає відповідних затемнень.</string>
+    <string name="eclipse_filter_none">Тут не знайдено відповідних затемнень.</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">Полюй на затемнення</string>
     <string name="explore_next">Наступне: %1$s</string>

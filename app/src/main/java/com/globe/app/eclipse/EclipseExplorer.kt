@@ -66,14 +66,19 @@ class EclipseExplorer(
         private set
 
     private var contacts: List<EclipseGeometry.Contact> = emptyList()
+    private var playlist: List<Eclipse> = emptyList()
+    private var playlistIndex = -1
+    private var observerFor: ((Eclipse) -> Pair<Double, Double>?)? = null
     private var rangeStart = 0L
     private var rangeEnd = 0L
     private var lat = 0.0
     private var lon = 0.0
     private var sky = false
     private var speedIndex = 1
+    private var manualSpeed = false
     private var scrubbing = false
     private var lunarTrack: List<DoubleArray> = emptyList()
+    private var localPeakMs: Long? = null
     private var localSummary: String? = null
     private var placeName: String? = null
     private var pathGeneration = 0
@@ -99,10 +104,52 @@ class EclipseExplorer(
         }
     }
     private val local = text(13f, Color.rgb(190, 205, 222))
+    private val lunarLegend = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, dp(4f).toInt(), 0, 0)
+        visibility = View.GONE
+        fun item(dotColor: Int, ring: Boolean, labelRes: Int) = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(View(activity).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    if (ring) {
+                        setColor(Color.TRANSPARENT)
+                        setStroke(dp(1.5f).toInt(), dotColor)
+                    } else {
+                        setColor(dotColor)
+                    }
+                }
+            }, LinearLayout.LayoutParams(dp(9f).toInt(), dp(9f).toInt()).apply { marginEnd = dp(5f).toInt() })
+            addView(text(12f, Color.rgb(190, 205, 222)).apply {
+                text = activity.getString(labelRes)
+                setPadding(0, 0, 0, 0)
+            })
+        }
+        val gap = { LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(12f).toInt() } }
+        addView(item(Color.rgb(245, 165, 92), false, R.string.eclipse_lunar_legend_all), gap())
+        addView(item(Color.rgb(130, 185, 245), false, R.string.eclipse_lunar_legend_edge), gap())
+        addView(item(Color.rgb(255, 244, 212), true, R.string.eclipse_lunar_legend_now))
+    }
     private val timeline = EclipseTimelineView(activity)
     private val playButton = button("") { togglePlay() }
     private val speedButton = button("") { cycleSpeed() }
-    private val viewButton = button("") { setSky(!sky) }
+    private val viewButton = button("") { setSky(!sky) }.apply {
+        typeface = Typeface.DEFAULT_BOLD
+        compoundDrawablePadding = dp(5f).toInt()
+        setPadding(dp(8f).toInt(), 0, dp(8f).toInt(), 0)
+        ellipsize = android.text.TextUtils.TruncateAt.END
+    }
+    private val prevEclipseButton = button("‹") { stepEclipse(-1) }.apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+        contentDescription = activity.getString(R.string.eclipse_prev)
+    }
+    private val nextEclipseButton = button("›") { stepEclipse(1) }.apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+        contentDescription = activity.getString(R.string.eclipse_next)
+    }
     private val skyView = EclipseSkyView(activity)
     private val skyCard = FrameLayout(activity).apply {
         background = card(); clipToOutline = true
@@ -118,10 +165,18 @@ class EclipseExplorer(
         isClickable = true
         val header = LinearLayout(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(6f).toInt()
+            })
+            addView(prevEclipseButton, LinearLayout.LayoutParams(dp(40f).toInt(), dp(40f).toInt()).apply {
+                marginEnd = dp(4f).toInt()
+            })
+            addView(nextEclipseButton, LinearLayout.LayoutParams(dp(40f).toInt(), dp(40f).toInt()).apply {
+                marginEnd = dp(2f).toInt()
+            })
             addView(text(28f, Color.WHITE).apply {
                 text = "×"; gravity = Gravity.CENTER
-                minWidth = dp(48f).toInt(); minHeight = dp(48f).toInt()
+                minWidth = dp(44f).toInt(); minHeight = dp(44f).toInt()
                 contentDescription = activity.getString(R.string.eclipse_close)
                 setOnClickListener { exit() }
             })
@@ -135,14 +190,18 @@ class EclipseExplorer(
                 .apply { contentDescription = activity.getString(R.string.eclipse_jump_start) }
             val jumpMax = button(activity.getString(R.string.eclipse_mark_greatest)) { seek(greatest()) }
                 .apply { contentDescription = activity.getString(R.string.eclipse_jump_greatest) }
-            for (b in listOf(jumpStart, playButton, speedButton, jumpMax, viewButton)) {
-                addView(b, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = dp(4f).toInt()
+            val weights = floatArrayOf(0.88f, 0.88f, 1.16f, 0.88f, 1.38f)
+            val buttons = listOf(jumpStart, playButton, speedButton, jumpMax, viewButton)
+            buttons.forEachIndexed { i, b ->
+                addView(b, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, weights[i]).apply {
+                    marginStart = if (i == buttons.lastIndex) dp(4f).toInt() else 0
+                    marginEnd = if (i == buttons.lastIndex) 0 else dp(4f).toInt()
                 })
             }
         })
         addView(here)
         addView(local)
+        addView(lunarLegend)
     }
     private val pin = object : View(activity) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -177,15 +236,26 @@ class EclipseExplorer(
 
     // ------------------------------------------------------------- lifecycle
 
-    fun enter(e: Eclipse) {
+    fun enter(
+        e: Eclipse,
+        eclipses: List<Eclipse> = listOf(e),
+        observerFor: ((Eclipse) -> Pair<Double, Double>?)? = null,
+        preserveSky: Boolean? = null
+    ) {
         if (active) exit(restore = false)
         val clock = globe.sceneClock
         val cam = globe.camera
         before = before ?: Before(cam.azimuth, cam.elevation, cam.distance, clock.isExploring, clock.nowMs(), clock.isPlaying)
         eclipse = e
-        sky = false
-        lat = e.lat; lon = e.lon
+        playlist = eclipses
+        playlistIndex = eclipses.indexOfFirst { it === e }.takeIf { it >= 0 }
+            ?: eclipses.indexOfFirst { it.greatestMs == e.greatestMs && it.kind == e.kind }
+        this.observerFor = observerFor
         val solar = e.kind == Kind.SOLAR
+        sky = preserveSky ?: solar
+        val initial = observerFor?.invoke(e)
+        lat = initial?.first ?: e.lat
+        lon = initial?.second ?: e.lon
         contacts = if (solar) EclipseGeometry.solarContacts(e.greatestMs) else EclipseGeometry.lunarContacts(e.greatestMs)
         val first = contacts.first().timeMs
         val last = contacts.last().timeMs
@@ -196,12 +266,16 @@ class EclipseExplorer(
         title.text = "${typeName(activity, e)} · ${dateFormat().format(Date(e.greatestMs))}"
         lunarTrack = emptyList()
         globe.renderer.eclipsePathRenderer.setPath(emptyList())
+        globe.renderer.earthRenderer.lunarVisibility = if (solar) null else EclipseShading.LunarVisibility.forContacts(contacts)
 
-        clock.enter(contacts.firstOrNull { it.kind == ContactKind.P1 }?.timeMs ?: rangeStart)
-        clock.setRate(SPEEDS[speedIndex] * 60.0)
+        val startTime = contacts.firstOrNull { it.kind == ContactKind.P1 }?.timeMs ?: rangeStart
+        manualSpeed = false
+        localPeakMs = null
+        clock.enter(startTime)
+        clock.setRate(effectiveSpeedMinPerSec(e, startTime) * 60.0)
         globe.renderer.showIndicators = false
         globe.renderer.showIss = false
-        skyCard.visibility = View.GONE
+        skyCard.visibility = if (sky) View.VISIBLE else View.GONE
         cam.lock = lockFor(e, clock.nowMs())
         framePose(e)
         globe.renderer.beforeFrame = { t -> eclipse?.let { globe.camera.lock = lockFor(it, t) } }
@@ -210,7 +284,9 @@ class EclipseExplorer(
 
         layer.visibility = View.VISIBLE
         updateViewButton()
+        updateStepButtons()
         host.onEclipseModeChanged(true)
+        layout()
         computeInBackground(e)
         observerChanged()
         ui.removeCallbacks(tick); ui.post(tick)
@@ -228,6 +304,7 @@ class EclipseExplorer(
         globe.camera.idleSpin = true
         globe.renderer.setFraming(0f, 0f)
         globe.renderer.eclipsePathRenderer.setPath(emptyList())
+        globe.renderer.earthRenderer.lunarVisibility = null
         globe.renderer.showIndicators = true
         layer.visibility = View.GONE
         if (restore) {
@@ -281,9 +358,21 @@ class EclipseExplorer(
     }
 
     private fun cycleSpeed() {
-        speedIndex = (speedIndex + 1) % SPEEDS.size
+        val current = eclipse?.let { effectiveSpeedMinPerSec(it, globe.sceneClock.nowMs()).roundToInt() } ?: SPEEDS[speedIndex]
+        val nextIdx = SPEEDS.indexOfFirst { it > current }.takeIf { it >= 0 } ?: 0
+        speedIndex = nextIdx
+        manualSpeed = true
         globe.sceneClock.setRate(SPEEDS[speedIndex] * 60.0)
         update()
+    }
+
+    private fun effectiveSpeedMinPerSec(e: Eclipse, t: Long): Double {
+        val chosen = SPEEDS[speedIndex]
+        return if (!manualSpeed && e.kind == Kind.SOLAR && chosen == 5) {
+            EclipseGeometry.solarPeakSpeed(contacts, t, localPeakMs)
+        } else {
+            chosen.toDouble()
+        }
     }
 
     private fun setSky(value: Boolean) {
@@ -297,9 +386,76 @@ class EclipseExplorer(
     }
 
     private fun updateViewButton() {
+        val darkInk = Color.rgb(17, 27, 41)
         viewButton.text = activity.getString(if (sky) R.string.eclipse_view_space else R.string.eclipse_view_sky)
         viewButton.contentDescription = activity.getString(
             if (sky) R.string.eclipse_view_space_description else R.string.eclipse_view_sky_description)
+        viewButton.setTextColor(darkInk)
+        viewButton.background = GradientDrawable().apply {
+            cornerRadius = dp(22f)
+            setColor(if (sky) Color.rgb(255, 210, 120) else Color.rgb(173, 215, 255))
+            setStroke(dp(1.5f).toInt(), if (sky) Color.rgb(255, 236, 190) else Color.rgb(225, 242, 255))
+        }
+        val icon = viewIcon(toSpace = sky, color = darkInk)
+        viewButton.setCompoundDrawablesRelative(icon, null, null, null)
+    }
+
+    /** Crisp 14dp glyph for the Space/Sky toggle: ringed planet for Space, horizon arc + orb for Sky. */
+    private fun viewIcon(toSpace: Boolean, color: Int): android.graphics.drawable.Drawable {
+        val size = dp(15f).toInt()
+        return object : android.graphics.drawable.Drawable() {
+            private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+            override fun draw(canvas: Canvas) {
+                val s = bounds.width().toFloat()
+                val cx = bounds.exactCenterX()
+                val cy = bounds.exactCenterY()
+                if (toSpace) {
+                    p.style = Paint.Style.FILL
+                    canvas.drawCircle(cx, cy, s * 0.28f, p)
+                    p.style = Paint.Style.STROKE
+                    p.strokeWidth = dp(1.4f)
+                    canvas.save()
+                    canvas.rotate(-22f, cx, cy)
+                    canvas.drawOval(cx - s * 0.46f, cy - s * 0.16f, cx + s * 0.46f, cy + s * 0.16f, p)
+                    canvas.restore()
+                } else {
+                    p.style = Paint.Style.FILL
+                    canvas.drawCircle(cx, cy - s * 0.08f, s * 0.22f, p)
+                    p.style = Paint.Style.STROKE
+                    p.strokeWidth = dp(1.5f)
+                    p.strokeCap = Paint.Cap.ROUND
+                    val y = cy + s * 0.30f
+                    canvas.drawLine(cx - s * 0.42f, y, cx + s * 0.42f, y, p)
+                }
+            }
+            override fun setAlpha(alpha: Int) { p.alpha = alpha }
+            override fun setColorFilter(cf: android.graphics.ColorFilter?) { p.colorFilter = cf }
+            @Deprecated("Deprecated in Java")
+            override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+        }.apply { setBounds(0, 0, size, size) }
+    }
+
+    private fun stepEclipse(delta: Int) {
+        val target = playlistIndex + delta
+        if (target !in playlist.indices) return
+        val list = playlist
+        val obs = observerFor
+        val next = list[target]
+        val keepSky = if (next.kind == eclipse?.kind) sky else if (sky) true else null
+        enter(next, list, obs, preserveSky = keepSky)
+    }
+
+    private fun updateStepButtons() {
+        val hasList = playlist.size > 1 && playlistIndex >= 0
+        val hasPrev = hasList && playlistIndex > 0
+        val hasNext = hasList && playlistIndex < playlist.lastIndex
+        val visibility = if (hasList) View.VISIBLE else View.GONE
+        prevEclipseButton.visibility = visibility
+        nextEclipseButton.visibility = visibility
+        prevEclipseButton.isEnabled = hasPrev
+        nextEclipseButton.isEnabled = hasNext
+        prevEclipseButton.setTextColor(if (hasPrev) Color.rgb(173, 215, 255) else Color.rgb(90, 104, 122))
+        nextEclipseButton.setTextColor(if (hasNext) Color.rgb(173, 215, 255) else Color.rgb(90, 104, 122))
     }
 
     private fun greatest(): Long = contacts.first { it.kind == ContactKind.GREATEST }.timeMs
@@ -322,8 +478,14 @@ class EclipseExplorer(
         timeline.setTime(t)
         playButton.text = if (clock.isPlaying) "❚❚" else "▶\uFE0E"
         playButton.contentDescription = activity.getString(if (clock.isPlaying) R.string.eclipse_pause else R.string.eclipse_play)
-        speedButton.text = activity.getString(R.string.eclipse_speed, SPEEDS[speedIndex])
-        speedButton.contentDescription = activity.getString(R.string.eclipse_speed_description, SPEEDS[speedIndex])
+        val speedMinPerSec = effectiveSpeedMinPerSec(e, t)
+        val targetRate = speedMinPerSec * 60.0
+        if (abs(clock.rate - targetRate) > 0.5) clock.setRate(targetRate)
+        val displaySpeed = speedMinPerSec.roundToInt().coerceAtLeast(1)
+        val speedText = activity.getString(R.string.eclipse_speed, displaySpeed)
+        val slowMo = e.kind == Kind.SOLAR && !manualSpeed && SPEEDS[speedIndex] == 5 && speedMinPerSec < 4.95
+        speedButton.text = speedText
+        speedButton.contentDescription = activity.getString(R.string.eclipse_speed_description, displaySpeed)
         phase.text = phaseText(e, t)
 
         val bodies = Ephemeris.at(t)
@@ -332,18 +494,20 @@ class EclipseExplorer(
             val view = EclipseGeometry.solarView(bodies, lat, lon)
             here.text = "$where\n" + if (view.sunAltitudeDeg < -0.5) activity.getString(R.string.eclipse_here_sun_below)
                 else activity.getString(R.string.eclipse_here_sun_covered, percent(view.obscuration), view.sunAltitudeDeg.roundToInt())
-            if (sky) skyView.showSolar(view)
+            if (sky) skyView.showSolar(view, speedText, slowMo)
         } else {
             val altitude = EclipseGeometry.moonAltitudeDeg(bodies, lat, lon)
             here.text = "$where\n" + if (altitude < -0.5) activity.getString(R.string.eclipse_here_moon_below)
                 else activity.getString(R.string.eclipse_here_moon_up, altitude.roundToInt())
-            if (sky) skyView.showLunar(EclipseGeometry.lunarShadow(bodies), lunarTrack, altitude >= -0.5)
+            if (sky) skyView.showLunar(EclipseGeometry.lunarShadow(bodies), lunarTrack, altitude >= -0.5, speedText)
         }
-        local.text = localSummary ?: activity.getString(when {
-            e.kind == Kind.SOLAR -> R.string.eclipse_here_working
-            sky -> R.string.eclipse_observer_hint
-            else -> R.string.eclipse_lunar_space_hint
-        })
+        local.text = when {
+            e.kind == Kind.LUNAR && !sky -> activity.getString(R.string.eclipse_lunar_space_hint)
+            localSummary != null -> localSummary
+            e.kind == Kind.SOLAR -> activity.getString(R.string.eclipse_here_working)
+            else -> activity.getString(R.string.eclipse_observer_hint)
+        }
+        lunarLegend.visibility = if (e.kind == Kind.LUNAR && sky) View.VISIBLE else View.GONE
         updatePin()
         host.onEclipseTimeChanged()
     }
@@ -371,7 +535,14 @@ class EclipseExplorer(
 
     /** Starting angles for the current view: the whole Moon, or the globe centred on the pin. */
     private fun framePose(e: Eclipse) {
-        if (e.kind == Kind.LUNAR && !sky) globe.camera.restore(0f, 0f, 8f) else centerOnPin(4.2f)
+        if (e.kind == Kind.LUNAR && !sky) {
+            globe.camera.restore(0f, 0f, 8f)
+        } else if (e.kind == Kind.LUNAR) {
+            val wide = layer.width > layer.height && layer.width >= dp(600f)
+            centerOnPin(if (wide) 5.2f else 7.8f)
+        } else {
+            centerOnPin(4.2f)
+        }
     }
 
     /** Turn the still globe so the pin faces the camera (the same angles as OrbitCamera.flyTo). */
@@ -406,21 +577,31 @@ class EclipseExplorer(
         }
     }
 
-    /** Recompute the place name and, for solar eclipses, what the pin sees over the whole eclipse. */
+    /** Recompute the place name and what the pin sees over the whole eclipse. */
     private fun observerChanged() {
         val e = eclipse ?: return
         val generation = ++observerGeneration
         val la = lat; val lo = lon
         placeName = nearestCity(la, lo)
-        localSummary = null
+        localPeakMs = null
+        localSummary = if (e.kind == Kind.LUNAR) {
+            activity.getString(when (EclipseGeometry.localLunar(contacts, la, lo)) {
+                EclipseGeometry.LunarLocalVisibility.ALL -> R.string.eclipse_lunar_here_all
+                EclipseGeometry.LunarLocalVisibility.RISING -> R.string.eclipse_lunar_here_rising
+                EclipseGeometry.LunarLocalVisibility.SETTING -> R.string.eclipse_lunar_here_setting
+                EclipseGeometry.LunarLocalVisibility.PARTIAL -> R.string.eclipse_lunar_here_partial
+                EclipseGeometry.LunarLocalVisibility.NONE -> R.string.eclipse_here_none
+            })
+        } else null
         update()
         if (e.kind != Kind.SOLAR) return
         val start = rangeStart; val end = rangeEnd
         worker.execute {
             val circumstances = EclipseGeometry.localSolar(start, end, la, lo)
+            val peak = circumstances.maximum?.takeIf { circumstances.sunAltitudeAtMaxDeg >= -0.5 }
             val zone = TimeZoneSuggester.suggest(activity, la, lo)?.let { TimeZone.getTimeZone(it) }
             val summary = summarize(circumstances, zone)
-            ui.post { if (generation == observerGeneration) { localSummary = summary; update() } }
+            ui.post { if (generation == observerGeneration) { localPeakMs = peak; localSummary = summary; update() } }
         }
     }
 

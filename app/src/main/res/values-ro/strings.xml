@@ -870,6 +870,22 @@
     <string name="eclipse_sky_north">N</string>
     <string name="eclipse_sky_description">Prim-plan cu Soarele și Luna, văzute de la marcaj</string>
     <string name="eclipse_sky_lunar_description">Drumul Lunii prin umbra Pământului</string>
+    <string name="eclipse_lunar_legend_all">Eclipsă completă</string>
+    <string name="eclipse_lunar_legend_edge">Răsărit / apus</string>
+    <string name="eclipse_lunar_legend_now">Acum</string>
+    <string name="eclipse_lunar_here_all">Vizibilă aici de la început până la sfârșit</string>
+    <string name="eclipse_lunar_here_rising">Vizibilă aici la răsăritul Lunii</string>
+    <string name="eclipse_lunar_here_setting">Vizibilă aici la apusul Lunii</string>
+    <string name="eclipse_lunar_here_partial">Vizibilă parțial aici</string>
+    <string name="eclipse_prev">Eclipsa anterioară</string>
+    <string name="eclipse_next">Eclipsa următoare</string>
+    <string name="eclipse_filter_place">Filtrează după oraș sau țară</string>
+    <string name="eclipse_filter_place_hint">Oraș sau țară</string>
+    <string name="eclipse_filter_place_any">Oriunde (șterge filtrul)</string>
+    <string name="eclipse_filter_place_clear">Șterge filtrul de loc</string>
+    <string name="eclipse_filter_working">Se caută eclipsele vizibile aici…</string>
+    <string name="eclipse_filter_none_decade">Nicio eclipsă potrivită în anii %1$s.</string>
+    <string name="eclipse_filter_none">Nu s-au găsit eclipse potrivite aici.</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">Urmărește o eclipsă</string>
     <string name="explore_next">Următoarea: %1$s</string>

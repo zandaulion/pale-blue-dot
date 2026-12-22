@@ -870,6 +870,22 @@
     <string name="eclipse_sky_north">북</string>
     <string name="eclipse_sky_description">핀 위치에서 본 태양과 달의 확대 모습</string>
     <string name="eclipse_sky_lunar_description">지구 그림자를 지나는 달의 경로</string>
+    <string name="eclipse_lunar_legend_all">전 과정</string>
+    <string name="eclipse_lunar_legend_edge">월출·월몰</string>
+    <string name="eclipse_lunar_legend_now">현재</string>
+    <string name="eclipse_lunar_here_all">여기서는 처음부터 끝까지 보입니다</string>
+    <string name="eclipse_lunar_here_rising">여기서는 월출 때 보입니다</string>
+    <string name="eclipse_lunar_here_setting">여기서는 월몰 때 보입니다</string>
+    <string name="eclipse_lunar_here_partial">여기서는 일부만 보입니다</string>
+    <string name="eclipse_prev">이전 식</string>
+    <string name="eclipse_next">다음 식</string>
+    <string name="eclipse_filter_place">도시 또는 국가로 필터링</string>
+    <string name="eclipse_filter_place_hint">도시 또는 국가</string>
+    <string name="eclipse_filter_place_any">모든 위치 (필터 지우기)</string>
+    <string name="eclipse_filter_place_clear">위치 필터 지우기</string>
+    <string name="eclipse_filter_working">여기서 보이는 식을 찾는 중…</string>
+    <string name="eclipse_filter_none_decade">%1$s년대에는 일치하는 식이 없습니다.</string>
+    <string name="eclipse_filter_none">여기서 보이는 일치하는 식이 없습니다.</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">식을 쫓아가 보세요</string>
     <string name="explore_next">다음: %1$s</string>

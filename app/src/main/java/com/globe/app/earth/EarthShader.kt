@@ -33,6 +33,10 @@ class EarthShader {
     var uEclipseLoc: Int = -1; private set
     var uSunPositionLoc: Int = -1; private set
     var uMoonPositionLoc: Int = -1; private set
+    var uLunarVisibilityLoc: Int = -1; private set
+    var uLunarMoonStartLoc: Int = -1; private set
+    var uLunarMoonMidLoc: Int = -1; private set
+    var uLunarMoonEndLoc: Int = -1; private set
 
     // ------------------------------------------------------------------
     // Public API
@@ -83,6 +87,10 @@ class EarthShader {
         uEclipseLoc = GLES30.glGetUniformLocation(program, "uEclipse")
         uSunPositionLoc = GLES30.glGetUniformLocation(program, "uSunPosition")
         uMoonPositionLoc = GLES30.glGetUniformLocation(program, "uMoonPosition")
+        uLunarVisibilityLoc = GLES30.glGetUniformLocation(program, "uLunarVisibility")
+        uLunarMoonStartLoc = GLES30.glGetUniformLocation(program, "uLunarMoonStart")
+        uLunarMoonMidLoc = GLES30.glGetUniformLocation(program, "uLunarMoonMid")
+        uLunarMoonEndLoc = GLES30.glGetUniformLocation(program, "uLunarMoonEnd")
     }
 
     // ------------------------------------------------------------------
@@ -190,6 +198,10 @@ uniform float uTime;          // elapsed seconds for aurora animation
 uniform float uEclipse;       // 1.0 while the Moon's penumbra reaches Earth
 uniform vec3 uSunPosition;    // true Sun position, Earth radii
 uniform vec3 uMoonPosition;   // true Moon position, Earth radii
+uniform float uLunarVisibility; // 1.0 while exploring a lunar eclipse
+uniform vec3 uLunarMoonStart;   // true Moon position at eclipse start, Earth radii
+uniform vec3 uLunarMoonMid;     // true Moon position at greatest eclipse, Earth radii
+uniform vec3 uLunarMoonEnd;     // true Moon position at eclipse end, Earth radii
 
 out vec4 fragColor;
 ${EclipseShading.GLSL}
@@ -238,6 +250,11 @@ void main() {
     vec3 litDay   = dayColor * (0.1 + 0.9 * diffuse) * eclipseDim;   // subtle ambient
 
     vec3 surface = mix(nightColor, litDay, dayFactor);
+    // Gentle moonlit relief on the night side while viewing lunar eclipse visibility,
+    // so continents and coastlines stay legible underneath the visibility overlay.
+    if (uLunarVisibility > 0.5) {
+        surface += dayColor * 0.16 * (1.0 - dayFactor);
+    }
 
     // ---- Cloud layer ---------------------------------------------------
     vec2 cloudUV = vec2(vTexCoord.x + uCloudRotation, vTexCoord.y);
@@ -273,6 +290,44 @@ void main() {
     if (uEclipse > 0.5 && NdotL > 0.0) {
         finalColor = mix(finalColor, vec3(0.55, 0.7, 0.9), penumbraEdge * 0.35);
         finalColor = mix(finalColor, vec3(1.0, 0.75, 0.3), umbraEdge * 0.85);
+    }
+
+    // ---- Lunar eclipse visibility zones on Earth -------------------------
+    if (uLunarVisibility > 0.5) {
+        // -0.5° horizon threshold (matches EclipseExplorer's moonAltitudeDeg >= -0.5)
+        const float lunarHorizon = -0.008727;
+        float altNow   = dot(normal, normalize(uMoonPosition   - normal)) - lunarHorizon;
+        float altStart = dot(normal, normalize(uLunarMoonStart - normal)) - lunarHorizon;
+        float altMid   = dot(normal, normalize(uLunarMoonMid   - normal)) - lunarHorizon;
+        float altEnd   = dot(normal, normalize(uLunarMoonEnd   - normal)) - lunarHorizon;
+        float minAlt = min(altStart, min(altMid, altEnd));
+        float maxAlt = max(altStart, max(altMid, altEnd));
+
+        float wMin = max(1.5 * fwidth(minAlt), 0.002);
+        float wMax = max(1.5 * fwidth(maxAlt), 0.002);
+        float wNow = max(1.5 * fwidth(altNow), 0.002);
+
+        float fullVis = smoothstep(-wMin, wMin, minAlt);
+        float anyVis  = smoothstep(-wMax, wMax, maxAlt);
+        float partVis = clamp(anyVis - fullVis, 0.0, 1.0);
+        float nowVis  = smoothstep(-wNow, wNow, altNow);
+
+        // Gently mute areas where the Moon stays below the horizon throughout
+        finalColor *= mix(0.62, 1.0, anyVis);
+        // Whole eclipse visible: warm copper-amber wash
+        finalColor = mix(finalColor, vec3(0.86, 0.45, 0.25), fullVis * 0.28);
+        // Visible at moonrise / moonset only: cool slate-blue wash
+        finalColor = mix(finalColor, vec3(0.38, 0.62, 0.92), partVis * 0.20);
+        // Subtle live brightness lift where the Moon is above the horizon right now
+        finalColor += vec3(0.05, 0.04, 0.03) * nowVis * anyVis;
+
+        // Crisp boundary lines: outer limit, full-visibility zone, and live Moon horizon
+        float outerLine = 1.0 - smoothstep(0.0, wMax * 1.4, abs(maxAlt));
+        finalColor = mix(finalColor, vec3(0.55, 0.78, 1.0), outerLine * 0.75);
+        float fullLine = 1.0 - smoothstep(0.0, wMin * 1.6, abs(minAlt));
+        finalColor = mix(finalColor, vec3(1.0, 0.70, 0.36), fullLine * 0.90);
+        float nowLine = 1.0 - smoothstep(0.0, wNow * 1.5, abs(altNow));
+        finalColor = mix(finalColor, vec3(1.0, 0.96, 0.85), nowLine * 0.85);
     }
 
     // ---- Aurora zones ---------------------------------------------------

@@ -6,6 +6,7 @@ import android.opengl.GLES30
 import android.opengl.GLUtils
 import android.opengl.Matrix
 import android.util.Log
+import com.globe.app.astro.Ephemeris
 import com.globe.app.eclipse.EclipseShading
 import com.globe.app.render.TextureLoader
 import com.globe.app.render.TextureQuality
@@ -58,6 +59,8 @@ class EarthRenderer {
     @Volatile var reduceMotion = false
     /** Set each frame by the scene; draws the Moon's shadow during solar eclipses. */
     @Volatile var eclipse: EclipseShading = EclipseShading.NONE
+    /** Set while exploring a lunar eclipse; highlights where on Earth it is visible. */
+    @Volatile var lunarVisibility: EclipseShading.LunarVisibility? = null
 
     // Pending real cloud bitmap from background download (consumed on GL thread)
     private val pendingCloudBitmap = AtomicReference<Bitmap?>(null)
@@ -219,9 +222,21 @@ class EarthRenderer {
 
         // Solar eclipse shadow (true geometry; off unless the penumbra reaches Earth)
         val e = eclipse
+        val lv = lunarVisibility
         GLES30.glUniform1f(s.uEclipseLoc, if (e.solar) 1f else 0f)
         GLES30.glUniform3f(s.uSunPositionLoc, e.sun[0], e.sun[1], e.sun[2])
-        GLES30.glUniform3f(s.uMoonPositionLoc, e.moon[0], e.moon[1], e.moon[2])
+        if (lv != null && !e.lunar) {
+            val m = Ephemeris.at(timeMs).moon
+            GLES30.glUniform3f(s.uMoonPositionLoc, m[0].toFloat(), m[1].toFloat(), m[2].toFloat())
+        } else {
+            GLES30.glUniform3f(s.uMoonPositionLoc, e.moon[0], e.moon[1], e.moon[2])
+        }
+        GLES30.glUniform1f(s.uLunarVisibilityLoc, if (lv != null) 1f else 0f)
+        if (lv != null) {
+            GLES30.glUniform3f(s.uLunarMoonStartLoc, lv.startMoon[0], lv.startMoon[1], lv.startMoon[2])
+            GLES30.glUniform3f(s.uLunarMoonMidLoc, lv.midMoon[0], lv.midMoon[1], lv.midMoon[2])
+            GLES30.glUniform3f(s.uLunarMoonEndLoc, lv.endMoon[0], lv.endMoon[1], lv.endMoon[2])
+        }
 
         // ---- Draw ----
         GLES30.glBindVertexArray(buffers.vao)

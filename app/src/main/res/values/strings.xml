@@ -872,6 +872,22 @@
     <string name="eclipse_sky_north">N</string>
     <string name="eclipse_sky_description">Close-up of the Sun and Moon as seen from the pin</string>
     <string name="eclipse_sky_lunar_description">The Moon\'s path through Earth\'s shadow</string>
+    <string name="eclipse_lunar_legend_all">Whole eclipse</string>
+    <string name="eclipse_lunar_legend_edge">Rise / set</string>
+    <string name="eclipse_lunar_legend_now">Now</string>
+    <string name="eclipse_lunar_here_all">Visible from start to finish here</string>
+    <string name="eclipse_lunar_here_rising">Visible at moonrise here</string>
+    <string name="eclipse_lunar_here_setting">Visible at moonset here</string>
+    <string name="eclipse_lunar_here_partial">Partly visible here</string>
+    <string name="eclipse_prev">Previous eclipse</string>
+    <string name="eclipse_next">Next eclipse</string>
+    <string name="eclipse_filter_place">Filter by city or country</string>
+    <string name="eclipse_filter_place_hint">City or country</string>
+    <string name="eclipse_filter_place_any">Anywhere (clear filter)</string>
+    <string name="eclipse_filter_place_clear">Clear place filter</string>
+    <string name="eclipse_filter_working">Finding eclipses visible here…</string>
+    <string name="eclipse_filter_none_decade">No matching eclipses in the %1$ss.</string>
+    <string name="eclipse_filter_none">No matching eclipses found here.</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">Chase an eclipse</string>
     <string name="explore_next">Next: %1$s</string>

@@ -109,6 +109,88 @@ class EclipseGeometryTest {
         }
     }
 
+    @Test fun lunarVisibilityOnGlobe() {
+        // Total lunar eclipse (umbral window U1..U4)
+        val total = lunar.first { it.type == Type.TOTAL && it.greatestMs > 1_700_000_000_000L }
+        val totalContacts = EclipseGeometry.lunarContacts(total.greatestMs)
+        val totalWindow = EclipseGeometry.lunarVisibilityWindow(totalContacts)
+        assertTrue(totalWindow.umbral)
+        assertEquals(totalContacts.single { it.kind == ContactKind.U1 }.timeMs, totalWindow.startMs)
+        assertEquals(totalContacts.single { it.kind == ContactKind.U4 }.timeMs, totalWindow.endMs)
+        // Sub-lunar point at greatest eclipse sees the whole eclipse; its antipode sees none.
+        assertEquals(EclipseGeometry.LunarLocalVisibility.ALL, EclipseGeometry.localLunar(totalContacts, total.lat, total.lon))
+        val antiLon = if (total.lon > 0) total.lon - 180.0 else total.lon + 180.0
+        assertEquals(EclipseGeometry.LunarLocalVisibility.NONE, EclipseGeometry.localLunar(totalContacts, -total.lat, antiLon))
+        // 90° east of sub-lunar point sees the Moon set during the eclipse; 90° west sees it rise.
+        val eastLon = ((total.lon + 90.0 + 540.0) % 360.0) - 180.0
+        val westLon = ((total.lon - 90.0 + 540.0) % 360.0) - 180.0
+        assertEquals(EclipseGeometry.LunarLocalVisibility.SETTING, EclipseGeometry.localLunar(totalContacts, 0.0, eastLon))
+        assertEquals(EclipseGeometry.LunarLocalVisibility.RISING, EclipseGeometry.localLunar(totalContacts, 0.0, westLon))
+
+        // Penumbral lunar eclipse falls back to P1..P4
+        val pen = lunar.first { it.type == Type.PENUMBRAL && it.greatestMs > 1_700_000_000_000L }
+        val penContacts = EclipseGeometry.lunarContacts(pen.greatestMs)
+        val penWindow = EclipseGeometry.lunarVisibilityWindow(penContacts)
+        assertTrue(!penWindow.umbral)
+        assertEquals(penContacts.single { it.kind == ContactKind.P1 }.timeMs, penWindow.startMs)
+        assertEquals(penContacts.single { it.kind == ContactKind.P4 }.timeMs, penWindow.endMs)
+    }
+
+    @Test fun filterVisibleFromCityAndCountry() {
+        // 2017-08-21 solar eclipse: visible in Hopkinsville & New York, not in Sydney.
+        val aug2017 = solar.single { it.greatestMs / 1000 == 1503339930L }
+        assertTrue(EclipseGeometry.isVisibleFrom(aug2017, listOf(36.97 to -87.67)))
+        assertTrue(EclipseGeometry.isVisibleFrom(aug2017, listOf(40.71 to -74.01)))
+        assertTrue(!EclipseGeometry.isVisibleFrom(aug2017, listOf(-33.87 to 151.21)))
+        // Country-style multi-city check matches if any city sees it.
+        assertTrue(EclipseGeometry.isVisibleFrom(aug2017, listOf(-33.87 to 151.21, 40.71 to -74.01)))
+
+        // Filtering the whole 1900-2100 catalog for one city returns a sensible subset quickly.
+        val bucharest = listOf(44.43 to 26.10)
+        val visible = EclipseGeometry.filterVisibleFrom(catalog, bucharest)
+        assertTrue("expected dozens of solar eclipses in Bucharest", visible.count { it.kind == Kind.SOLAR } in 50..200)
+        assertTrue("expected ~half of lunar eclipses in Bucharest", visible.count { it.kind == Kind.LUNAR } in 150..350)
+    }
+
+    @Test fun solarPeakPhaseDetection() {
+        val total = solar.single { it.greatestMs / 1000 == 1503339930L }
+        val totalContacts = EclipseGeometry.solarContacts(total.greatestMs)
+        val p1 = totalContacts.single { it.kind == ContactKind.P1 }.timeMs
+        val u1 = totalContacts.single { it.kind == ContactKind.U1 }.timeMs
+        val u4 = totalContacts.single { it.kind == ContactKind.U4 }.timeMs
+        val p4 = totalContacts.single { it.kind == ContactKind.P4 }.timeMs
+        val gTotal = totalContacts.single { it.kind == ContactKind.GREATEST }.timeMs
+        val half = ((u4 - u1) * 0.15).toLong()
+        assertTrue(!EclipseGeometry.isSolarPeak(totalContacts, p1))
+        assertTrue(!EclipseGeometry.isSolarPeak(totalContacts, u1))
+        assertTrue(!EclipseGeometry.isSolarPeak(totalContacts, gTotal - half - 60_000L))
+        assertTrue(EclipseGeometry.isSolarPeak(totalContacts, gTotal - half + 60_000L))
+        assertTrue(EclipseGeometry.isSolarPeak(totalContacts, gTotal))
+        assertTrue(EclipseGeometry.isSolarPeak(totalContacts, gTotal + half - 60_000L))
+        assertTrue(!EclipseGeometry.isSolarPeak(totalContacts, gTotal + half + 60_000L))
+        assertTrue(!EclipseGeometry.isSolarPeak(totalContacts, u4))
+        assertTrue(!EclipseGeometry.isSolarPeak(totalContacts, p4))
+
+        // Smooth ramp: 5.0 at the ±15% boundary, easing smoothly through 3.0 to 1.0 at the peak core.
+        assertEquals(5.0, EclipseGeometry.solarPeakSpeed(totalContacts, gTotal - half), 1e-6)
+        assertEquals(3.0, EclipseGeometry.solarPeakSpeed(totalContacts, gTotal - (half * 0.675).toLong()), 0.05)
+        assertEquals(1.0, EclipseGeometry.solarPeakSpeed(totalContacts, gTotal - (half * 0.30).toLong()), 1e-6)
+        assertEquals(1.0, EclipseGeometry.solarPeakSpeed(totalContacts, gTotal), 1e-6)
+        assertEquals(3.0, EclipseGeometry.solarPeakSpeed(totalContacts, gTotal + (half * 0.675).toLong()), 0.05)
+        assertEquals(5.0, EclipseGeometry.solarPeakSpeed(totalContacts, gTotal + half), 1e-6)
+
+        // Centred on a shifted local maximum (e.g. observer earlier along the path)
+        val shiftedCenter = gTotal - 45 * 60_000L
+        assertTrue(EclipseGeometry.isSolarPeak(totalContacts, shiftedCenter, shiftedCenter))
+        assertTrue(!EclipseGeometry.isSolarPeak(totalContacts, gTotal, shiftedCenter))
+
+        val partial = solar.first { it.type == Type.PARTIAL && it.greatestMs > 1_700_000_000_000L }
+        val partialContacts = EclipseGeometry.solarContacts(partial.greatestMs)
+        val g = partialContacts.single { it.kind == ContactKind.GREATEST }.timeMs
+        assertTrue(EclipseGeometry.isSolarPeak(partialContacts, g))
+        assertTrue(!EclipseGeometry.isSolarPeak(partialContacts, g - 30 * 60_000L))
+    }
+
     @Test fun preciseDirectionsAgreeWithLowPrecisionModels() {
         // The old models were good to a degree or two; the new ones must land close to them.
         val t = 1_786_556_751_000L

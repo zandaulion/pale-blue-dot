@@ -870,6 +870,22 @@
     <string name="eclipse_sky_north">北</string>
     <string name="eclipse_sky_description">从标记处看到的太阳和月球特写</string>
     <string name="eclipse_sky_lunar_description">月球穿过地球影子的路径</string>
+    <string name="eclipse_lunar_legend_all">全程可见</string>
+    <string name="eclipse_lunar_legend_edge">月出/月落</string>
+    <string name="eclipse_lunar_legend_now">当前</string>
+    <string name="eclipse_lunar_here_all">此处全程可见</string>
+    <string name="eclipse_lunar_here_rising">此处月出时可见</string>
+    <string name="eclipse_lunar_here_setting">此处月落时可见</string>
+    <string name="eclipse_lunar_here_partial">此处部分可见</string>
+    <string name="eclipse_prev">上一次食</string>
+    <string name="eclipse_next">下一次食</string>
+    <string name="eclipse_filter_place">按城市或国家筛选</string>
+    <string name="eclipse_filter_place_hint">城市或国家</string>
+    <string name="eclipse_filter_place_any">任意地点（清除筛选）</string>
+    <string name="eclipse_filter_place_clear">清除地点筛选</string>
+    <string name="eclipse_filter_working">正在查找此处可见的食…</string>
+    <string name="eclipse_filter_none_decade">%1$s年代没有符合条件的食。</string>
+    <string name="eclipse_filter_none">未找到此处可见的符合条件的食。</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">追逐一次食</string>
     <string name="explore_next">下一次：%1$s</string>

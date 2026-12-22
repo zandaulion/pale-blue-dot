@@ -870,6 +870,22 @@
     <string name="eclipse_sky_north">北</string>
     <string name="eclipse_sky_description">ピンの位置から見た太陽と月の拡大図</string>
     <string name="eclipse_sky_lunar_description">地球の影の中を通る月の道すじ</string>
+    <string name="eclipse_lunar_legend_all">全経過</string>
+    <string name="eclipse_lunar_legend_edge">月の出・入</string>
+    <string name="eclipse_lunar_legend_now">現在</string>
+    <string name="eclipse_lunar_here_all">ここでは最初から最後まで見えます</string>
+    <string name="eclipse_lunar_here_rising">ここでは月の出とともに見えます</string>
+    <string name="eclipse_lunar_here_setting">ここでは月の入りまで見えます</string>
+    <string name="eclipse_lunar_here_partial">ここでは一部が見えます</string>
+    <string name="eclipse_prev">前の食</string>
+    <string name="eclipse_next">次の食</string>
+    <string name="eclipse_filter_place">都市・国で絞り込む</string>
+    <string name="eclipse_filter_place_hint">都市または国</string>
+    <string name="eclipse_filter_place_any">すべての場所（絞り込み解除）</string>
+    <string name="eclipse_filter_place_clear">場所の絞り込みを解除</string>
+    <string name="eclipse_filter_working">ここで見える食を探しています…</string>
+    <string name="eclipse_filter_none_decade">%1$s年代には該当する食がありません。</string>
+    <string name="eclipse_filter_none">ここで見える該当の食は見つかりませんでした。</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">日食・月食を追いかけよう</string>
     <string name="explore_next">次回：%1$s</string>

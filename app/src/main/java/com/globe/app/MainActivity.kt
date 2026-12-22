@@ -35,7 +35,12 @@ import android.widget.RadioGroup
 import android.widget.RadioButton
 import android.widget.Switch
 import android.widget.EditText
+import android.text.Editable
 import android.text.InputType
+import android.text.TextUtils
+import android.text.TextWatcher
+import android.widget.ArrayAdapter
+import android.widget.ListView
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Handler
@@ -50,6 +55,7 @@ import com.globe.app.indicators.IndicatorRenderer
 import com.globe.app.eclipse.EclipseCatalog
 import com.globe.app.eclipse.EclipseDetector
 import com.globe.app.eclipse.EclipseExplorer
+import com.globe.app.eclipse.EclipseGeometry
 import com.globe.app.events.label
 import com.globe.app.events.eventCategoryLabel
 import com.globe.app.events.EarthEventsProvider
@@ -133,6 +139,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var journeyStore: JourneyStore
     private lateinit var fieldNotebook: FieldNotebook
     private lateinit var companionPanel: FrameLayout
+    private lateinit var companionCard: LinearLayout
+    private lateinit var companionHeader: LinearLayout
     private lateinit var companionScroll: ScrollView
     private lateinit var companionColumn: LinearLayout
     private var openPanel: String? = null
@@ -144,6 +152,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var eclipseExplorer: EclipseExplorer
     private var eclipseFilter: EclipseCatalog.Kind? = null
     private var eclipseDecade: Int? = null
+    private data class EclipsePlaceFilter(val key: String, val label: String, val points: List<Pair<Double, Double>>)
+    private var eclipsePlace: EclipsePlaceFilter? = null
+    private val eclipseVisibleCache = HashMap<String, List<EclipseCatalog.Eclipse>>()
+    private var eclipseFilterGeneration = 0
+    private val eclipseFilterWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
     private data class JourneyFeedback(val title: String?, val text: String, val spokenText: String, val finished: Boolean = false)
     private var journeyFeedback: JourneyFeedback? = null
     private var pendingWidgetEventId: String? = null
@@ -688,13 +701,21 @@ class MainActivity : AppCompatActivity() {
             isClickable = true
             setOnClickListener { closeCompanionPanel() }
         }
+        companionCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = companionBackground()
+            clipToOutline = true
+            isClickable = true
+            setOnClickListener { }
+        }
+        companionHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dpi(20f), dpi(16f), dpi(20f), 0)
+            visibility = View.GONE
+        }
+        companionCard.addView(companionHeader)
         val scroll = ScrollView(this).apply {
             isFillViewport = false
-            background = GradientDrawable().apply {
-                cornerRadius = dpi(18f).toFloat()
-                setColor(Color.rgb(17, 27, 41))
-                setStroke(dpi(1f), Color.rgb(64, 86, 107))
-            }
             isClickable = true
             setOnClickListener { }
         }
@@ -704,7 +725,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(dpi(20f), dpi(16f), dpi(20f), dpi(24f))
         }
         scroll.addView(companionColumn)
-        overlay.addView(scroll)
+        overlay.addView(companionCard)
         journeyFooter = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         journeyCard = com.globe.app.ui.JourneyCardLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -750,7 +771,7 @@ class MainActivity : AppCompatActivity() {
             updateJourneyViewport()
         } else {
             val wide = width >= dpi(600f)
-            setFrame(companionScroll, if (wide) dpi(420f) else (width - gap * 2).coerceAtLeast(dpi(280f)),
+            setFrame(companionCard, if (wide) dpi(420f) else (width - gap * 2).coerceAtLeast(dpi(280f)),
                 height - if (wide) gap * 2 else dpi(32f),
                 if (wide) Gravity.END or Gravity.CENTER_VERTICAL else Gravity.CENTER, gap, gap, gap, gap)
             updateJourneyViewport()
@@ -806,8 +827,8 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, dpi(8f), 0, dpi(8f))
         }
 
-    private fun panelAction(label: String, action: () -> Unit) {
-        companionColumn.addView(panelText(label, 16f, Color.rgb(173, 215, 255)).apply {
+    private fun panelAction(label: String, parent: LinearLayout = companionColumn, action: () -> Unit) {
+        parent.addView(panelText(label, 16f, Color.rgb(173, 215, 255)).apply {
             minHeight = dpi(48f)
             gravity = Gravity.CENTER_VERTICAL
             isClickable = true
@@ -860,6 +881,7 @@ class MainActivity : AppCompatActivity() {
             challengeKind = null
             challengeBanner.visibility = View.GONE
         }
+        companionHeader.removeAllViews()
         companionColumn.removeAllViews()
         val heading = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val title = when (name) {
@@ -888,15 +910,22 @@ class MainActivity : AppCompatActivity() {
         })
         (companionScroll.parent as? android.view.ViewGroup)?.removeView(companionScroll)
         val journey = name == "Journey"
+        val pinnedHeader = name == "Eclipses"
         journeyCard.removeAllViews()
         journeyFooter.removeAllViews()
         companionPanel.setBackgroundColor(if (journey) Color.TRANSPARENT else Color.argb(150, 0, 5, 12))
         companionPanel.setOnClickListener(if (journey) null else View.OnClickListener { closeCompanionPanel() })
         companionPanel.isClickable = !journey
-        companionScroll.background = if (journey) null else companionBackground()
-        companionColumn.setPadding(dpi(if (journey) 4f else 20f), dpi(if (journey) 0f else 16f),
-            dpi(if (journey) 4f else 20f), dpi(if (journey) 4f else 24f))
+        companionScroll.background = null
+        companionColumn.setPadding(
+            dpi(if (journey) 4f else 20f),
+            dpi(when { journey -> 0f; pinnedHeader -> 4f; else -> 16f }),
+            dpi(if (journey) 4f else 20f),
+            dpi(if (journey) 4f else 24f)
+        )
         journeyCard.visibility = if (journey) View.VISIBLE else View.GONE
+        companionCard.visibility = if (journey) View.GONE else View.VISIBLE
+        companionHeader.visibility = if (pinnedHeader) View.VISIBLE else View.GONE
         if (journey) {
             heading.getChildAt(0).let { (it as TextView).setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f) }
             journeyCard.addView(heading)
@@ -904,9 +933,11 @@ class MainActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
             journeyCard.addView(journeyFooter)
         } else {
-            companionPanel.addView(companionScroll)
-            companionColumn.addView(heading)
+            if (pinnedHeader) companionHeader.addView(heading) else companionColumn.addView(heading)
+            companionCard.addView(companionScroll, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         }
+        var focusTarget: View? = null
         when (name) {
             "Today" -> populateCompanionToday()
             "Layers" -> populateCompanionLayers()
@@ -916,15 +947,30 @@ class MainActivity : AppCompatActivity() {
             "Guide" -> populateCompanionGuide()
             "Places" -> populatePlaces()
             "Explore time" -> populateExploreTime()
-            "Eclipses" -> populateEclipses()
+            "Eclipses" -> focusTarget = populateEclipses()
             "Observations" -> populateObservations()
             "Journeys" -> populateJourneys()
             "Journey" -> populateJourney()
         }
         companionPanel.visibility = View.VISIBLE
         updateJourneyResumeButton()
+        updateCompanionLayout()
         companionPanel.post { updateCompanionLayout() }
-        companionScroll.post { companionScroll.scrollTo(0, 0) }
+        if (focusTarget != null) {
+            val target = focusTarget
+            target.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    if (companionScroll.height <= 0 || target.height <= 0) return
+                    val vto = target.viewTreeObserver
+                    if (vto.isAlive) vto.removeOnGlobalLayoutListener(this)
+                    val y = (target.top - dpi(8f)).coerceAtLeast(0)
+                    companionScroll.scrollTo(0, y)
+                    target.requestFocus()
+                }
+            })
+        } else {
+            companionScroll.post { companionScroll.scrollTo(0, 0) }
+        }
     }
 
     private fun populateCompanionToday() {
@@ -1530,15 +1576,20 @@ class MainActivity : AppCompatActivity() {
         updateTimeLabel()
     }
 
-    private fun populateEclipses() {
-        panelAction(getString(R.string.text_explore)) { showCompanionPanel("Explore") }
-        companionColumn.addView(panelText(getString(R.string.eclipse_list_intro), 15f))
+    private fun populateEclipses(): View? {
+        panelAction(getString(R.string.text_explore), companionHeader) { showCompanionPanel("Explore") }
+        companionHeader.addView(panelText(getString(R.string.eclipse_list_intro), 15f))
         val locale = AppLanguage.locale(this)
         val all = EclipseCatalog.all { assets.open(EclipseCatalog.ASSET) }
-        val filtered = all.filter { eclipseFilter == null || it.kind == eclipseFilter }
-        val next = filtered[EclipseCatalog.nextIndex(filtered, System.currentTimeMillis())]
+        val place = eclipsePlace
+        val cachedForPlace = place?.let { eclipseVisibleCache[it.key] }
+        val loadingPlace = place != null && cachedForPlace == null
+        val base = cachedForPlace ?: all
+        val filtered = base.filter { eclipseFilter == null || it.kind == eclipseFilter }
+        val next = if (!loadingPlace && filtered.isNotEmpty()) filtered[EclipseCatalog.nextIndex(filtered, System.currentTimeMillis())] else null
         val yearOf = { ms: Long -> Calendar.getInstance().apply { timeInMillis = ms }.get(Calendar.YEAR) }
-        val decade = eclipseDecade ?: (yearOf(next.greatestMs) / 10 * 10)
+        val defaultDecade = next?.let { yearOf(it.greatestMs) / 10 * 10 } ?: (yearOf(System.currentTimeMillis()) / 10 * 10)
+        val decade = eclipseDecade ?: defaultDecade
 
         fun chip(label: String, selected: Boolean, enabled: Boolean = true, action: () -> Unit) = TextView(this).apply {
             text = label
@@ -1555,47 +1606,217 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { action() }
         }
         val gapParams = { LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dpi(8f) } }
-        companionColumn.addView(LinearLayout(this).apply {
+        companionHeader.addView(LinearLayout(this).apply {
             setPadding(0, dpi(8f), 0, dpi(4f))
             for ((label, kind) in listOf(R.string.eclipse_filter_all to null,
                     R.string.eclipse_filter_solar to EclipseCatalog.Kind.SOLAR, R.string.eclipse_filter_lunar to EclipseCatalog.Kind.LUNAR)) {
                 addView(chip(getString(label), eclipseFilter == kind) { eclipseFilter = kind; showCompanionPanel("Eclipses") }, gapParams())
             }
         })
-        companionColumn.addView(LinearLayout(this).apply {
+        companionHeader.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dpi(4f), 0, dpi(4f))
-            addView(chip("‹ " + getString(R.string.eclipse_earlier), false, decade > 1900) {
+            setPadding(0, dpi(2f), 0, dpi(4f))
+            val placeButton = chip(place?.label ?: getString(R.string.eclipse_filter_place), place != null) {
+                chooseEclipsePlace()
+            }.apply {
+                gravity = Gravity.CENTER_VERTICAL or Gravity.START
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                minHeight = dpi(40f)
+            }
+            addView(placeButton, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            if (place != null) {
+                addView(chip("×", false) {
+                    eclipsePlace = null
+                    eclipseDecade = null
+                    showCompanionPanel("Eclipses")
+                }.apply {
+                    minWidth = dpi(40f)
+                    minHeight = dpi(40f)
+                    contentDescription = getString(R.string.eclipse_filter_place_clear)
+                }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    marginStart = dpi(6f)
+                })
+            }
+        })
+        companionHeader.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dpi(2f), 0, dpi(4f))
+            addView(chip("‹ " + getString(R.string.eclipse_earlier), false, !loadingPlace && decade > 1900) {
                 eclipseDecade = decade - 10; showCompanionPanel("Eclipses")
             }, gapParams())
             addView(panelText(getString(R.string.eclipse_decade, decade.toString()), 17f).apply {
                 gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            addView(chip(getString(R.string.eclipse_later) + " ›", false, decade < 2100) {
+            addView(chip(getString(R.string.eclipse_later) + " ›", false, !loadingPlace && decade < 2100) {
                 eclipseDecade = decade + 10; showCompanionPanel("Eclipses")
             })
         })
-        val dateFormat = SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMd"), locale)
-        for (e in filtered.filter { yearOf(it.greatestMs) / 10 * 10 == decade }) {
-            val isNext = e === next
-            companionColumn.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                minimumHeight = dpi(56f)
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, dpi(6f), 0, dpi(6f))
-                isClickable = true
-                isFocusable = true
-                addView(panelText(buildString {
-                    append(dateFormat.format(Date(e.greatestMs))); append(" · "); append(EclipseExplorer.typeName(this@MainActivity, e))
-                    if (isNext) { append(" · "); append(getString(R.string.eclipse_next_badge)) }
-                }, 16f, if (isNext) Color.rgb(255, 210, 120) else Color.rgb(173, 215, 255)).apply { setPadding(0, 0, 0, 0) })
-                EclipseExplorer.summary(this@MainActivity, e, locale)?.let {
-                    addView(panelText(it, 13f, Color.rgb(170, 186, 204)).apply { setPadding(0, dpi(2f), 0, 0) })
+        companionHeader.addView(View(this).apply {
+            setBackgroundColor(Color.argb(40, 173, 215, 255))
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dpi(1f)).apply {
+            topMargin = dpi(6f)
+        })
+        if (place != null && cachedForPlace == null) {
+            companionColumn.addView(panelText(getString(R.string.eclipse_filter_working), 14f, Color.rgb(170, 186, 204)))
+            val gen = ++eclipseFilterGeneration
+            val key = place.key
+            val points = place.points
+            eclipseFilterWorker.execute {
+                val visible = EclipseGeometry.filterVisibleFrom(all, points)
+                uiHandler.post {
+                    eclipseVisibleCache[key] = visible
+                    if (gen == eclipseFilterGeneration && openPanel == "Eclipses") showCompanionPanel("Eclipses")
                 }
-                setOnClickListener { closeCompanionPanel(); eclipseExplorer.enter(e) }
-            })
+            }
+            return null
+        }
+        if (filtered.isEmpty()) {
+            companionColumn.addView(panelText(getString(R.string.eclipse_filter_none), 14f, Color.rgb(170, 186, 204)))
+            return null
+        }
+        val dateFormat = SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMd"), locale)
+        val inDecade = filtered.filter { yearOf(it.greatestMs) / 10 * 10 == decade }
+        var nextRow: View? = null
+        if (inDecade.isEmpty()) {
+            companionColumn.addView(panelText(getString(R.string.eclipse_filter_none_decade, decade.toString()), 14f, Color.rgb(170, 186, 204)))
+        } else {
+            val observerFor: ((EclipseCatalog.Eclipse) -> Pair<Double, Double>?)? =
+                place?.let { p -> { target -> EclipseGeometry.bestPointFor(target, p.points) } }
+            for (e in inDecade) {
+                val isNext = e === next
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    minimumHeight = dpi(56f)
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(if (isNext) dpi(10f) else 0, dpi(6f), if (isNext) dpi(10f) else 0, dpi(6f))
+                    if (isNext) {
+                        background = GradientDrawable().apply {
+                            cornerRadius = dpi(12f).toFloat()
+                            setColor(Color.argb(30, 255, 210, 120))
+                            setStroke(dpi(1f), Color.argb(90, 255, 210, 120))
+                        }
+                    }
+                    isClickable = true
+                    isFocusable = true
+                    addView(panelText(buildString {
+                        append(dateFormat.format(Date(e.greatestMs))); append(" · "); append(EclipseExplorer.typeName(this@MainActivity, e))
+                        if (isNext) { append(" · "); append(getString(R.string.eclipse_next_badge)) }
+                    }, 16f, if (isNext) Color.rgb(255, 210, 120) else Color.rgb(173, 215, 255)).apply { setPadding(0, 0, 0, 0) })
+                    EclipseExplorer.summary(this@MainActivity, e, locale)?.let {
+                        addView(panelText(it, 13f, Color.rgb(170, 186, 204)).apply { setPadding(0, dpi(2f), 0, 0) })
+                    }
+                    setOnClickListener {
+                        closeCompanionPanel()
+                        eclipseExplorer.enter(e, filtered, observerFor)
+                    }
+                }
+                if (isNext) {
+                    nextRow = row
+                    companionColumn.addView(row, LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = dpi(4f); bottomMargin = dpi(4f) })
+                } else {
+                    companionColumn.addView(row)
+                }
+            }
         }
         companionColumn.addView(panelText(getString(R.string.eclipse_credit), 12f, Color.rgb(140, 156, 176)))
+        return nextRow
+    }
+
+    private fun chooseEclipsePlace() {
+        fun fold(text: String): String =
+            java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+        data class Option(val display: String, val searchText: String, val filter: EclipsePlaceFilter?)
+
+        val locale = AppLanguage.locale(this)
+        val collator = java.text.Collator.getInstance(locale)
+        val localizedById = CityCatalog.search("", this).associateBy { it.id }
+
+        val savedOptions = placeStore.all().map { p ->
+            val star = if (p.id == placeStore.primaryId()) "★ " else ""
+            Option("$star${p.name}", fold(p.name), EclipsePlaceFilter("saved:${p.id}", p.name, listOf(p.lat to p.lon)))
+        }
+
+        // Group bundled cities by canonical country name; display localized country when available.
+        val byCountry = LinkedHashMap<String, MutableList<SavedPlace>>()
+        for (c in CityCatalog.cities) {
+            val country = c.name.substringAfter(", ", "").trim()
+            if (country.isNotEmpty()) byCountry.getOrPut(country) { mutableListOf() }.add(c)
+        }
+        val countryOptions = byCountry.entries.map { (enCountry, list) ->
+            val localizedCountry = list.firstNotNullOfOrNull { c ->
+                val locName = localizedById[c.id]?.name ?: return@firstNotNullOfOrNull null
+                val sep = listOf(", ", "، ", "、").firstOrNull { locName.contains(it) } ?: return@firstNotNullOfOrNull null
+                locName.substringAfterLast(sep).trim().takeIf { it.isNotEmpty() }
+            } ?: enCountry
+            Option(
+                display = localizedCountry,
+                searchText = "${fold(localizedCountry)} ${fold(enCountry)}",
+                filter = EclipsePlaceFilter("country:$enCountry", localizedCountry, list.map { it.lat to it.lon })
+            )
+        }.sortedWith(compareBy(collator) { it.display })
+
+        val cityOptions = CityCatalog.cities.map { orig ->
+            val loc = localizedById[orig.id]?.name ?: orig.name
+            Option(
+                display = loc,
+                searchText = "${fold(loc)} ${fold(orig.name)}",
+                filter = EclipsePlaceFilter("city:${orig.id}", loc, listOf(orig.lat to orig.lon))
+            )
+        }.sortedWith(compareBy(collator) { it.display })
+
+        val allOptions = savedOptions + countryOptions + cityOptions
+        val currentOptions = ArrayList<Option>()
+        val labels = ArrayList<String>()
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, labels)
+
+        fun rebuild(query: String) {
+            val needle = fold(query.trim())
+            currentOptions.clear()
+            labels.clear()
+            if (needle.isEmpty() && eclipsePlace != null) {
+                currentOptions += Option(getString(R.string.eclipse_filter_place_any), "", null)
+            }
+            for (opt in allOptions) {
+                if (needle.isEmpty() || opt.searchText.contains(needle)) currentOptions += opt
+            }
+            for (opt in currentOptions) labels += opt.display
+            adapter.notifyDataSetChanged()
+        }
+        rebuild("")
+
+        val input = EditText(this).apply {
+            hint = getString(R.string.eclipse_filter_place_hint)
+            inputType = InputType.TYPE_CLASS_TEXT
+            isSingleLine = true
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { rebuild(s?.toString().orEmpty()) }
+                override fun afterTextChanged(s: Editable?) {}
+            })
+        }
+        val listView = ListView(this).apply { this.adapter = adapter }
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dpi(16f), dpi(8f), dpi(16f), 0)
+            addView(input)
+            addView(listView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dpi(320f)))
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.eclipse_filter_place))
+            .setView(container)
+            .setNegativeButton(getString(R.string.text_cancel), null)
+            .create()
+        listView.setOnItemClickListener { _, _, position, _ ->
+            val picked = currentOptions.getOrNull(position) ?: return@setOnItemClickListener
+            eclipsePlace = picked.filter
+            eclipseDecade = null
+            dialog.dismiss()
+            showCompanionPanel("Eclipses")
+        }
+        dialog.show()
     }
 
     private fun chooseExploreDate() {

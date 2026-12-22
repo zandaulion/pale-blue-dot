@@ -870,6 +870,22 @@
     <string name="eclipse_sky_north">उ</string>
     <string name="eclipse_sky_description">पिन से दिखते सूर्य और चंद्रमा का नज़दीकी दृश्य</string>
     <string name="eclipse_sky_lunar_description">पृथ्वी की छाया से होकर चंद्रमा का रास्ता</string>
+    <string name="eclipse_lunar_legend_all">पूरा ग्रहण</string>
+    <string name="eclipse_lunar_legend_edge">उदय / अस्त</string>
+    <string name="eclipse_lunar_legend_now">अभी</string>
+    <string name="eclipse_lunar_here_all">यहाँ शुरू से अंत तक दिखाई देगा</string>
+    <string name="eclipse_lunar_here_rising">यहाँ चंद्रोदय के समय दिखाई देगा</string>
+    <string name="eclipse_lunar_here_setting">यहाँ चंद्रास्त के समय दिखाई देगा</string>
+    <string name="eclipse_lunar_here_partial">यहाँ आंशिक रूप से दिखाई देगा</string>
+    <string name="eclipse_prev">पिछला ग्रहण</string>
+    <string name="eclipse_next">अगला ग्रहण</string>
+    <string name="eclipse_filter_place">शहर या देश के अनुसार फ़िल्टर करें</string>
+    <string name="eclipse_filter_place_hint">शहर या देश</string>
+    <string name="eclipse_filter_place_any">कहीं भी (फ़िल्टर हटाएँ)</string>
+    <string name="eclipse_filter_place_clear">स्थान फ़िल्टर हटाएँ</string>
+    <string name="eclipse_filter_working">यहाँ दिखने वाले ग्रहण खोजे जा रहे हैं…</string>
+    <string name="eclipse_filter_none_decade">%1$s के दशक में कोई मिलान ग्रहण नहीं है।</string>
+    <string name="eclipse_filter_none">यहाँ कोई मिलान ग्रहण नहीं मिला।</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">ग्रहण का पीछा करें</string>
     <string name="explore_next">अगला: %1$s</string>

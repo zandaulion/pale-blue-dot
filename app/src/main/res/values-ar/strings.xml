@@ -870,6 +870,22 @@
     <string name="eclipse_sky_north">ش</string>
     <string name="eclipse_sky_description">لقطة قريبة للشمس والقمر كما يُريان من موضع الدبوس</string>
     <string name="eclipse_sky_lunar_description">مسار القمر عبر ظل الأرض</string>
+    <string name="eclipse_lunar_legend_all">الخسوف كاملًا</string>
+    <string name="eclipse_lunar_legend_edge">شروق / غروب</string>
+    <string name="eclipse_lunar_legend_now">الآن</string>
+    <string name="eclipse_lunar_here_all">مرئي هنا من البداية حتى النهاية</string>
+    <string name="eclipse_lunar_here_rising">مرئي هنا عند شروق القمر</string>
+    <string name="eclipse_lunar_here_setting">مرئي هنا عند غروب القمر</string>
+    <string name="eclipse_lunar_here_partial">مرئي جزئيًا هنا</string>
+    <string name="eclipse_prev">الكسوف أو الخسوف السابق</string>
+    <string name="eclipse_next">الكسوف أو الخسوف التالي</string>
+    <string name="eclipse_filter_place">تصفية حسب المدينة أو البلد</string>
+    <string name="eclipse_filter_place_hint">المدينة أو البلد</string>
+    <string name="eclipse_filter_place_any">في أي مكان (مسح التصفية)</string>
+    <string name="eclipse_filter_place_clear">مسح تصفية المكان</string>
+    <string name="eclipse_filter_working">جارٍ البحث عن الكسوفات والخسوفات المرئية هنا…</string>
+    <string name="eclipse_filter_none_decade">لا توجد كسوفات أو خسوفات مطابقة في عقد %1$s.</string>
+    <string name="eclipse_filter_none">لم يتم العثور على كسوفات أو خسوفات مطابقة هنا.</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">طارد كسوفًا</string>
     <string name="explore_next">التالي: %1$s</string>

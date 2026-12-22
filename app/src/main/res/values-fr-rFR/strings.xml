@@ -870,6 +870,22 @@
     <string name="eclipse_sky_north">N</string>
     <string name="eclipse_sky_description">Gros plan du Soleil et de la Lune vus depuis le repère</string>
     <string name="eclipse_sky_lunar_description">Le trajet de la Lune dans l’ombre de la Terre</string>
+    <string name="eclipse_lunar_legend_all">Éclipse entière</string>
+    <string name="eclipse_lunar_legend_edge">Lever / coucher</string>
+    <string name="eclipse_lunar_legend_now">Maintenant</string>
+    <string name="eclipse_lunar_here_all">Visible ici du début à la fin</string>
+    <string name="eclipse_lunar_here_rising">Visible ici au lever de la Lune</string>
+    <string name="eclipse_lunar_here_setting">Visible ici au coucher de la Lune</string>
+    <string name="eclipse_lunar_here_partial">Partiellement visible ici</string>
+    <string name="eclipse_prev">Éclipse précédente</string>
+    <string name="eclipse_next">Éclipse suivante</string>
+    <string name="eclipse_filter_place">Filtrer par ville ou pays</string>
+    <string name="eclipse_filter_place_hint">Ville ou pays</string>
+    <string name="eclipse_filter_place_any">Partout (effacer le filtre)</string>
+    <string name="eclipse_filter_place_clear">Effacer le filtre de lieu</string>
+    <string name="eclipse_filter_working">Recherche des éclipses visibles ici…</string>
+    <string name="eclipse_filter_none_decade">Aucune éclipse correspondante dans les années %1$s.</string>
+    <string name="eclipse_filter_none">Aucune éclipse correspondante trouvée ici.</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">Chasse une éclipse</string>
     <string name="explore_next">Prochaine : %1$s</string>

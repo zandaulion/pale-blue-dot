@@ -16,6 +16,24 @@ class EclipseShading private constructor(
     val sun: FloatArray,
     val moon: FloatArray
 ) {
+    /** Moon positions (Earth radii, app frame) defining where a lunar eclipse is visible on Earth. */
+    class LunarVisibility(
+        val startMoon: FloatArray,
+        val midMoon: FloatArray,
+        val endMoon: FloatArray
+    ) {
+        companion object {
+            fun forContacts(contacts: List<EclipseGeometry.Contact>): LunarVisibility {
+                val w = EclipseGeometry.lunarVisibilityWindow(contacts)
+                return LunarVisibility(
+                    startMoon = toFloat(Ephemeris.at(w.startMs).moon),
+                    midMoon = toFloat(Ephemeris.at(w.midMs).moon),
+                    endMoon = toFloat(Ephemeris.at(w.endMs).moon)
+                )
+            }
+        }
+    }
+
     companion object {
         val NONE = EclipseShading(false, false, FloatArray(3), FloatArray(3))
 

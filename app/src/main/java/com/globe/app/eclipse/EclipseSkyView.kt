@@ -27,6 +27,8 @@ class EclipseSkyView(context: Context) : View(context) {
     private var lunar: EclipseGeometry.LunarShadow? = null
     private var track: List<DoubleArray> = emptyList()
     private var moonUp = true
+    private var speedLabel: String? = null
+    private var speedHighlighted = false
 
     private val density = resources.displayMetrics.density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -42,15 +44,17 @@ class EclipseSkyView(context: Context) : View(context) {
     }
     private val clip = Path()
 
-    fun showSolar(view: EclipseGeometry.SolarView) {
+    fun showSolar(view: EclipseGeometry.SolarView, speed: String? = null, slowMo: Boolean = false) {
         solar = view; lunar = null
+        speedLabel = speed; speedHighlighted = slowMo
         contentDescription = context.getString(R.string.eclipse_sky_description)
         invalidate()
     }
 
     /** [path] holds the Moon's centre (x, y in Earth radii) through the eclipse. */
-    fun showLunar(shadow: EclipseGeometry.LunarShadow, path: List<DoubleArray>, moonAboveHorizon: Boolean) {
+    fun showLunar(shadow: EclipseGeometry.LunarShadow, path: List<DoubleArray>, moonAboveHorizon: Boolean, speed: String? = null) {
         lunar = shadow; solar = null; track = path; moonUp = moonAboveHorizon
+        speedLabel = speed; speedHighlighted = false
         contentDescription = context.getString(R.string.eclipse_sky_lunar_description)
         invalidate()
     }
@@ -59,6 +63,39 @@ class EclipseSkyView(context: Context) : View(context) {
         super.onDraw(canvas)
         solar?.let { drawSolar(canvas, it) }
         lunar?.let { drawLunar(canvas, it) }
+        speedLabel?.let { drawSpeedBadge(canvas, it) }
+    }
+
+    private fun drawSpeedBadge(canvas: Canvas, text: String) {
+        val w = width.toFloat(); val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val padH = 10f * density
+        val padV = 4f * density
+        label.textAlign = Paint.Align.CENTER
+        val fm = label.fontMetrics
+        val textW = label.measureText(text)
+        val textH = fm.descent - fm.ascent
+        val pillW = textW + padH * 2f
+        val pillH = textH + padV * 2f
+        val cx = w / 2f
+        val bottom = h - 10f * density
+        val top = bottom - pillH
+        val left = cx - pillW / 2f
+        val right = cx + pillW / 2f
+        val r = pillH / 2f
+
+        fill.shader = null
+        fill.color = Color.argb(155, 12, 20, 34)
+        canvas.drawRoundRect(left, top, right, bottom, r, r, fill)
+        stroke.strokeWidth = 1f * density
+        stroke.color = if (speedHighlighted) Color.argb(160, 255, 210, 120) else Color.argb(95, 173, 215, 255)
+        canvas.drawRoundRect(left, top, right, bottom, r, r, stroke)
+        stroke.strokeWidth = 1.5f * density
+
+        val savedColor = label.color
+        label.color = if (speedHighlighted) Color.rgb(255, 225, 160) else Color.rgb(220, 232, 245)
+        canvas.drawText(text, cx, top + padV - fm.ascent, label)
+        label.color = savedColor
     }
 
     private fun drawSolar(canvas: Canvas, v: EclipseGeometry.SolarView) {

@@ -870,6 +870,22 @@
     <string name="eclipse_sky_north">N</string>
     <string name="eclipse_sky_description">Nahaufnahme von Sonne und Mond, gesehen von der Nadel</string>
     <string name="eclipse_sky_lunar_description">Der Weg des Mondes durch den Erdschatten</string>
+    <string name="eclipse_lunar_legend_all">Ganze Finsternis</string>
+    <string name="eclipse_lunar_legend_edge">Auf-/Untergang</string>
+    <string name="eclipse_lunar_legend_now">Jetzt</string>
+    <string name="eclipse_lunar_here_all">Hier von Anfang bis Ende sichtbar</string>
+    <string name="eclipse_lunar_here_rising">Hier bei Mondaufgang sichtbar</string>
+    <string name="eclipse_lunar_here_setting">Hier bei Monduntergang sichtbar</string>
+    <string name="eclipse_lunar_here_partial">Hier teilweise sichtbar</string>
+    <string name="eclipse_prev">Vorherige Finsternis</string>
+    <string name="eclipse_next">Nächste Finsternis</string>
+    <string name="eclipse_filter_place">Nach Stadt oder Land filtern</string>
+    <string name="eclipse_filter_place_hint">Stadt oder Land</string>
+    <string name="eclipse_filter_place_any">Überall (Filter löschen)</string>
+    <string name="eclipse_filter_place_clear">Ortsfilter löschen</string>
+    <string name="eclipse_filter_working">Suche hier sichtbare Finsternisse…</string>
+    <string name="eclipse_filter_none_decade">Keine passenden Finsternisse in den %1$ser Jahren.</string>
+    <string name="eclipse_filter_none">Hier wurden keine passenden Finsternisse gefunden.</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">Jag eine Finsternis</string>
     <string name="explore_next">Als Nächstes: %1$s</string>

@@ -870,6 +870,22 @@
     <string name="eclipse_sky_north">N</string>
     <string name="eclipse_sky_description">Close do Sol e da Lua vistos do marcador</string>
     <string name="eclipse_sky_lunar_description">O caminho da Lua pela sombra da Terra</string>
+    <string name="eclipse_lunar_legend_all">Eclipse inteiro</string>
+    <string name="eclipse_lunar_legend_edge">Nascer / pôr</string>
+    <string name="eclipse_lunar_legend_now">Agora</string>
+    <string name="eclipse_lunar_here_all">Visível aqui do início ao fim</string>
+    <string name="eclipse_lunar_here_rising">Visível aqui ao nascer da Lua</string>
+    <string name="eclipse_lunar_here_setting">Visível aqui ao se pôr a Lua</string>
+    <string name="eclipse_lunar_here_partial">Parcialmente visível aqui</string>
+    <string name="eclipse_prev">Eclipse anterior</string>
+    <string name="eclipse_next">Próximo eclipse</string>
+    <string name="eclipse_filter_place">Filtrar por cidade ou país</string>
+    <string name="eclipse_filter_place_hint">Cidade ou país</string>
+    <string name="eclipse_filter_place_any">Qualquer lugar (limpar filtro)</string>
+    <string name="eclipse_filter_place_clear">Limpar filtro de local</string>
+    <string name="eclipse_filter_working">Procurando eclipses visíveis aqui…</string>
+    <string name="eclipse_filter_none_decade">Nenhum eclipse correspondente na década de %1$s.</string>
+    <string name="eclipse_filter_none">Nenhum eclipse correspondente encontrado aqui.</string>
     <!-- Explore hub -->
     <string name="explore_eclipse_title">Persiga um eclipse</string>
     <string name="explore_next">Próximo: %1$s</string>

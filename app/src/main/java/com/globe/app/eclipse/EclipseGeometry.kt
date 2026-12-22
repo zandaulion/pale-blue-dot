@@ -238,6 +238,109 @@ object EclipseGeometry {
         return Math.toDegrees(asin(dot(toMoon, zenith(latDeg, lonDeg)).coerceIn(-1.0, 1.0)))
     }
 
+    /** Start, greatest, and end instants defining where a lunar eclipse is visible on Earth. */
+    class LunarVisibilityWindow(
+        val startMs: Long,
+        val midMs: Long,
+        val endMs: Long,
+        val umbral: Boolean
+    )
+
+    /** Uses U1..U4 for umbral (total/partial) eclipses, and P1..P4 for penumbral eclipses. */
+    fun lunarVisibilityWindow(contacts: List<Contact>): LunarVisibilityWindow {
+        val byKind = contacts.associateBy { it.kind }
+        val mid = byKind[ContactKind.GREATEST]?.timeMs ?: contacts[contacts.size / 2].timeMs
+        val u1 = byKind[ContactKind.U1]?.timeMs
+        val u4 = byKind[ContactKind.U4]?.timeMs
+        if (u1 != null && u4 != null) return LunarVisibilityWindow(u1, mid, u4, umbral = true)
+        val p1 = byKind[ContactKind.P1]?.timeMs ?: contacts.first().timeMs
+        val p4 = byKind[ContactKind.P4]?.timeMs ?: contacts.last().timeMs
+        return LunarVisibilityWindow(p1, mid, p4, umbral = false)
+    }
+
+    /** Whether a place on Earth sees all, part (at moonrise or moonset), or none of a lunar eclipse. */
+    enum class LunarLocalVisibility { ALL, RISING, SETTING, PARTIAL, NONE }
+
+    fun localLunar(contacts: List<Contact>, latDeg: Double, lonDeg: Double): LunarLocalVisibility {
+        val w = lunarVisibilityWindow(contacts)
+        val upStart = moonAltitudeDeg(Ephemeris.at(w.startMs), latDeg, lonDeg) >= -0.5
+        val upMid = moonAltitudeDeg(Ephemeris.at(w.midMs), latDeg, lonDeg) >= -0.5
+        val upEnd = moonAltitudeDeg(Ephemeris.at(w.endMs), latDeg, lonDeg) >= -0.5
+        return when {
+            upStart && upMid && upEnd -> LunarLocalVisibility.ALL
+            !upStart && !upMid && !upEnd -> LunarLocalVisibility.NONE
+            !upStart && upEnd -> LunarLocalVisibility.RISING
+            upStart && !upEnd -> LunarLocalVisibility.SETTING
+            else -> LunarLocalVisibility.PARTIAL
+        }
+    }
+
+    /** Fast visibility test for a lunar eclipse from one place (umbral if partial/total, else penumbral). */
+    fun isLunarVisibleFrom(e: EclipseCatalog.Eclipse, latDeg: Double, lonDeg: Double): Boolean {
+        val cosD = dot(zenith(latDeg, lonDeg), zenith(e.lat, e.lon))
+        if (cosD > 0.57) return true
+        if (cosD < -0.71) return false
+        val halfMs = (e.partialS?.takeIf { it > 0 } ?: e.penumbralS ?: 7200) * 500L
+        return moonAltitudeDeg(Ephemeris.at(e.greatestMs), latDeg, lonDeg) >= -0.5 ||
+            moonAltitudeDeg(Ephemeris.at(e.greatestMs - halfMs), latDeg, lonDeg) >= -0.5 ||
+            moonAltitudeDeg(Ephemeris.at(e.greatestMs + halfMs), latDeg, lonDeg) >= -0.5
+    }
+
+    /** Fast visibility test for a solar eclipse from one or more places (e.g. a city or a country's cities). */
+    fun isSolarVisibleFrom(e: EclipseCatalog.Eclipse, points: List<Pair<Double, Double>>): Boolean {
+        val centerZ = zenith(e.lat, e.lon)
+        val candidates = points.filter { (la, lo) -> dot(zenith(la, lo), centerZ) >= -0.643 }
+        if (candidates.isEmpty()) return false
+        val step = 15 * MINUTE
+        val start = e.greatestMs - 3 * HOUR - 15 * MINUTE
+        val end = e.greatestMs + 3 * HOUR + 15 * MINUTE
+        var bestMargin = Double.MAX_VALUE
+        var bestTime = e.greatestMs
+        var bestPoint = candidates.first()
+        var t = start
+        while (t <= end) {
+            val b = Ephemeris.at(t)
+            for (pt in candidates) {
+                val v = solarView(b, pt.first, pt.second)
+                val margin = v.separation - (v.sunRadius + v.moonRadius)
+                if (margin < 0.0 && v.sunAltitudeDeg >= -0.5) return true
+                if (v.sunAltitudeDeg > -10.0 && margin < bestMargin) {
+                    bestMargin = margin
+                    bestTime = t
+                    bestPoint = pt
+                }
+            }
+            t += step
+        }
+        if (bestMargin < 0.008) {
+            val peak = minimize(bestTime - step, bestTime + step) {
+                solarView(Ephemeris.at(it), bestPoint.first, bestPoint.second).separation
+            }
+            val v = solarView(Ephemeris.at(peak), bestPoint.first, bestPoint.second)
+            return v.separation < v.sunRadius + v.moonRadius && v.sunAltitudeDeg >= -0.5
+        }
+        return false
+    }
+
+    /** True if [e] is visible from at least one place in [points]. */
+    fun isVisibleFrom(e: EclipseCatalog.Eclipse, points: List<Pair<Double, Double>>): Boolean =
+        if (e.kind == EclipseCatalog.Kind.SOLAR) isSolarVisibleFrom(e, points)
+        else points.any { (la, lo) -> isLunarVisibleFrom(e, la, lo) }
+
+    /** Keep only eclipses visible from at least one place in [points]. */
+    fun filterVisibleFrom(
+        eclipses: List<EclipseCatalog.Eclipse>,
+        points: List<Pair<Double, Double>>
+    ): List<EclipseCatalog.Eclipse> = eclipses.filter { isVisibleFrom(it, points) }
+
+    /** Pick the place in [points] with the best view of [e] (preferring visible places nearest greatest eclipse). */
+    fun bestPointFor(e: EclipseCatalog.Eclipse, points: List<Pair<Double, Double>>): Pair<Double, Double> {
+        if (points.size <= 1) return points.firstOrNull() ?: (e.lat to e.lon)
+        val centerZ = zenith(e.lat, e.lon)
+        val ordered = points.sortedByDescending { (la, lo) -> dot(zenith(la, lo), centerZ) }
+        return ordered.firstOrNull { isVisibleFrom(e, listOf(it)) } ?: ordered.first()
+    }
+
     // ---------------------------------------------------------------- timing
 
     enum class ContactKind { P1, U1, U2, GREATEST, U3, U4, P4 }
@@ -260,6 +363,32 @@ object EclipseGeometry {
         }
         return out.sortedBy { it.timeMs }
     }
+
+    /**
+     * Smooth playback speed (min/s) around a solar eclipse's peak.
+     * Begins easing down from 5 min/s at the same ±15% of (U4 - U1) boundary
+     * (±15 min for partial-only eclipses), holds 1 min/s across the inner peak
+     * core, and eases smoothly back to 5 min/s symmetrically.
+     */
+    fun solarPeakSpeed(contacts: List<Contact>, timeMs: Long, centerMs: Long? = null): Double {
+        val u1 = contacts.firstOrNull { it.kind == ContactKind.U1 }?.timeMs
+        val u4 = contacts.firstOrNull { it.kind == ContactKind.U4 }?.timeMs
+        val greatest = contacts.firstOrNull { it.kind == ContactKind.GREATEST }?.timeMs ?: return 5.0
+        val center = centerMs ?: greatest
+        val halfWindow = if (u1 != null && u4 != null) (u4 - u1) * 0.15 else 15.0 * MINUTE
+        if (halfWindow <= 0.0) return 5.0
+        val d = abs(timeMs - center) / halfWindow
+        if (d >= 1.0) return 5.0
+        val core = 0.35
+        if (d <= core) return 1.0
+        val u = (d - core) / (1.0 - core)
+        val smooth = u * u * (3.0 - 2.0 * u)
+        return 1.0 + 4.0 * smooth
+    }
+
+    /** True inside the solar peak slowdown window (same bounds where [solarPeakSpeed] eases below 5 min/s). */
+    fun isSolarPeak(contacts: List<Contact>, timeMs: Long, centerMs: Long? = null): Boolean =
+        solarPeakSpeed(contacts, timeMs, centerMs) < 5.0
 
     /** Contacts of a lunar eclipse with the penumbra (P), umbra (U1, U4) and totality (U2, U3). */
     fun lunarContacts(nearMs: Long): List<Contact> {
