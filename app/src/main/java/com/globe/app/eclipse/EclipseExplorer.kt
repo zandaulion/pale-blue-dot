@@ -692,18 +692,21 @@ class EclipseExplorer(
         val cardWidth = if (wide) minOf(dp(420f).toInt(), w / 2) else minOf(w - 2 * gap, dp(560f).toInt())
         setFrame(controls, cardWidth, FrameLayout.LayoutParams.WRAP_CONTENT,
             if (wide) Gravity.END or Gravity.BOTTOM else Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, gap, gap)
-        val skyHeight = if (wide) h - 2 * gap - controls.height - gap else (h * 0.36f).toInt()
+        // Both layouts keep clear of the time label and Settings button along the top.
+        val top = gap + dp(56f).toInt()
+        val skyHeight = if (wide) h - top - controls.height - 2 * gap else (h * 0.36f).toInt()
         setFrame(skyCard, cardWidth, skyHeight.coerceAtLeast(dp(120f).toInt()),
             if (wide) Gravity.END or Gravity.TOP else Gravity.TOP or Gravity.CENTER_HORIZONTAL,
-            gap, if (wide) gap else gap + dp(56f).toInt())
+            gap, top)
         layer.post {
             if (!active) return@post
             if (wide) {
-                globe.renderer.setFraming(-(cardWidth + gap).toFloat() / w, 0f)
+                // Centre the globe in the space left of the cards (a positive frame shifts it left).
+                globe.renderer.setFraming((cardWidth + gap).toFloat() / w, 0f)
             } else {
-                val top = if (sky) skyCard.bottom.toFloat() else dp(56f)
+                val visibleTop = if (sky) skyCard.bottom.toFloat() else dp(56f)
                 val bottom = controls.top.toFloat().takeIf { it > 0 } ?: h.toFloat()
-                val center = (top + bottom) / 2f / h
+                val center = (visibleTop + bottom) / 2f / h
                 globe.renderer.setFraming(0f, 2f * center - 1f)
             }
         }

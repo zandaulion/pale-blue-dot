@@ -18,11 +18,11 @@ ROOT = Path(__file__).resolve().parent.parent
 PROFILES = {"phone": (1080, 1920), "tablet-7": (1920, 1080), "tablet-10": (2560, 1440)}
 RAW_SIZES = {"phone": (1080, 2400), "tablet-7": (1920, 1080), "tablet-10": (2560, 1440)}
 SHOTS = [
-    ("01-real-time-earth", "A real-time Earth", "Day and night, lit by the real Sun"),
-    ("02-earth-events", "Explore Earth's events", "Open an observation to see its date, source and details"),
-    ("03-day-or-night", "Discover day and night", "Meet each lesson once. Touch and hold to revisit it"),
-    ("04-seasons", "Travel through the year", "Choose a date and explore Earth's changing seasons"),
-    ("05-night-sky", "A pocket night sky", "Find the Moon, even when its surface is unlit"),
+    ("01-eclipse-sky", "Stand in a total eclipse", "Luxor, 2 August 2027: six minutes of totality"),
+    ("02-eclipse-path", "Follow the Moon's shadow", "The path of totality crosses Egypt on the globe"),
+    ("03-real-time-earth", "A real-time Earth", "Day and night, lit by the real Sun"),
+    ("04-earth-events", "Explore Earth's events", "Open an observation to see its date, source and details"),
+    ("05-seasons", "Travel through the year", "Choose a date and explore Earth's changing seasons"),
     ("06-languages-and-narration", "Your language, your pace", "12 languages and independent Talia and Android voice controls"),
     ("07-live-wallpaper", "Earth on your home screen", "Preview a live wallpaper that follows the real Sun"),
     ("08-today", "Your planet today", "The Moon, daylight at a saved place and recent observations"),

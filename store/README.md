@@ -67,7 +67,7 @@ build, including its language and independent voice settings and touch-and-hold 
 
 ## Screenshots
 
-Eight English screenshots per Play Console device slot, regenerated on 2026-10-12:
+Eight English screenshots per Play Console device slot, regenerated on 2026-12-23:
 
 | Upload slot | Folder | Dimensions | Presentation |
 |---|---|---|---|
@@ -82,8 +82,12 @@ contain no marketing captions or frames, following the
 These are English listing assets; the app's other 11 languages need separate
 localized listing captures if desired.
 
-The sequence shows Earth, an event card, a day/night lesson, seasons, the unlit
-Moon guide, language and Talia settings, live wallpaper setup, and Today. The
+The sequence opens with the total solar eclipse of 2 August 2027 seen from
+Luxor at its local maximum (6 min 22 s of totality): the Sky view with the
+corona, then the Space view with the path of totality across Egypt. Luxor is
+not in the offline city catalog, so the capture test names the pin "Luxor".
+It continues with Earth, an event card, seasons, language and Talia settings,
+live wallpaper setup, and Today. The
 event is explicitly labelled “Example earthquake” / “Sample data · illustration”;
 “Sample place” is fictional. Today may include public observations from the
 app's normal feeds. No personal saved places, notebook records, notifications,

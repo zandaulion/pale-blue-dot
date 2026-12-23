@@ -21,10 +21,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.globe.app.GlobeSurfaceView
 import com.globe.app.MainActivity
 import com.globe.app.data.EarthRepository
-import com.globe.app.earth.SunPosition
+import com.globe.app.eclipse.EclipseCatalog
+import com.globe.app.eclipse.EclipseExplorer
+import com.globe.app.eclipse.EclipseGeometry
 import com.globe.app.events.EarthEventsProvider
-import com.globe.app.moon.MoonGuide
-import com.globe.app.moon.MoonPosition
 import com.globe.app.places.PlaceStore
 import com.globe.app.places.SavedPlace
 import com.globe.app.wallpaper.WallpaperConfigActivity
@@ -67,7 +67,29 @@ class StoreScreenshotTest {
         activity.window.insetsController?.hide(WindowInsets.Type.systemBars())
     }
     private fun settle() { instrumentation.waitForIdleSync(); Thread.sleep(1400) }
-    private fun capture(activity: Activity, directory: File, name: String, dialog: Boolean = false) {
+    /** Android's screen-pinning hint ("To unpin this app…"), raised by stray touches on the navigation area. */
+    private fun pinHintShown(): Boolean = instrumentation.uiAutomation.windows.any { window ->
+        window.root?.findAccessibilityNodeInfosByText("unpin")?.isNotEmpty() == true
+    }
+    private fun dialogShown(): Boolean {
+        var shown = false
+        instrumentation.runOnMainSync { shown = WindowInspector.getGlobalWindowViews().size > 1 }
+        return shown
+    }
+    /**
+     * Capture, retrying while a system hint covers the screen or (for [dialog] shots) the dialog
+     * has been dismissed; [prepare] re-creates the scene before each attempt.
+     */
+    private fun capture(activity: Activity, directory: File, name: String, dialog: Boolean = false, prepare: (() -> Unit)? = null) {
+        repeat(6) { attempt ->
+            prepare?.let { instrumentation.runOnMainSync(it) }
+            captureOnce(activity, directory, name, dialog)
+            if (!pinHintShown() && (!dialog || dialogShown())) return
+            Thread.sleep(2500)
+            if (attempt == 5) error("Could not capture $name without a system hint or with its dialog")
+        }
+    }
+    private fun captureOnce(activity: Activity, directory: File, name: String, dialog: Boolean) {
         instrumentation.runOnMainSync {
             immersive(activity)
             if (dialog) WindowInspector.getGlobalWindowViews().forEach {
@@ -105,15 +127,9 @@ class StoreScreenshotTest {
         File(directory, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
     }
-    private fun date(month: Int, day: Int) = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-        clear(); set(2026, month, day, 12, 0)
+    private fun date(year: Int, month: Int, day: Int) = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+        clear(); set(year, month, day, 12, 0)
     }.timeInMillis
-    private fun newMoonTime(): Long {
-        val start = date(Calendar.OCTOBER, 1)
-        return (0L..720L).map { start + it * 3_600_000L }.minBy {
-            MoonGuide.illumination(MoonPosition.calculate(it), SunPosition.calculate(it))
-        }
-    }
     private fun restorePreferences(name: String, values: Map<String, *>) {
         val editor = context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear()
         values.forEach { (key, value) -> when (value) {
@@ -170,40 +186,60 @@ class StoreScreenshotTest {
                         view.sceneClock.exit()
                         invoke(it, "updateTimeLabel")
                     }
-                    capture(activity, directory, "01-real-time-earth")
+                    // Total solar eclipse of 2 August 2027, seen from Luxor at its maximum there.
+                    val luxor = 25.6872 to 32.6396
+                    val eclipse = EclipseCatalog.all { context.assets.open(EclipseCatalog.ASSET) }
+                        .single { it.kind == EclipseCatalog.Kind.SOLAR && it.greatestMs in date(2027, Calendar.AUGUST, 1)..date(2027, Calendar.AUGUST, 3) }
+                    val maximum = requireNotNull(EclipseGeometry.localSolar(eclipse.greatestMs - 3 * 3_600_000L,
+                        eclipse.greatestMs + 3 * 3_600_000L, luxor.first, luxor.second).maximum)
+                    lateinit var explorer: EclipseExplorer
+                    scenario.onActivity {
+                        explorer = field(it, "eclipseExplorer") as EclipseExplorer
+                        explorer.enter(eclipse, listOf(eclipse), { luxor })
+                        // Luxor is not in the offline city catalog; name the pin for the caption it illustrates.
+                        EclipseExplorer::class.java.getDeclaredField("placeName").apply { isAccessible = true }.set(explorer, "Luxor")
+                        globe(it).sceneClock.seek(maximum)
+                    }
+                    Thread.sleep(3000) // Path of totality and Luxor's local circumstances are computed in the background.
+                    capture(activity, directory, "01-eclipse-sky")
+                    scenario.onActivity {
+                        EclipseExplorer::class.java.getDeclaredMethod("setSky", Boolean::class.javaPrimitiveType)
+                            .apply { isAccessible = true }.invoke(explorer, false)
+                    }
+                    Thread.sleep(2000)
+                    capture(activity, directory, "02-eclipse-path")
+                    scenario.onActivity {
+                        explorer.exit()
+                        val view = globe(it)
+                        view.camera.restore(-65f, 20f, if (profile == "phone") 8.5f else 5.4f)
+                        view.sceneClock.exit()
+                        invoke(it, "updateTimeLabel")
+                    }
+                    capture(activity, directory, "03-real-time-earth")
                     // Fictional event, clearly labelled in its actual native information card.
                     val now = System.currentTimeMillis()
                     val event = EarthEventsProvider.Event("synthetic-earthquake", 20.0, -15.0,
                         "Example earthquake", EarthEventsProvider.Event.Type.EARTHQUAKE,
                         now, null, "Sample data · illustration", null, 5.2f, 18f, emptyList(), 0.014f)
-                    scenario.onActivity { invoke(it, "showEventCard", event) }
-                    capture(activity, directory, "02-earth-events", dialog = true)
+                    lateinit var main: MainActivity
+                    scenario.onActivity { main = it }
+                    capture(activity, directory, "04-earth-events", dialog = true) {
+                        // Runs on the main thread: look at the windows directly.
+                        if (WindowInspector.getGlobalWindowViews().size <= 1) invoke(main, "showEventCard", event)
+                    }
                     instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
                     settle()
-                    scenario.onActivity { invoke(it, "showDayNightCard", 20.0, -15.0) }
-                    capture(activity, directory, "03-day-or-night")
                     scenario.onActivity {
                         invoke(it, "hideEventCard")
-                        invoke(it, "enterExploreTime", date(Calendar.JUNE, 21))
+                        invoke(it, "enterExploreTime", date(2026, Calendar.JUNE, 21))
                         // Show the explanatory diagram and hemisphere examples on shorter tablet windows.
                         if (profile != "phone") (field(it, "companionScroll") as ScrollView).post {
                             (field(it, "companionScroll") as ScrollView).fullScroll(View.FOCUS_DOWN)
                         }
                     }
-                    capture(activity, directory, "04-seasons")
+                    capture(activity, directory, "05-seasons")
                     scenario.onActivity {
                         invoke(it, "closeCompanionPanel")
-                        val view = globe(it)
-                        view.sceneClock.enter(newMoonTime())
-                        view.renderer.showLatitudeGuides = false
-                        view.renderer.showEvents = false
-                        val moon = MoonPosition.calculate(view.sceneClock.nowMs())
-                        view.camera.faceSky(moon[0], moon[1], moon[2], aboveGlobe = true)
-                        invoke(it, "updateTimeLabel")
-                    }
-                    Thread.sleep(3000)
-                    capture(activity, directory, "05-night-sky")
-                    scenario.onActivity {
                         val view = globe(it)
                         view.sceneClock.exit()
                         view.camera.restore(-65f, 20f, if (profile == "phone") 8.5f else 5.4f)
