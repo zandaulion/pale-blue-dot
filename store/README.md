@@ -23,10 +23,12 @@ release) was uploaded to Play closed testing (Alpha) on 2026-12-21, and
 3.11/code 13 was also published as a GitHub APK.
 [unreleased.md](release-notes/unreleased.md) holds changes after 3.13.
 
-The 3.13 bundle (`app-release.aab`, built 2026-12-23 07:56 from commit cfe768b,
+The 3.13 bundle (`app-release.aab`, built 2026-12-23 09:16 from commit a50a65f,
 signed with this app's Play upload key, certificate SHA-1
 `89:CB:A2:6B:CA:EE:AC:C3:0A:35:24:C4:9B:96:FE:02:78:B3:F9:B2`) has SHA-256
-`d7c839785748f5c6b49dbe96c881807a2e55c2111333522944f9ddd3105dbd89`.
+`3c933eef733083d45060f219748a8b35ff543cc0054d94e8c2c5eab939a5725f`. It replaces
+the first 3.13 build (cfe768b), which predates the tablet layout fix and was
+never uploaded.
 
 The 3.12 bundle (`app-release.aab`, built 2026-12-21 16:49 from commit 445fd4e,
 signed with this app's Play upload key, certificate SHA-1
