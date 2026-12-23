@@ -114,7 +114,7 @@ The current workspace configuration uses:
 | minSdk | 24 (Android 7.0) |
 | Required graphics support | OpenGL ES 3.0, explicitly required by the manifest |
 | Application ID | `com.zandaulion.palebluedot` |
-| App version | 3.12 (version code 14) |
+| App version | 3.13 (version code 15) |
 
 Build a debug APK on Windows:
 

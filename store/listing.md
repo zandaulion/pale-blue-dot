@@ -5,7 +5,7 @@ In Play Console, add each language under Main store listing → Manage translati
 then copy only the text below each field heading. Google Play limits the name to
 30 characters, short description to 80, and full description to 4,000. Have a
 native speaker review translations before publication. This copy describes the
-3.12 release (eclipse explorer).
+3.13 release (eclipse explorer and Explore hub; no sharing).
 
 ## en-US
 

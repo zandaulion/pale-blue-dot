@@ -25,7 +25,7 @@ facts and scores use device TTS only after separate Android voice opt-in. Fixed 
 not a runtime AI service or a new backend. See [localization](localization.md),
 [Moon visibility](moon-visibility.md), and [voiceover](voiceover.md).
 
-The configured app version is 3.12/code 14. These changes are tested in a
+The configured app version is 3.13/code 15. These changes are tested in a
 sideload APK and uploaded to Play closed testing. Complete the outstanding acceptance items
 before claiming full device/accessibility coverage.
 

@@ -1,0 +1,83 @@
+<en-US>
+Explore is now a hub of cards with countdowns to the next eclipse and solstice.
+Filter eclipses by city or country, and step to the previous or next eclipse.
+Lunar eclipses show where on Earth the Moon is up; solar eclipses open in Sky view and slow down around the maximum.
+Paths of totality near the poles are drawn correctly. Image sharing has been removed.
+</en-US>
+
+<de-DE>
+Entdecken ist jetzt eine Übersicht aus Karten mit Countdowns zur nächsten Finsternis und Sonnenwende.
+Filtere Finsternisse nach Stadt oder Land und springe zur vorherigen oder nächsten.
+Mondfinsternisse zeigen, wo auf der Erde der Mond am Himmel steht; Sonnenfinsternisse öffnen in der Himmelsansicht und werden um das Maximum langsamer.
+Totalitätszonen nahe den Polen werden richtig gezeichnet. Das Teilen von Bildern wurde entfernt.
+</de-DE>
+
+<es-ES>
+Explorar es ahora un panel de tarjetas con cuentas atrás para el próximo eclipse y solsticio.
+Filtra los eclipses por ciudad o país y pasa al eclipse anterior o siguiente.
+Los eclipses de Luna muestran desde dónde se ve la Luna; los de Sol se abren en la vista Cielo y se ralentizan en el máximo.
+Las franjas de totalidad cerca de los polos se dibujan correctamente. Se ha eliminado la opción de compartir imágenes.
+</es-ES>
+
+<fr-FR>
+Explorer devient un tableau de cartes, avec des comptes à rebours vers la prochaine éclipse et le prochain solstice.
+Filtre les éclipses par ville ou pays, et passe à l’éclipse précédente ou suivante.
+Les éclipses de Lune montrent d’où la Lune est visible ; celles de Soleil s’ouvrent dans la vue Ciel et ralentissent autour du maximum.
+Les bandes de totalité proches des pôles sont bien tracées. Le partage d’images a été retiré.
+</fr-FR>
+
+<ar>
+أصبح «استكشاف» لوحة من البطاقات مع عدّ تنازلي إلى الكسوف أو الخسوف التالي والانقلاب الشمسي.
+صفِّ الكسوف والخسوف حسب المدينة أو البلد، وانتقل إلى السابق أو التالي.
+يُظهر خسوف القمر أين يكون القمر فوق الأفق على الأرض؛ ويُفتح كسوف الشمس في عرض «السماء» ويتباطأ حول الذروة.
+تُرسم مسارات الكسوف الكلي قرب القطبين بشكل صحيح. أُزيلت مشاركة الصور.
+</ar>
+
+<hi-IN>
+खोजें अब कार्डों का हब है, जिसमें अगले ग्रहण और संक्रांति की उलटी गिनती है।
+ग्रहणों को शहर या देश के अनुसार फ़िल्टर करें, और पिछले या अगले ग्रहण पर जाएं।
+चंद्र ग्रहण दिखाते हैं कि पृथ्वी पर कहां चंद्रमा ऊपर है; सूर्य ग्रहण आकाश दृश्य में खुलते हैं और अधिकतम के आसपास धीमे होते हैं।
+ध्रुवों के पास पूर्णता के रास्ते अब सही बनते हैं। तस्वीरें शेयर करने की सुविधा हटा दी गई है।
+</hi-IN>
+
+<ja-JP>
+「探検」は、次の日食・月食や至点までのカウントダウンを表示するカード形式になりました。
+都市や国で日食・月食を絞り込み、前後の食へ移動できます。
+月食では地球上のどこで月が見えるかを表示し、日食は「空」表示で開いて食の最大付近でゆっくり進みます。
+極付近の皆既帯を正しく描くようにしました。画像の共有機能は削除しました。
+</ja-JP>
+
+<ko-KR>
+탐색이 다음 식과 지점까지의 카운트다운을 보여 주는 카드 화면으로 바뀌었습니다.
+도시나 국가로 식을 필터링하고, 이전 식이나 다음 식으로 이동할 수 있습니다.
+월식은 지구 어디에서 달이 떠 있는지 보여 주고, 일식은 하늘 보기로 열리며 최대식 부근에서 느려집니다.
+극 근처의 개기식 경로가 올바르게 그려집니다. 이미지 공유 기능은 삭제되었습니다.
+</ko-KR>
+
+<pt-BR>
+Explorar agora é um painel de cartões com contagem regressiva para o próximo eclipse e solstício.
+Filtre eclipses por cidade ou país e vá para o eclipse anterior ou seguinte.
+Eclipses lunares mostram de onde a Lua está visível; eclipses solares abrem na vista Céu e desaceleram perto do máximo.
+As faixas de totalidade perto dos polos são desenhadas corretamente. O compartilhamento de imagens foi removido.
+</pt-BR>
+
+<ro>
+Explorează este acum un panou de carduri, cu numărătoare inversă până la următoarea eclipsă și solstițiu.
+Filtrează eclipsele după oraș sau țară și treci la eclipsa anterioară sau următoare.
+Eclipsele de Lună arată de unde se vede Luna; cele de Soare se deschid în vederea Cer și încetinesc în jurul maximului.
+Drumurile totalității de lângă poli sunt desenate corect. Distribuirea imaginilor a fost eliminată.
+</ro>
+
+<uk>
+Дослідження тепер має вигляд карток із відліком до наступного затемнення та сонцестояння.
+Фільтруй затемнення за містом або країною й переходь до попереднього чи наступного.
+Місячні затемнення показують, звідки на Землі видно Місяць; сонячні відкриваються в режимі «Небо» й сповільнюються біля максимуму.
+Смуги повної фази біля полюсів малюються правильно. Поширення зображень вилучено.
+</uk>
+
+<zh-CN>
+“探索”现在是一组卡片，显示下一次食和至点的倒计时。
+按城市或国家筛选日食和月食，并可切换到上一次或下一次。
+月食会显示地球上哪里能看到月亮；日食在“天空”视图中打开，并在食甚附近放慢。
+两极附近的全食带现在绘制正确。已移除图片分享功能。
+</zh-CN>

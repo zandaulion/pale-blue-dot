@@ -15,18 +15,20 @@ Notes for this release (max 500 characters)
 ```
 
 Historical numbered files describe their original releases. Keep them unchanged.
-[3.12.txt](release-notes/3.12.txt) contains draft Play notes in all 12 app
-languages for version 3.12/code 14, the eclipse explorer release. It was uploaded
-to Play closed testing (Alpha) on 2026-12-21 and sent for review. Before it,
+The next upload is **3.13/code 15**: [3.13.txt](release-notes/3.13.txt) has its
+notes in all 12 app languages (Explore hub, eclipse filter and navigation, lunar
+visibility map, solar slowdown, path fixes near the poles, sharing removed).
+Before it, [3.12.txt](release-notes/3.12.txt) (code 14, the eclipse explorer
+release) was uploaded to Play closed testing (Alpha) on 2026-12-21, and
 3.11/code 13 was also published as a GitHub APK.
-[unreleased.md](release-notes/unreleased.md) holds changes after 3.12.
+[unreleased.md](release-notes/unreleased.md) holds changes after 3.13.
 
 The 3.12 bundle (`app-release.aab`, built 2026-12-21 16:49 from commit 445fd4e,
 signed with this app's Play upload key, certificate SHA-1
 `89:CB:A2:6B:CA:EE:AC:C3:0A:35:24:C4:9B:96:FE:02:78:B3:F9:B2`) has SHA-256
 `cb23dfb60a670fca966733293df4ef34f12700c399047d710beb7b78a4c7fca9`.
 
-The 3.12 notes have a `<locale>` block for each of the app's 12 languages.
+The 3.13 notes have a `<locale>` block for each of the app's 12 languages.
 Translation and pronunciation still need independent native-speaker review.
 The app's bundled languages do not automatically localize the store listing;
 the translated listing text must be added separately in Play Console.
@@ -55,7 +57,8 @@ build, including its language and independent voice settings and touch-and-hold 
 | 3.9 | 11 | Earth Today widget, live wallpaper (parallax, Material You colors), saved places with a 303-city offline catalog and time-zone suggestions, guided journeys, Field notebook, plate boundaries, explore time/seasons; lower texture memory for widget and wallpaper |
 | 3.10 | 12 | Full widget Earth background with readable overlays and responsive layouts; wallpaper location selection from saved places or city search, remembered viewpoints, expandable framing controls, and an always-visible preview button |
 | 3.11 | 13 | 12-language interface and optional offline Talia narration; new Moon guide, compact journey cards, independent latitude guides, and quieter discovery cards |
-| 3.12 (closed testing, in review) | 14 | Eclipse explorer for every solar and lunar eclipse from 1900 to 2100, with the path of totality, a sky close-up from any point, and precise Sun and Moon positions |
+| 3.12 (closed testing) | 14 | Eclipse explorer for every solar and lunar eclipse from 1900 to 2100, with the path of totality, a sky close-up from any point, and precise Sun and Moon positions |
+| 3.13 (prepared; not uploaded) | 15 | Explore hub with live countdowns; eclipse filter by city or country and previous/next navigation; lunar visibility map; solar eclipses open in Sky view with automatic slowdown; correct paths near the poles; image sharing removed |
 
 ## Screenshots
 

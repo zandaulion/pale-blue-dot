@@ -14,7 +14,7 @@ The checked-in configuration is authoritative:
 | compileSdk / targetSdk | 36 |
 | minSdk | 24 |
 | Application ID / namespace | `com.zandaulion.palebluedot` / `com.globe.app` |
-| Version metadata | 3.12 / 14 |
+| Version metadata | 3.13 / 15 |
 
 Use Android Studio compatible with the configured AGP and install SDK Platform
 36. Set the local SDK path through Android Studio or an uncommitted
