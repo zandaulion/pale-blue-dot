@@ -15,8 +15,8 @@ Notes for this release (max 500 characters)
 ```
 
 Historical numbered files describe their original releases. Keep them unchanged.
-The next upload is **3.13/code 15**: [3.13.txt](release-notes/3.13.txt) has its
-notes in all 12 app languages (Explore hub, eclipse filter and navigation, lunar
+**3.13/code 15** is in production (full rollout, published 2026-12-25):
+[3.13.txt](release-notes/3.13.txt) has its notes in all 12 app languages (Explore hub, eclipse filter and navigation, lunar
 visibility map, solar slowdown, path fixes near the poles, sharing removed).
 Before it, [3.12.txt](release-notes/3.12.txt) (code 14, the eclipse explorer
 release) was uploaded to Play closed testing (Alpha) on 2026-12-21, and
@@ -65,7 +65,7 @@ build, including its language and independent voice settings and touch-and-hold 
 | 3.10 | 12 | Full widget Earth background with readable overlays and responsive layouts; wallpaper location selection from saved places or city search, remembered viewpoints, expandable framing controls, and an always-visible preview button |
 | 3.11 | 13 | 12-language interface and optional offline Talia narration; new Moon guide, compact journey cards, independent latitude guides, and quieter discovery cards |
 | 3.12 (closed testing) | 14 | Eclipse explorer for every solar and lunar eclipse from 1900 to 2100, with the path of totality, a sky close-up from any point, and precise Sun and Moon positions |
-| 3.13 (prepared; not uploaded) | 15 | Explore hub with live countdowns; eclipse filter by city or country and previous/next navigation; lunar visibility map; solar eclipses open in Sky view with automatic slowdown; correct paths near the poles; image sharing removed |
+| 3.13 (production, 2026-12-25) | 15 | Explore hub with live countdowns; eclipse filter by city or country and previous/next navigation; lunar visibility map; solar eclipses open in Sky view with automatic slowdown; correct paths near the poles; image sharing removed |
 
 ## Screenshots
 
