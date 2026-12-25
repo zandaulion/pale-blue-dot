@@ -69,7 +69,24 @@ build, including its language and independent voice settings and touch-and-hold 
 | 3.12 (closed testing) | 14 | Eclipse explorer for every solar and lunar eclipse from 1900 to 2100, with the path of totality, a sky close-up from any point, and precise Sun and Moon positions |
 | 3.13 (production, 2026-12-25) | 15 | Explore hub with live countdowns; eclipse filter by city or country and previous/next navigation; lunar visibility map; solar eclipses open in Sky view with automatic slowdown; correct paths near the poles; image sharing removed |
 
-## Screenshots
+## Eclipse video
+
+The website shows a 58-second screen recording of the total solar eclipse of
+2 August 2027 seen from Luxor (Sky view, Auto speed, from 75 minutes before
+Luxor's maximum to 70 minutes after it), recorded 2026-12-25. The opt-in
+`StoreScreenshotTest#recordLuxorEclipse` test plays the scene and records it
+with `screenrecord` to `/data/local/tmp/pbd-luxor-eclipse.mp4`:
+
+```sh
+adb shell am instrument -w -e storeVideo true \
+  -e class com.globe.app.store.StoreScreenshotTest#recordLuxorEclipse \
+  com.zandaulion.palebluedot.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Use the same display and settings backup and restore as for screenshots, pull
+the file, delete it from the device, then encode it for the web without audio or
+metadata (H.264, 30 fps, `-movflags +faststart`, `-map_metadata -1`).
+
 
 Eight English screenshots per Play Console device slot, regenerated on 2026-12-23
 (foldable sets added 2026-12-25):

@@ -270,4 +270,94 @@ class StoreScreenshotTest {
             instrumentation.runOnMainSync { localeManager.applicationLocales = originalLocale }
         }
     }
+
+    private fun shell(command: String) {
+        instrumentation.uiAutomation.executeShellCommand(command).use { descriptor ->
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { it.readBytes() }
+        }
+    }
+
+    /**
+     * Opt-in screen recording of the total solar eclipse of 2 August 2027 seen from Luxor, for the website.
+     * Plays from 75 minutes before Luxor's maximum to 70 minutes after it in Sky view, on Auto speed, and
+     * records the screen to /data/local/tmp/pbd-luxor-eclipse.mp4 (pull it, then delete it).
+     */
+    @SdkSuppress(minSdkVersion = 33)
+    @Test fun recordLuxorEclipse() {
+        if (InstrumentationRegistry.getArguments().getString("storeVideo") != "true") return
+        val output = "/data/local/tmp/pbd-luxor-eclipse.mp4"
+        val names = File(context.applicationInfo.dataDir, "shared_prefs").listFiles().orEmpty()
+            .filter { it.extension == "xml" }.map { it.nameWithoutExtension }.toSet() +
+            setOf("globe_prefs", "saved_places", "discoveries", "field_notebook_v1", "wallpaper_prefs")
+        val preferences = names.associateWith { context.getSharedPreferences(it, Context.MODE_PRIVATE).all }
+        val localeManager = context.getSystemService(LocaleManager::class.java)
+        val originalLocale = localeManager.applicationLocales
+        val originalTimeZone = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
+            names.forEach { restorePreferences(it, emptyMap<String, Any>()) }
+            context.getSharedPreferences("globe_prefs", Context.MODE_PRIVATE).edit()
+                .putBoolean("onboarded", true).putBoolean("narrate_enabled", false).putBoolean("device_narrate_enabled", false)
+                .putBoolean("music_enabled", false).putBoolean("reduce_motion", true)
+                .putBoolean("layer_aurora", false).commit()
+            instrumentation.runOnMainSync { localeManager.applicationLocales = LocaleList.forLanguageTags("en-US") }
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                lateinit var activity: MainActivity
+                scenario.onActivity { activity = it; immersive(it); protect(it) }
+                taskLock(activity.taskId.toString())
+                try {
+                    settle()
+                    Thread.sleep(6000) // Let Android's task-pinning toast disappear before recording.
+                    val luxor = 25.6872 to 32.6396
+                    val eclipse = EclipseCatalog.all { context.assets.open(EclipseCatalog.ASSET) }
+                        .single { it.kind == EclipseCatalog.Kind.SOLAR && it.greatestMs in date(2027, Calendar.AUGUST, 1)..date(2027, Calendar.AUGUST, 3) }
+                    val maximum = requireNotNull(EclipseGeometry.localSolar(eclipse.greatestMs - 3 * 3_600_000L,
+                        eclipse.greatestMs + 3 * 3_600_000L, luxor.first, luxor.second).maximum)
+                    val start = maximum - 75 * 60_000L
+                    val end = maximum + 70 * 60_000L
+                    lateinit var explorer: EclipseExplorer
+                    scenario.onActivity {
+                        val repository = field(it, "repository") as EarthRepository
+                        @Suppress("UNCHECKED_CAST")
+                        val observer = field(it, "repositoryObserver") as (EarthRepository.Snapshot) -> Unit
+                        repository.removeObserver(observer)
+                        (field(it, "onboardingOverlay") as View).visibility = View.GONE
+                        val view = globe(it)
+                        view.camera.reduceMotion = true
+                        view.renderer.setAllEvents(emptyList())
+                        view.renderer.setPlaces(emptyList())
+                        explorer = field(it, "eclipseExplorer") as EclipseExplorer
+                        explorer.enter(eclipse, listOf(eclipse), { luxor })
+                        EclipseExplorer::class.java.getDeclaredField("placeName").apply { isAccessible = true }.set(explorer, "Luxor")
+                        view.sceneClock.setPlaying(false)
+                        view.sceneClock.seek(start)
+                    }
+                    Thread.sleep(4000) // Path of totality and Luxor's local circumstances are computed in the background.
+                    val toggle = EclipseExplorer::class.java.getDeclaredMethod("togglePlay").apply { isAccessible = true }
+                    instrumentation.uiAutomation.executeShellCommand("screenrecord --bit-rate 16000000 --time-limit 170 $output").use { recording ->
+                        Thread.sleep(1500)
+                        scenario.onActivity { toggle.invoke(explorer) }
+                        val deadline = System.currentTimeMillis() + 150_000L
+                        var now = start
+                        while (now < end && System.currentTimeMillis() < deadline) {
+                            Thread.sleep(100)
+                            scenario.onActivity { now = globe(it).sceneClock.nowMs() }
+                        }
+                        scenario.onActivity { if (globe(it).sceneClock.isPlaying) toggle.invoke(explorer) }
+                        Thread.sleep(1500)
+                        shell("pkill -INT screenrecord")
+                        Thread.sleep(1500) // screenrecord finishes the MP4 after the interrupt.
+                    }
+                    scenario.onActivity {
+                        explorer.exit()
+                        globe(it).sceneClock.exit()
+                    }
+                } finally { taskLock("stop") }
+            }
+        } finally {
+            TimeZone.setDefault(originalTimeZone)
+            preferences.forEach { (name, values) -> restorePreferences(name, values) }
+            instrumentation.runOnMainSync { localeManager.applicationLocales = originalLocale }
+        }
+    }
 }
