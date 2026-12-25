@@ -87,6 +87,20 @@ Use the same display and settings backup and restore as for screenshots, pull
 the file, delete it from the device, then encode it for the web without audio or
 metadata (H.264, 30 fps, `-movflags +faststart`, `-map_metadata -1`).
 
+### Play listing video
+
+Play takes a YouTube link, not a file (Main store listing, Graphics, Video).
+[video/pale-blue-dot-luxor-eclipse-2027-1080p.mp4](video/pale-blue-dot-luxor-eclipse-2027-1080p.mp4)
+is the YouTube upload: the same recording in a 1920 × 1080 frame with the title,
+58 s, no audio. Upload it as public or unlisted with ads off, then paste its URL
+into the listing. `tools/make_store_video_frame.py` draws the frame; compose with:
+
+```sh
+ffmpeg -loop 1 -t 58.5 -i landscape-bg.png -i RECORDING.mp4 -loop 1 -t 58.5 -i landscape-mask.png \
+  -filter_complex "[1:v]fps=30,scale=562:1000:flags=lanczos,format=rgba[v];[2:v]format=gray[m];[v][m]alphamerge=shortest=1[vm];[0:v][vm]overlay=250:40:shortest=1,format=yuv420p[out]" \
+  -map "[out]" -an -map_metadata -1 -c:v libx264 -crf 18 -r 30 -t 58.5 -movflags +faststart OUT.mp4
+```
+
 
 Eight English screenshots per Play Console device slot, regenerated on 2026-12-23
 (foldable sets added 2026-12-25):
