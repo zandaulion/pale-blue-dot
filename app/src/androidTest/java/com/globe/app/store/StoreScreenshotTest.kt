@@ -146,7 +146,9 @@ class StoreScreenshotTest {
     @Test fun captureStoreScreens() {
         if (InstrumentationRegistry.getArguments().getString("storeScreenshots") != "true") return
         val profile = requireNotNull(InstrumentationRegistry.getArguments().getString("storeProfile"))
-        require(profile in listOf("phone", "tablet-7", "tablet-10"))
+        require(profile in listOf("phone", "tablet-7", "tablet-10", "fold-square", "fold-43", "fold-outer"))
+        // A folded foldable's outer screen is phone-shaped; frame it like the phone.
+        val narrow = profile == "phone" || profile == "fold-outer"
         val directory = File(context.getExternalFilesDir(null), "store-screenshots/$profile").apply { mkdirs() }
         val names = File(context.applicationInfo.dataDir, "shared_prefs").listFiles().orEmpty()
             .filter { it.extension == "xml" }.map { it.nameWithoutExtension }.toSet() +
@@ -172,6 +174,7 @@ class StoreScreenshotTest {
                 taskLock(activity.taskId.toString())
                 try {
                     settle()
+                    Thread.sleep(6000) // Let Android's task-pinning toast disappear before the first capture.
                     scenario.onActivity {
                         val repository = field(it, "repository") as EarthRepository
                         @Suppress("UNCHECKED_CAST")
@@ -180,7 +183,7 @@ class StoreScreenshotTest {
                         (field(it, "onboardingOverlay") as View).visibility = View.GONE
                         val view = globe(it)
                         view.camera.reduceMotion = true
-                        view.camera.restore(-65f, 20f, if (profile == "phone") 8.5f else 5.4f)
+                        view.camera.restore(-65f, 20f, if (narrow) 8.5f else 5.4f)
                         view.renderer.setAllEvents(emptyList())
                         view.renderer.setPlaces(emptyList())
                         view.sceneClock.exit()
@@ -211,7 +214,7 @@ class StoreScreenshotTest {
                     scenario.onActivity {
                         explorer.exit()
                         val view = globe(it)
-                        view.camera.restore(-65f, 20f, if (profile == "phone") 8.5f else 5.4f)
+                        view.camera.restore(-65f, 20f, if (narrow) 8.5f else 5.4f)
                         view.sceneClock.exit()
                         invoke(it, "updateTimeLabel")
                     }
@@ -233,7 +236,7 @@ class StoreScreenshotTest {
                         invoke(it, "hideEventCard")
                         invoke(it, "enterExploreTime", date(2026, Calendar.JUNE, 21))
                         // Show the explanatory diagram and hemisphere examples on shorter tablet windows.
-                        if (profile != "phone") (field(it, "companionScroll") as ScrollView).post {
+                        if (!narrow) (field(it, "companionScroll") as ScrollView).post {
                             (field(it, "companionScroll") as ScrollView).fullScroll(View.FOCUS_DOWN)
                         }
                     }
@@ -242,7 +245,7 @@ class StoreScreenshotTest {
                         invoke(it, "closeCompanionPanel")
                         val view = globe(it)
                         view.sceneClock.exit()
-                        view.camera.restore(-65f, 20f, if (profile == "phone") 8.5f else 5.4f)
+                        view.camera.restore(-65f, 20f, if (narrow) 8.5f else 5.4f)
                         invoke(it, "updateTimeLabel")
                         invoke(it, "showCompanionPanel", "Settings")
                     }

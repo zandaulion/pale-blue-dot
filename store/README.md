@@ -69,16 +69,24 @@ build, including its language and independent voice settings and touch-and-hold 
 
 ## Screenshots
 
-Eight English screenshots per Play Console device slot, regenerated on 2026-12-23:
+Eight English screenshots per Play Console device slot, regenerated on 2026-12-23
+(foldable sets added 2026-12-25):
 
 | Upload slot | Folder | Dimensions | Presentation |
 |---|---|---|---|
 | Phone | [screenshots/phone](screenshots/phone/) | 1080 × 1920 | Native portrait captures with short captions |
 | 7-inch tablet | [screenshots/tablet-7](screenshots/tablet-7/) | 1920 × 1080 | Native landscape app UI |
 | 10-inch tablet | [screenshots/tablet-10](screenshots/tablet-10/) | 2560 × 1440 | Native landscape app UI |
+| Foldable, unfolded 1:1 | [screenshots/fold-square](screenshots/fold-square/) | 1840 × 1840 | Native square app UI |
+| Foldable, unfolded 4:3 | [screenshots/fold-43](screenshots/fold-43/) | 2160 × 1620 | Native landscape app UI |
+| Foldable, outer screen 10:16 | [screenshots/fold-outer](screenshots/fold-outer/) | 1080 × 1728 | Native portrait app UI |
 
-Upload the eight numbered PNGs from each folder to its matching slot, in filename
-order. All are RGB (24-bit) PNGs without alpha or metadata. The tablet images
+Play's foldable slot takes 3–8 screenshots and requires one each at 1:1, 4:3
+(unfolded) and 10:16 (outer screen, portrait). Upload `01-eclipse-sky.png` from
+each of the three foldable folders first, then add others from any of them.
+
+Upload the eight numbered PNGs from each phone and tablet folder to its matching
+slot, in filename order. All are RGB (24-bit) PNGs without alpha or metadata. The tablet and foldable images
 contain no marketing captions or frames, following the
 [Play preview-asset guidance](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en).
 These are English listing assets; the app's other 11 languages need separate
@@ -98,14 +106,17 @@ accounts, device identifiers, or infrastructure details are included.
 ### Reproduce
 
 Captures run on the authorized Android test phone with these logical display
-profiles. Tablet sets demonstrate native tablet layouts using display overrides;
-they are not captures from physical 7-inch or 10-inch tablets.
+profiles. Tablet and foldable sets demonstrate native layouts using display
+overrides; they are not captures from physical tablets or foldables.
 
 | Capture profile | Display pixels | Density | Approximate window dp |
 |---|---|---|---|
 | phone | 1080 × 2400 | 420 dpi | 411 × 914 |
 | tablet-7 | 1920 × 1080 | 288 dpi | 1067 × 600 |
 | tablet-10 | 2560 × 1440 | 320 dpi | 1280 × 720 |
+| fold-square | 1840 × 1840 | 360 dpi | 818 × 818 |
+| fold-43 | 2160 × 1620 | 360 dpi | 960 × 720 |
+| fold-outer | 1080 × 1728 | 420 dpi | 411 × 658 |
 
 1. Build/install the current app and its instrumentation APK using the
    [build workflow](../docs/build-release.md). Preserve existing data with an
@@ -146,7 +157,7 @@ they are not captures from physical 7-inch or 10-inch tablets.
    Studio on Windows and common DejaVu font
    locations on Linux. Other hosts can pass `--font-bold` and `--font-regular`.
    The phone composer scales the entire capture proportionally under the caption;
-   tablet captures are exported at their original resolution.
+   tablet and foldable captures are exported at their original resolution.
 6. Inspect every image for clipping, overlays and private content, and verify
    dimensions, RGB mode and absence of metadata before upload or a GitHub write.
    Keep raw captures, preference backups, logs and contact sheets outside Git.

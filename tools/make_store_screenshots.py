@@ -1,9 +1,11 @@
 """Compose the current English Play Store screenshots from native device captures.
 
 Usage: python tools/make_store_screenshots.py RAW_ROOT [--output OUTPUT_DIRECTORY]
-RAW_ROOT contains phone/, tablet-7/, tablet-10/, each with the eight names in SHOTS.
+RAW_ROOT contains phone/, tablet-7/, tablet-10/ and the foldable fold-square/, fold-43/,
+fold-outer/, each with the eight names in SHOTS.
 Capture them with the opt-in StoreScreenshotTest (see store/README.md).
-Phone: captioned 1080x1920; tablets: unframed native 1920x1080 and 2560x1440.
+Phone: captioned 1080x1920; tablets and foldables: unframed native captures (foldables
+at the 1:1, 4:3 and 10:16 ratios Play asks for).
 The captures contain no system bars, so no device-specific crop is needed.
 """
 import argparse
@@ -15,8 +17,10 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 DEFAULT_FONTS = r"C:\Program Files\Android\Android Studio\jbr\lib\fonts"
 
 ROOT = Path(__file__).resolve().parent.parent
-PROFILES = {"phone": (1080, 1920), "tablet-7": (1920, 1080), "tablet-10": (2560, 1440)}
-RAW_SIZES = {"phone": (1080, 2400), "tablet-7": (1920, 1080), "tablet-10": (2560, 1440)}
+NATIVE = {"tablet-7": (1920, 1080), "tablet-10": (2560, 1440),
+          "fold-square": (1840, 1840), "fold-43": (2160, 1620), "fold-outer": (1080, 1728)}
+PROFILES = {"phone": (1080, 1920), **NATIVE}
+RAW_SIZES = {"phone": (1080, 2400), **NATIVE}
 SHOTS = [
     ("01-eclipse-sky", "Stand in a total eclipse", "Luxor, 2 August 2027: six minutes of totality"),
     ("02-eclipse-path", "Follow the Moon's shadow", "The path of totality crosses Egypt on the globe"),
