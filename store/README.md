@@ -18,6 +18,8 @@ Historical numbered files describe their original releases. Keep them unchanged.
 **3.13/code 15** is in production (full rollout, published 2026-12-25):
 [3.13.txt](release-notes/3.13.txt) has its notes in all 12 app languages (Explore hub, eclipse filter and navigation, lunar
 visibility map, solar slowdown, path fixes near the poles, sharing removed).
+It is also the [v3.13 GitHub APK](https://github.com/zandaulion/pale-blue-dot/releases/tag/v3.13)
+(2026-12-25, signed with the direct-distribution key).
 Before it, [3.12.txt](release-notes/3.12.txt) (code 14, the eclipse explorer
 release) was uploaded to Play closed testing (Alpha) on 2026-12-21, and
 3.11/code 13 was also published as a GitHub APK.

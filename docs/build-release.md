@@ -89,9 +89,11 @@ daylight/widget rendering, wallpaper setup, and Moon geometry. There is no
 
 ## Direct GitHub distribution
 
-The signed [3.11 APK](https://github.com/zandaulion/pale-blue-dot/releases/tag/v3.11)
-is built from public source commit `e81b29ae877e768db52c735b7995f324089785a3`.
-The `v3.11` tag preserves that source. Release optimization and resource shrinking
+The signed [3.13 APK](https://github.com/zandaulion/pale-blue-dot/releases/tag/v3.13)
+(2026-12-25) is built from the `v3.13` tag, commit `970812b`, whose app code is
+identical to the 3.13 Play bundle (commit `a50a65f`). It updates the
+[3.11 APK](https://github.com/zandaulion/pale-blue-dot/releases/tag/v3.11)
+(`v3.11`, commit `e81b29ae877e768db52c735b7995f324089785a3`), which uses the same key. Release optimization and resource shrinking
 remain enabled; the unsigned Gradle output is aligned and signed separately
 with the direct-distribution key. Signing keys and passwords are not part of
 the repository or download.
