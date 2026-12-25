@@ -5,7 +5,10 @@ Usage:
 
 The globe is drawn from the app's own NASA textures (res/drawable-nodpi) with an
 orthographic projection, sunlight, city lights on the night side and an atmosphere
-rim, so the image matches what the app shows. Rendered at 2x and downsampled.
+rim, so the image matches what the app shows. It shows the total solar eclipse of
+2 August 2027 near Luxor: the Moon's shadow and the path of totality, the same scene
+as the first store screenshot, with the eclipsed Sun beside the globe. Rendered at 2x
+and downsampled.
 """
 import os
 import sys
@@ -22,8 +25,16 @@ W, H, SS = 1024, 500, 2               # output size and supersampling factor
 GLOBE_C = (784, 250)                  # globe centre, output pixels
 GLOBE_R = 212                         # globe radius, output pixels
 VIEW_LAT, VIEW_LON = 18.0, 22.0       # point facing the viewer (Africa / Europe)
-SUN_LAT, SUN_LON = 8.0, -18.0         # subsolar point: terminator over East Africa / Arabia
-MOON_C, MOON_R = (962, 78), 20
+SUN_LAT, SUN_LON = 17.8, 27.2         # subsolar point at 10:05 UTC: the facing side is in daylight
+SHADOW = (25.69, 32.64)               # the umbra over Luxor at its maximum, 10:05 UTC
+# Approximate centre line of the 2 August 2027 path of totality (after NASA/Espenak), west
+# to east. Its ends are on the visible side, so the edge lines fade out toward them.
+PATH = [(36.3, -12.0), (35.9, -5.6), (35.0, 2.0), (33.6, 9.0), (31.8, 15.5), (29.6, 21.9),
+        (27.4, 28.0), (25.69, 32.64), (23.6, 37.3), (21.3, 41.5), (18.4, 45.6), (15.0, 49.3),
+        (11.4, 52.4), (7.5, 55.0)]
+PATH_HALF = 1.15                      # degrees: the path is about 250 km wide
+PENUMBRA = 36.0                       # degrees from the umbra where the partial eclipse ends
+SUN_C, SUN_R = (948, 84), 22          # the eclipsed Sun: black Moon disc and corona
 SEED = 7
 
 
@@ -83,6 +94,29 @@ def render_earth(size):
     night_mix = (1 - smoothstep(-0.12, 0.08, ndl))[..., None]
     city = n ** 1.4 * np.array([1.25, 1.0, 0.7]) * 1.6
     color = daylit * (1 - night_mix) + (d * 0.05 + city) * night_mix
+    # The Moon's shadow: penumbral dimming that deepens to the dark umbra over Luxor.
+    centre = unit(*SHADOW)
+    dist = np.degrees(np.arccos(np.clip(world @ centre, -1, 1)))
+    covered = np.clip(1 - dist / PENUMBRA, 0, 1) ** 0.85
+    color = color * (1 - 0.9 * covered)[..., None]
+    # The umbra is ~1.2 degrees across; drawn a little wider so it reads at this size.
+    color = color * (1 - 0.95 * (1 - smoothstep(1.8, 5.0, dist)))[..., None]
+    # Path of totality: two thin gold edge lines, as the app draws them.
+    pts = []
+    for (a, b), (c, e) in zip(PATH, PATH[1:]):
+        for t in np.linspace(0, 1, 24, endpoint=False):
+            pts.append((a + (c - a) * t, b + (e - b) * t))
+    pts.append(PATH[-1])
+    best = np.full(lat.shape, -1.0)
+    nearest = np.zeros(lat.shape)
+    for i, p in enumerate(unit(np.array([q[0] for q in pts]), np.array([q[1] for q in pts]))):
+        dot = world @ p
+        nearest = np.where(dot > best, i, nearest)
+        np.maximum(best, dot, out=best)
+    off = np.degrees(np.arccos(np.clip(best, -1, 1)))
+    ends = smoothstep(0, 30, nearest) * smoothstep(0, 30, len(pts) - 1 - nearest)
+    line = np.clip(1 - np.abs(off - PATH_HALF) / 0.22, 0, 1) * ends
+    color = color * (1 - 0.8 * line[..., None]) + np.array([1.0, 0.78, 0.35]) * 0.95 * line[..., None]
     # Atmosphere: blue haze toward the limb, brighter on the sunlit side.
     limb = smoothstep(0.82, 1.0, r)[..., None] ** 1.5
     lit_rim = np.clip(ndl + 0.2, 0, 1)[..., None]
@@ -94,15 +128,24 @@ def render_earth(size):
     return Image.fromarray((rgba * 255).astype(np.uint8), "RGBA")
 
 
-def render_moon(size):
-    moon = np.asarray(Image.open(os.path.join(TEX, "moon.jpg")).convert("RGB").reduce(8), dtype=np.float32) / 255
-    world, lat, lon, inside, z, r = sphere(size, size / 2 - 1, 0.0, SUN_LON + 50.0)
-    ndl = world @ unit(0.0, SUN_LON)
-    color = sample(moon, lat, lon) * (0.04 + np.clip(ndl, 0, 1)[..., None] * 1.1)
-    rgba = np.zeros((size, size, 4), np.float32)
-    rgba[..., :3] = np.clip(color, 0, 1)
-    rgba[..., 3] = np.where(inside, np.clip((1 - r) * size / 2, 0, 1), 0)
-    return Image.fromarray((rgba * 255).astype(np.uint8), "RGBA")
+def render_eclipsed_sun(radius, span):
+    """The totally eclipsed Sun: a black lunar disc ringed by a soft, streaky corona."""
+    ys, xs = np.mgrid[0:span, 0:span].astype(np.float64)
+    x, y = xs + 0.5 - span / 2, ys + 0.5 - span / 2
+    r = np.sqrt(x * x + y * y) / radius
+    ang = np.arctan2(y, x)
+    streaks = 1 + 0.35 * np.cos(2 * ang) + 0.15 * np.cos(5 * ang + 0.7) + 0.1 * np.cos(9 * ang + 2.1)
+    corona = np.where(r >= 1, np.exp(-(r - 1) * 2.6 / streaks) + 0.25 * np.exp(-(r - 1) * 0.8), 0)
+    ring = np.exp(-((r - 1.0) / 0.035) ** 2)          # bright inner edge, the chromosphere glow
+    fade = np.clip((span / 2 / radius - 0.15 - r) / 1.0, 0, 1)   # reaches zero before the tile edge
+    light = np.clip((corona * 0.9 + ring * 0.9) * fade, 0, 1)
+    rgba = np.zeros((span, span, 4), np.float32)
+    rgba[..., :3] = np.array([1.0, 0.97, 0.9])
+    rgba[..., 3] = light
+    disc = np.clip((1 - r) * radius, 0, 1)            # the Moon, anti-aliased and opaque black
+    rgba[..., :3] *= (1 - disc)[..., None]
+    rgba[..., 3] = np.maximum(rgba[..., 3], disc)
+    return Image.fromarray((np.clip(rgba, 0, 1) * 255).astype(np.uint8), "RGBA")
 
 
 def starfield(w, h, quiet_left=0.56, glow_center=None):
@@ -145,8 +188,8 @@ def main():
     canvas = Image.alpha_composite(canvas, glow.filter(ImageFilter.GaussianBlur(38)))
     canvas.alpha_composite(earth, (gx, gy))
 
-    moon_px = MOON_R * 2 * SS
-    canvas.alpha_composite(render_moon(moon_px), (MOON_C[0] * SS - moon_px // 2, MOON_C[1] * SS - moon_px // 2))
+    span = SUN_R * 7 * SS
+    canvas.alpha_composite(render_eclipsed_sun(SUN_R * SS, span), (SUN_C[0] * SS - span // 2, SUN_C[1] * SS - span // 2))
 
     draw = ImageDraw.Draw(canvas)
     title = ImageFont.truetype(fonts[0], 60 * SS)
@@ -155,7 +198,7 @@ def main():
     x0 = 56 * SS
     draw.text((x0, 150 * SS), "Pale Blue Dot", font=title, fill=(255, 255, 255))
     draw.text((x0 + 3 * SS, 232 * SS), "Explore our planet in real time", font=tagline, fill=(190, 218, 255))
-    chips = ["Day & night", "Earth events", "Night sky"]
+    chips = ["Eclipses", "Earth events", "Day & night"]
     cx = x0
     for chip in chips:
         tw = draw.textlength(chip, font=small)
