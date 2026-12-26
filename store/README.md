@@ -91,15 +91,20 @@ metadata (H.264, 30 fps, `-movflags +faststart`, `-map_metadata -1`).
 
 Play takes a YouTube link, not a file (Main store listing, Graphics, Video).
 [video/pale-blue-dot-luxor-eclipse-2027-1080p.mp4](video/pale-blue-dot-luxor-eclipse-2027-1080p.mp4)
-is the YouTube upload: the same recording in a 1920 × 1080 frame with the title,
-58 s, no audio. Upload it as public or unlisted with ads off, then paste its URL
-into the listing. `tools/make_store_video_frame.py` draws the frame; compose with:
+is the YouTube upload: the same scene recorded in the 10-inch tablet profile
+(display set to 2560 × 1440 at 320 dpi, landscape, as for the tablet-10
+screenshots), so it shows the app's wide layout with the globe beside the Sky and
+eclipse cards. 1920 × 1080, 30 fps, 58.9 s, no audio, recorded 2026-12-26.
+Add `-e videoSize 1920x1080` to the command above so `screenrecord` scales the
+display to 1080p, and wait about 8 s after changing the display size before
+starting the test, or the app opens in the old portrait layout. Encode with:
 
 ```sh
-ffmpeg -loop 1 -t 58.5 -i landscape-bg.png -i RECORDING.mp4 -loop 1 -t 58.5 -i landscape-mask.png \
-  -filter_complex "[1:v]fps=30,scale=562:1000:flags=lanczos,format=rgba[v];[2:v]format=gray[m];[v][m]alphamerge=shortest=1[vm];[0:v][vm]overlay=250:40:shortest=1,format=yuv420p[out]" \
-  -map "[out]" -an -map_metadata -1 -c:v libx264 -crf 18 -r 30 -t 58.5 -movflags +faststart OUT.mp4
+ffmpeg -i RECORDING.mp4 -map 0:v:0 -an -map_metadata -1 -vf "fps=30,format=yuv420p" \
+  -c:v libx264 -preset medium -crf 18 -profile:v high -level 4.1 -movflags +faststart OUT.mp4
 ```
+
+Upload it as public or unlisted with ads off, then paste its URL into the listing.
 
 
 Eight English screenshots per Play Console device slot, regenerated on 2026-12-23

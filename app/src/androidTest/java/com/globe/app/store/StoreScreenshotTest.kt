@@ -286,6 +286,9 @@ class StoreScreenshotTest {
     @Test fun recordLuxorEclipse() {
         if (InstrumentationRegistry.getArguments().getString("storeVideo") != "true") return
         val output = "/data/local/tmp/pbd-luxor-eclipse.mp4"
+        // Optional recording size, e.g. 1920x1080 for a landscape tablet profile; the device default otherwise.
+        val size = InstrumentationRegistry.getArguments().getString("videoSize")
+            ?.also { require(Regex("\\d+x\\d+").matches(it)) }?.let { "--size $it " }.orEmpty()
         val names = File(context.applicationInfo.dataDir, "shared_prefs").listFiles().orEmpty()
             .filter { it.extension == "xml" }.map { it.nameWithoutExtension }.toSet() +
             setOf("globe_prefs", "saved_places", "discoveries", "field_notebook_v1", "wallpaper_prefs")
@@ -334,7 +337,7 @@ class StoreScreenshotTest {
                     }
                     Thread.sleep(4000) // Path of totality and Luxor's local circumstances are computed in the background.
                     val toggle = EclipseExplorer::class.java.getDeclaredMethod("togglePlay").apply { isAccessible = true }
-                    instrumentation.uiAutomation.executeShellCommand("screenrecord --bit-rate 16000000 --time-limit 170 $output").use { recording ->
+                    instrumentation.uiAutomation.executeShellCommand("screenrecord ${size}--bit-rate 16000000 --time-limit 170 $output").use { recording ->
                         Thread.sleep(1500)
                         scenario.onActivity { toggle.invoke(explorer) }
                         val deadline = System.currentTimeMillis() + 150_000L
