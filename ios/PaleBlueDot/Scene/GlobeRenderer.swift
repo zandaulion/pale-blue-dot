@@ -192,6 +192,10 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
 
     // MARK: - Drawing
 
+    /// Frames the GPU may still be working on. Asking for a drawable when none is free would block
+    /// the main thread, and touches with it, so a frame that would have to wait is skipped.
+    private let freeFrames = DispatchSemaphore(value: 2)
+
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
     func draw(in view: MTKView) {
@@ -200,6 +204,14 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         #if DEBUG
         if GlobeMetalView.trace.count < 200, camera.dragging { GlobeMetalView.trace.append("frame@\(Int(now * 1000) % 1_000_000)") }
         #endif
+        guard freeFrames.wait(timeout: .now()) == .success else {
+            #if DEBUG
+            if GlobeMetalView.trace.count < 200, camera.dragging { GlobeMetalView.trace.append("skip") }
+            #endif
+            return
+        }
+        var submitted = false
+        defer { if !submitted { freeFrames.signal() } }
         guard view.drawableSize.width > 0, view.drawableSize.height > 0,
               let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let commands = queue.makeCommandBuffer(),
@@ -244,7 +256,13 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         }
         encoder.endEncoding()
         commands.present(drawable)
+        commands.addCompletedHandler { @Sendable [freeFrames] _ in freeFrames.signal() }
         commands.commit()
+        submitted = true
+        #if DEBUG
+        let spent = Int((CACurrentMediaTime() - now) * 1000)
+        if GlobeMetalView.trace.count < 200, camera.dragging, spent > 4 { GlobeMetalView.trace.append("took\(spent)") }
+        #endif
         if maps != nil, let ready = onReady {
             onReady = nil
             ready()
