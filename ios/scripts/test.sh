@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Builds the app and runs its UI tests on Simulators, on a Mac or in CI.
 #   ios/scripts/test.sh ["iPhone 17" "iPad Pro 13-inch (M5)" ...]
-# Screenshots land in /tmp/pale-blue-dot-shots.
+# Screenshots land in /tmp/pale-blue-dot-shots, the results in ios/build.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ $# -gt 0 ] || set -- "iPhone 17" "iPad Pro 13-inch (M5)"
 
 xcodegen generate > /dev/null
 rm -rf /tmp/pale-blue-dot-shots build
+mkdir build
 destinations=()
 for device in "$@"; do destinations+=(-destination "platform=iOS Simulator,name=$device"); done
 xcodebuild test -project PaleBlueDot.xcodeproj -scheme PaleBlueDot "${destinations[@]}" \

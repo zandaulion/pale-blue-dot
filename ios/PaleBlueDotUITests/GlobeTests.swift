@@ -50,11 +50,11 @@ final class GlobeTests: XCTestCase {
         // 2026-08-12, total, near its greatest.
         _ = launch(["sceneTime": "1786556751000", "sceneCamera": "-115 55 3"])
         try shoot("solar-eclipse")
-        // 2025-09-07, total, and a new Moon ten days later.
+        // 2025-09-07, total, then 2025-09-20, a day before new Moon, which shows the outline.
         _ = launch(["sceneTime": "1757268700000", "sceneFace": "moon", "sceneCamera": "0 0 12"])
         Thread.sleep(forTimeInterval: 4)
         try shoot("lunar-eclipse")
-        _ = launch(["sceneTime": "1757950000000", "sceneFace": "moon", "sceneCamera": "0 0 12"])
+        _ = launch(["sceneTime": "1758326400000", "sceneFace": "moon", "sceneCamera": "0 0 12"])
         Thread.sleep(forTimeInterval: 4)
         try shoot("moon")
         _ = launch(["sceneTime": "1782100800000", "sceneFace": "sun", "sceneCamera": "0 0 12"])
