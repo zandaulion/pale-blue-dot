@@ -41,6 +41,8 @@ for attempt in 1 2 3 4 5 6; do
     echo "XCTest lost touch with the Simulator; trying once more." >&2
     continue
   fi
+  # What was on the screen when an element was missing.
+  [ "$status" -eq 0 ] || grep -A 60 "No matches found" build/test.log | cut -c1-200 | head -150 || true
   [ "$status" -eq 70 ] || exit "$status"
   echo "The Simulator is not visible yet (attempt $attempt)." >&2
   sleep 20

@@ -25,6 +25,15 @@ final class GlobeTests: XCTestCase {
         return app
     }
 
+    /// Opens Explore and one of its rows. A tap on a panel that is still sliding in would miss.
+    private func explore(_ app: XCUIApplication, _ row: String) {
+        app.buttons["explore"].tap()
+        XCTAssertTrue(app.buttons[row].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        app.buttons[row].tap()
+        Thread.sleep(forTimeInterval: 1)
+    }
+
     private func shoot(_ name: String) throws {
         Thread.sleep(forTimeInterval: 1)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -90,8 +99,7 @@ final class GlobeTests: XCTestCase {
         XCTAssertTrue(app.links["source"].exists || app.buttons["source"].exists)
         try shoot("event-card")
         app.buttons["close-panel"].tap()
-        app.buttons["explore"].tap()
-        app.buttons["see-all"].tap()
+        explore(app, "see-all")
         let volcano = app.buttons["event-Test volcano"]
         XCTAssertTrue(volcano.waitForExistence(timeout: 10))
         try shoot("event-list")
@@ -199,8 +207,7 @@ final class GlobeTests: XCTestCase {
 
     func testJourneyAndNotebook() throws {
         let app = launch(["sceneCamera": "-65 20 5"])
-        app.buttons["explore"].tap()
-        app.buttons["journeys"].tap()
+        explore(app, "journeys")
         app.buttons["journey-understand_seasons"].tap()
         let go = app.buttons["journey-continue"]
         XCTAssertTrue(go.waitForExistence(timeout: 10))
@@ -219,8 +226,7 @@ final class GlobeTests: XCTestCase {
         XCTAssertTrue(app.buttons["journey-ring_of_fire"].waitForExistence(timeout: 10), "back to the list")
         XCTAssertEqual(try camera(app)[2], 5, accuracy: 0.05, "the view from before comes back")
         app.buttons["close-panel"].tap()
-        app.buttons["explore"].tap()
-        app.buttons["notebook"].tap()
+        explore(app, "notebook")
         XCTAssertTrue(app.staticTexts["Understand the seasons"].waitForExistence(timeout: 10)
             || app.images["Understand the seasons"].exists)
         try shoot("notebook")
@@ -228,8 +234,7 @@ final class GlobeTests: XCTestCase {
 
     func testChallenge() throws {
         let app = launch(["sceneTime": "1782100800000", "sceneCamera": "-65 20 5", "sceneLearned": "1"])
-        app.buttons["explore"].tap()
-        app.buttons["start-challenge"].tap()
+        explore(app, "start-challenge")
         let banner = app.buttons["challenge"]
         XCTAssertTrue(banner.waitForExistence(timeout: 10))
         // Only day and night can be asked without events: the middle answers one, so two touches at most.
@@ -246,8 +251,7 @@ final class GlobeTests: XCTestCase {
     func testEclipse() throws {
         let app = launch(["sceneCamera": "-65 20 5", "sceneLearned": "1"])
         let now = app.buttons["time"].label
-        app.buttons["explore"].tap()
-        app.buttons["eclipses"].tap()
+        explore(app, "eclipses")
         XCTAssertTrue(app.buttons["eclipse-next"].waitForExistence(timeout: 10))
         try shoot("eclipse-list")
         app.buttons["eclipse-place"].tap()
@@ -282,8 +286,7 @@ final class GlobeTests: XCTestCase {
         XCTAssertEqual(try camera(app)[2], 5, accuracy: 0.05, "the view from before comes back")
         XCTAssertEqual(app.buttons["time"].label, now)
 
-        app.buttons["explore"].tap()
-        app.buttons["eclipses"].tap()
+        explore(app, "eclipses")
         app.segmentedControls["eclipse-kind"].buttons.element(boundBy: 2).tap()
         app.buttons["eclipse-next"].tap()
         XCTAssertTrue(app.buttons["to-greatest"].waitForExistence(timeout: 10))
