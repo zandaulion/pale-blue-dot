@@ -7,6 +7,7 @@ import com.globe.app.eclipse.EclipseCatalog
 import com.globe.app.eclipse.EclipseDetector
 import com.globe.app.eclipse.EclipseGeometry
 import com.globe.app.eclipse.EclipseShading
+import com.globe.app.stars.StarsModel
 import java.io.File
 import java.util.TimeZone
 
@@ -60,6 +61,12 @@ fun main(args: Array<String>) {
             val t = 1_767_225_600_000L + day * 24 * hour + (day % 24) * hour // from 2026-01-01
             val d = Daylight.at(p, t)
             w.println(listOf(p.lat, p.lon, p.zoneId, t, d.state, d.sunriseMs, d.sunsetMs, d.daylightMinutes, d.isDay).joinToString("\t"))
+        }
+    }
+    out.resolve("stars.tsv").printWriter().use { w ->
+        val stars = StarsModel.generateVertexData()
+        for (i in 0 until StarsModel.starCount step 799) {
+            w.println((listOf<Any>(i) + (0 until 8).map { stars.get(i * 8 + it) }).joinToString("\t"))
         }
     }
 }

@@ -1,0 +1,311 @@
+import GlobeCore
+import ImageIO
+import MetalKit
+
+extension Matrix4 {
+    var simd: simd_float4x4 { simd_float4x4(c0, c1, c2, c3) }
+}
+
+/// How clouds are drawn. `live` arrives with NASA's imagery in a later step.
+enum CloudMode { case off, generated }
+
+/// What to draw. Defaults match the Android app's.
+struct SceneLayers {
+    var clouds = CloudMode.off
+    var constellations = true
+    var terminator = true
+    var aurora = true
+    var latitudeGuides = false
+    var reduceMotion = false
+}
+
+/// Draws the sky, Moon and Earth each frame. Port of `GlobeRenderer.kt` and the renderers it owns.
+@MainActor
+final class GlobeRenderer: NSObject, MTKViewDelegate {
+    static let colorFormat = MTLPixelFormat.bgra8Unorm
+    static let depthFormat = MTLPixelFormat.depth32Float
+    static let sampleCount = 4
+    /// Star and line sizes come from Android, in pixels of a phone with 2.6 pixels per dp.
+    private static let androidDensity: Float = 2.6
+
+    let camera: OrbitCamera
+    let clock: SceneClock
+    var layers = SceneLayers() { didSet { camera.reduceMotion = layers.reduceMotion } }
+    var lunarVisibility: EclipseShading.LunarVisibility?
+    /// Called once the maps are loaded and the first full frame is on its way.
+    var onReady: (() -> Void)?
+
+    private struct Mesh {
+        let vertices: MTLBuffer
+        let indices: MTLBuffer
+        let count: Int
+    }
+
+    private struct Points {
+        let buffer: MTLBuffer
+        let count: Int
+    }
+
+    private struct Maps {
+        let day: MTLTexture
+        let night: MTLTexture
+        let moon: MTLTexture
+    }
+
+    private enum Blend { case opaque, over, add }
+
+    private let device: MTLDevice
+    private let queue: MTLCommandQueue
+    private let earthPipeline, moonPipeline, moonOutlinePipeline, sunPipeline: MTLRenderPipelineState
+    private let starPipeline, constellationPipeline, skyLinePipeline, linePipeline: MTLRenderPipelineState
+    private let noDepth, testDepth, writeDepth: MTLDepthStencilState
+    private let earth, moon: Mesh
+    private let stars, constellationStars, constellationLines, latitudeGuides: Points
+    private let clouds: MTLTexture
+    private var maps: Maps?
+    private let started = CACurrentMediaTime()
+
+    init(device: MTLDevice, camera: OrbitCamera, clock: SceneClock) throws {
+        self.device = device
+        self.camera = camera
+        self.clock = clock
+        guard let queue = device.makeCommandQueue(), let library = device.makeDefaultLibrary() else { throw Failure.metal }
+        self.queue = queue
+
+        func pipeline(_ vertex: String, _ fragment: String, _ blend: Blend) throws -> MTLRenderPipelineState {
+            let d = MTLRenderPipelineDescriptor()
+            d.vertexFunction = library.makeFunction(name: vertex)
+            d.fragmentFunction = library.makeFunction(name: fragment)
+            d.rasterSampleCount = Self.sampleCount
+            d.depthAttachmentPixelFormat = Self.depthFormat
+            let color = d.colorAttachments[0]!
+            color.pixelFormat = Self.colorFormat
+            if blend != .opaque {
+                color.isBlendingEnabled = true
+                color.sourceRGBBlendFactor = .sourceAlpha
+                color.sourceAlphaBlendFactor = .sourceAlpha
+                color.destinationRGBBlendFactor = blend == .add ? .one : .oneMinusSourceAlpha
+                color.destinationAlphaBlendFactor = blend == .add ? .one : .oneMinusSourceAlpha
+            }
+            return try device.makeRenderPipelineState(descriptor: d)
+        }
+        earthPipeline = try pipeline("earthVertex", "earthFragment", .opaque)
+        moonPipeline = try pipeline("moonVertex", "moonFragment", .opaque)
+        moonOutlinePipeline = try pipeline("moonOutlineVertex", "moonOutlineFragment", .over)
+        sunPipeline = try pipeline("sunVertex", "sunFragment", .add)
+        starPipeline = try pipeline("starVertex", "starFragment", .add)
+        constellationPipeline = try pipeline("constellationVertex", "constellationFragment", .add)
+        skyLinePipeline = try pipeline("lineVertex", "lineFragment", .add)
+        linePipeline = try pipeline("lineVertex", "lineFragment", .over)
+
+        func depth(_ compare: MTLCompareFunction, write: Bool) throws -> MTLDepthStencilState {
+            let d = MTLDepthStencilDescriptor()
+            d.depthCompareFunction = compare
+            d.isDepthWriteEnabled = write
+            guard let state = device.makeDepthStencilState(descriptor: d) else { throw Failure.metal }
+            return state
+        }
+        noDepth = try depth(.always, write: false)
+        testDepth = try depth(.less, write: false)
+        writeDepth = try depth(.less, write: true)
+
+        func buffer<T>(_ values: [T]) throws -> MTLBuffer {
+            let size = values.count * MemoryLayout<T>.stride
+            guard let b = device.makeBuffer(bytes: values, length: size, options: .storageModeShared) else { throw Failure.metal }
+            return b
+        }
+        func mesh(_ lat: Int, _ lon: Int) throws -> Mesh {
+            let m = SphereMesh(latSegments: lat, lonSegments: lon)
+            return Mesh(vertices: try buffer(m.vertices), indices: try buffer(m.indices), count: m.indices.count)
+        }
+        func points(_ values: [Float], floatsEach: Int) throws -> Points {
+            Points(buffer: try buffer(values), count: values.count / floatsEach)
+        }
+        earth = try mesh(64, 128)
+        moon = try mesh(24, 48)
+        stars = try points(StarField.vertices(), floatsEach: StarField.floatsPerStar)
+        constellationStars = try points(Constellation.starPositions(), floatsEach: 3)
+        constellationLines = try points(Constellation.linePositions(), floatsEach: 6)
+        latitudeGuides = try points(LatitudeGuides.lines(), floatsEach: 6)
+        clouds = try Self.cloudTexture(device, queue)
+        super.init()
+        loadMaps()
+    }
+
+    enum Failure: Error { case metal, map(String) }
+
+    // MARK: - Maps
+
+    /// The maps are the Android app's own files. Decoding them takes a moment, so the sky shows first.
+    private func loadMaps() {
+        let device = device
+        Task {
+            do {
+                maps = try await Task.detached(priority: .userInitiated) {
+                    // The Moon is never seen close enough to need its full 8192 pixels.
+                    Maps(day: try Self.loadMap("earth_day", maxWidth: 8192, device),
+                         night: try Self.loadMap("earth_night", maxWidth: 8192, device),
+                         moon: try Self.loadMap("moon", maxWidth: 4096, device))
+                }.value
+            } catch {
+                assertionFailure("Maps did not load: \(error)")
+            }
+        }
+    }
+
+    private nonisolated static func loadMap(_ name: String, maxWidth: Int, _ device: MTLDevice) throws -> MTLTexture {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxWidth,
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg"),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        else { throw Failure.map(name) }
+        return try MTKTextureLoader(device: device).newTexture(cgImage: image, options: [
+            .SRGB: false,
+            .generateMipmaps: true,
+            .textureUsage: MTLTextureUsage.shaderRead.rawValue,
+            .textureStorageMode: MTLStorageMode.private.rawValue
+        ])
+    }
+
+    private static func cloudTexture(_ device: MTLDevice, _ queue: MTLCommandQueue) throws -> MTLTexture {
+        let width = GeneratedClouds.width, height = GeneratedClouds.height
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: width, height: height, mipmapped: true)
+        guard let texture = device.makeTexture(descriptor: d), let commands = queue.makeCommandBuffer(),
+              let blit = commands.makeBlitCommandEncoder() else { throw Failure.metal }
+        texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0,
+                        withBytes: GeneratedClouds.texels(), bytesPerRow: width)
+        blit.generateMipmaps(for: texture)
+        blit.endEncoding()
+        commands.commit()
+        return texture
+    }
+
+    // MARK: - Drawing
+
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+
+    func draw(in view: MTKView) {
+        let now = CACurrentMediaTime()
+        camera.update(at: now)
+        guard view.drawableSize.width > 0, view.drawableSize.height > 0,
+              let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
+              let commands = queue.makeCommandBuffer(),
+              let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return }
+        let scale = Float(view.drawableSize.width / max(view.bounds.width, 1))
+        var frame = uniforms(size: view.drawableSize, pixelScale: scale / Self.androidDensity, now: now)
+
+        encoder.setFrontFacing(.counterClockwise)
+        encoder.setVertexBytes(&frame, length: MemoryLayout<FrameUniforms>.stride, index: 1)
+        encoder.setFragmentBytes(&frame, length: MemoryLayout<FrameUniforms>.stride, index: 1)
+
+        // The sky, always behind everything.
+        encoder.setDepthStencilState(noDepth)
+        draw(stars, starPipeline, encoder)
+        if layers.constellations {
+            drawLines(constellationLines, skyLinePipeline, [0.6, 0.8, 1, 0.5], width: 2.5 * frame.pixelsPerDp, encoder)
+            draw(constellationStars, constellationPipeline, encoder)
+        }
+        encoder.setRenderPipelineState(sunPipeline)
+        encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+
+        if let maps {
+            encoder.setCullMode(.back)
+            encoder.setFragmentTexture(maps.moon, index: 0)
+            if frame.moonOutline > 0 {
+                // The surface overwrites the interior; Earth still hides the outline.
+                encoder.setDepthStencilState(testDepth)
+                draw(moon, moonOutlinePipeline, encoder)
+            }
+            encoder.setDepthStencilState(writeDepth)
+            draw(moon, moonPipeline, encoder)
+            encoder.setFragmentTexture(maps.day, index: 0)
+            encoder.setFragmentTexture(maps.night, index: 1)
+            encoder.setFragmentTexture(clouds, index: 2)
+            draw(earth, earthPipeline, encoder)
+            encoder.setCullMode(.none)
+
+            encoder.setDepthStencilState(testDepth)
+            if layers.latitudeGuides {
+                drawLines(latitudeGuides, linePipeline, [0.40, 0.92, 1, 0.60], width: 1.5 * frame.pixelsPerDp, encoder)
+            }
+        }
+        encoder.endEncoding()
+        commands.present(drawable)
+        commands.commit()
+        if maps != nil, let ready = onReady {
+            onReady = nil
+            ready()
+        }
+    }
+
+    private func draw(_ mesh: Mesh, _ pipeline: MTLRenderPipelineState, _ encoder: MTLRenderCommandEncoder) {
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setVertexBuffer(mesh.vertices, offset: 0, index: 0)
+        encoder.drawIndexedPrimitives(type: .triangle, indexCount: mesh.count, indexType: .uint32,
+                                      indexBuffer: mesh.indices, indexBufferOffset: 0)
+    }
+
+    private func draw(_ points: Points, _ pipeline: MTLRenderPipelineState, _ encoder: MTLRenderCommandEncoder) {
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setVertexBuffer(points.buffer, offset: 0, index: 0)
+        encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: points.count)
+    }
+
+    private func drawLines(_ lines: Points, _ pipeline: MTLRenderPipelineState, _ color: SIMD4<Float>, width: Float,
+                           _ encoder: MTLRenderCommandEncoder) {
+        var style = LineStyle(color: color, width: max(width, 1))
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setVertexBuffer(lines.buffer, offset: 0, index: 0)
+        encoder.setVertexBytes(&style, length: MemoryLayout<LineStyle>.stride, index: 2)
+        encoder.setFragmentBytes(&style, length: MemoryLayout<LineStyle>.stride, index: 2)
+        encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: lines.count)
+    }
+
+    /// Every renderer in a frame receives the same instant.
+    private func uniforms(size: CGSize, pixelScale: Float, now: Double) -> FrameUniforms {
+        let timeMs = clock.nowMs()
+        let scene = camera.scene(width: Float(size.width), height: Float(size.height))
+        let sun = Ephemeris.sunDirection(timeMs)
+        let moon = Ephemeris.moonDirection(timeMs)
+        // Eclipse shadows use the true Sun and Moon distances, not the scene's.
+        let eclipse = EclipseShading.at(timeMs)
+        let animation = layers.reduceMotion ? 0 : Float(now - started)
+
+        var f = FrameUniforms()
+        f.viewProjection = scene.viewProjection.simd
+        f.moonModel = MoonScene.modelMatrix(moon).simd
+        f.eye = scene.eye
+        f.cameraRight = scene.right
+        f.cameraUp = scene.up
+        f.viewport = SIMD2(Float(size.width), Float(size.height))
+        f.pixelsPerDp = pixelScale
+        f.time = animation
+        f.sunDirection = sun
+        f.trueSun = eclipse.sun
+        f.trueMoon = eclipse.moon
+        f.solarEclipse = eclipse.solar ? 1 : 0
+        f.lunarEclipse = eclipse.lunar ? 1 : 0
+        if let visibility = lunarVisibility {
+            f.lunarVisibility = 1
+            f.trueMoon = SIMD3<Float>(Ephemeris.at(timeMs).moon)
+            f.lunarMoonStart = visibility.startMoon
+            f.lunarMoonMid = visibility.midMoon
+            f.lunarMoonEnd = visibility.endMoon
+        }
+        f.cloudRotation = animation * 0.0017
+        f.cloudOpacity = layers.clouds == .generated ? 1 : 0
+        f.showTerminator = layers.terminator ? 1 : 0
+        f.showAurora = layers.aurora ? 1 : 0
+        f.moonOutline = MoonScene.outlineStrength(illumination: MoonScene.illumination(moon: moon, sun: sun))
+        f.sunRadius = Float(Ephemeris.sunRadius)
+        f.moonRadius = Float(Ephemeris.moonRadius)
+        f.earthShadowRadius = Float(EclipseGeometry.earthShadowRadius)
+        f.sunSceneDistance = SunScene.distance
+        f.sunSceneSize = SunScene.size
+        return f
+    }
+}

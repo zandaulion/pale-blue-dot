@@ -68,4 +68,15 @@ final class AndroidParityTests: XCTestCase {
             XCTAssertEqual(d.isDay, r[8] == "true", label)
         }
     }
+
+    func testStars() throws {
+        let stars = StarField.vertices()
+        XCTAssertEqual(stars.count, StarField.count * StarField.floatsPerStar)
+        let rows = try fixture("stars")
+        XCTAssertGreaterThan(rows.count, 20)
+        for r in rows {
+            let start = Int(r[0])! * StarField.floatsPerStar
+            for i in 0..<8 { XCTAssertEqual(stars[start + i], Float(r[i + 1])!, accuracy: i < 3 ? 1e-3 : 1e-5, r[0]) }
+        }
+    }
 }

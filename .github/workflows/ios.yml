@@ -1,0 +1,41 @@
+name: iOS
+
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - 'app/src/main/assets/eclipses_v1.tsv'
+      - 'app/src/main/res/drawable-nodpi/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: CONTAINER=docker PATH=/usr/bin:/bin ios/GlobeCore/test.sh
+
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: brew install xcodegen xcbeautify
+      - run: ios/scripts/test.sh
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: /tmp/pale-blue-dot-shots
+          if-no-files-found: ignore
+          retention-days: 14

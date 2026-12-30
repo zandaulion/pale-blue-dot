@@ -1,0 +1,92 @@
+import XCTest
+
+/// Opens fixed scenes for people to look at, and checks that touch moves the globe.
+@MainActor
+final class GlobeTests: XCTestCase {
+    private var folder: URL {
+        let device = UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
+        return URL(fileURLWithPath: "/tmp/pale-blue-dot-shots").appendingPathComponent(device)
+    }
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    private func launch(_ scene: [String: String]) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchEnvironment = scene
+        app.launch()
+        let globe = app.otherElements["globe"].firstMatch
+        XCTAssertTrue(globe.waitForExistence(timeout: 30))
+        let loaded = expectation(for: NSPredicate(format: "value != 'loading'"), evaluatedWith: globe)
+        wait(for: [loaded], timeout: 60)
+        return app
+    }
+
+    private func shoot(_ name: String) throws {
+        Thread.sleep(forTimeInterval: 1)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appendingPathComponent(name + ".png"))
+    }
+
+    /// Azimuth, elevation, distance.
+    private func camera(_ app: XCUIApplication) throws -> [Double] {
+        let value = try XCTUnwrap(app.otherElements["globe"].firstMatch.value as? String)
+        let numbers = value.split(separator: " ").compactMap { Double($0) }
+        XCTAssertEqual(numbers.count, 3, value)
+        return numbers
+    }
+
+    func testScenes() throws {
+        // The Android store screenshot's view, at a time with the same evening light.
+        _ = launch(["sceneTime": "1782100800000", "sceneCamera": "-65 20 8.5"])
+        try shoot("earth")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        try shoot("earth-landscape")
+        XCUIDevice.shared.orientation = .portrait
+        _ = launch(["sceneTime": "1766275200000", "sceneCamera": "10 35 5", "sceneLayers": "clouds guides"])
+        try shoot("night-clouds-guides")
+        // 2026-08-12, total, near its greatest.
+        _ = launch(["sceneTime": "1786556751000", "sceneCamera": "-115 55 3"])
+        try shoot("solar-eclipse")
+        // 2025-09-07, total, and a new Moon ten days later.
+        _ = launch(["sceneTime": "1757268700000", "sceneFace": "moon", "sceneCamera": "0 0 12"])
+        Thread.sleep(forTimeInterval: 4)
+        try shoot("lunar-eclipse")
+        _ = launch(["sceneTime": "1757950000000", "sceneFace": "moon", "sceneCamera": "0 0 12"])
+        Thread.sleep(forTimeInterval: 4)
+        try shoot("moon")
+        _ = launch(["sceneTime": "1782100800000", "sceneFace": "sun", "sceneCamera": "0 0 12"])
+        Thread.sleep(forTimeInterval: 4)
+        try shoot("sun")
+    }
+
+    func testTouch() throws {
+        let app = launch(["sceneCamera": "0 0 8"])
+        let globe = app.otherElements["globe"].firstMatch
+        let start = try camera(app)
+        XCTAssertEqual(start, [0, 0, 8])
+
+        globe.swipeLeft()
+        Thread.sleep(forTimeInterval: 1)
+        let swiped = try camera(app)
+        XCTAssertGreaterThan(swiped[0], start[0] + 2, "swiping left turns toward the east")
+        XCTAssertEqual(swiped[2], 8, accuracy: 0.01)
+        let coasting = try camera(app)
+        XCTAssertGreaterThan(coasting[0], swiped[0], "it keeps turning after the finger lifts")
+
+        globe.tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        let stopped = try camera(app)
+        Thread.sleep(forTimeInterval: 0.5)
+        XCTAssertEqual(try camera(app), stopped, "a touch stops it")
+
+        globe.pinch(withScale: 2, velocity: 2)
+        Thread.sleep(forTimeInterval: 0.5)
+        XCTAssertLessThan(try camera(app)[2], 6, "pinching out comes closer")
+        globe.pinch(withScale: 0.4, velocity: -2)
+        Thread.sleep(forTimeInterval: 0.5)
+        XCTAssertGreaterThan(try camera(app)[2], 6)
+    }
+}

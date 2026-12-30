@@ -39,3 +39,40 @@ public struct MoonPhase: Sendable, Equatable {
         }
     }
 }
+
+/// Where the Moon is drawn, and a visibility aid for it that is separate from the sunlight on its
+/// surface. Port of `moon/MoonGuide.kt`.
+public enum MoonScene {
+    /// Scene distance and size, much closer than the real Moon.
+    public static let distance: Float = 30
+    public static let radius: Float = 0.6
+
+    /// Earth-facing illuminated fraction, from the directions used by the scene.
+    public static func illumination(moon: SIMD3<Float>, sun: SIMD3<Float>) -> Float {
+        (1 - dot(moon, sun).clamped(-1, 1)) / 2
+    }
+
+    /// Strength of the outline: full below 3 % lit, gone by 12 %, on either side of new Moon.
+    public static func outlineStrength(illumination: Float) -> Float {
+        let t = ((illumination - 0.03) / 0.09).clamped(0, 1)
+        return 1 - t * t * (3 - 2 * t)
+    }
+
+    /// Places the Moon at its scene distance, turned so its near side (texture longitude 0, at the
+    /// mesh's -X) faces Earth with lunar north toward the celestial pole, as the tidally locked Moon
+    /// does (libration aside).
+    public static func modelMatrix(_ moon: SIMD3<Float>) -> Matrix4 {
+        let north = SIMD3<Float>(0, 1, 0) - moon * moon.y
+        let y = length(north) > 1e-3 ? unit(north) : SIMD3(1, 0, 0)
+        let z = cross(moon, y)
+        return Matrix4(SIMD4(moon * radius, w: 0), SIMD4(y * radius, w: 0), SIMD4(z * radius, w: 0),
+                       SIMD4(moon * distance, w: 1))
+    }
+}
+
+/// Where the Sun is drawn.
+public enum SunScene {
+    public static let distance: Float = 80
+    /// Half the width of its glow.
+    public static let size: Float = 6
+}

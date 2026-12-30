@@ -11,6 +11,6 @@ trap 'rm -rf "$work"' EXIT
   "$src/com/globe/app/astro/Ephemeris.kt" "$src/com/globe/app/earth/SunPosition.kt" \
   "$src/com/globe/app/places/Daylight.kt" \
   "$src/com/globe/app/eclipse/"{EclipseCatalog,EclipseDetector,EclipseGeometry,EclipseShading}.kt \
-  ios/tools/reference/Reference.kt
+  "$src/com/globe/app/stars/StarsModel.kt" ios/tools/reference/Reference.kt
 "${JAVA:-java}" -cp "$work/ref.jar" com.globe.app.places.ReferenceKt \
   app/src/main/assets/eclipses_v1.tsv ios/GlobeCore/Tests/GlobeCoreTests/Fixtures
