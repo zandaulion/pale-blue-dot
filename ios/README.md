@@ -11,8 +11,8 @@ ported, because iOS has no equivalent.
 - [x] Astronomy and eclipse calculations (`GlobeCore`)
 - [x] Globe, Moon, stars and touch, with Simulator screenshots
 - [x] First TestFlight build
-- [ ] Panels, languages, narration, live events and journeys, with iPad layouts
-- [ ] Eclipse explorer and Earth Today widget
+- [x] Panels, languages, narration, live events and journeys, with iPad layouts
+- [x] Eclipse explorer and Earth Today widget
 - [ ] App Store page
 
 ## GlobeCore
@@ -24,3 +24,10 @@ that Kotlin, run `ios/tools/reference/generate.sh` and port the change.
 
 `Sources/CAstronomy` is Astronomy Engine's C version, unchanged, from the same upstream commit
 (`865d3da`) as the Kotlin version Android uses.
+
+## The Earth Today widget
+
+`PaleBlueDotWidget` works on its own and shares no data with the app, so it needs no app group. Its
+place is one of the app's cities, at first one in the device's time zone. Widgets may not use the
+GPU, so `GlobePicture` in `GlobeCore` draws the globe on the processor, from small copies of the maps
+that `scripts/generate.sh` makes. Code both use is in `Shared`.

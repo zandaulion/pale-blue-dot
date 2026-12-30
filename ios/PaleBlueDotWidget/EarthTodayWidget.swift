@@ -21,30 +21,6 @@ struct EarthTodayWidget: Widget {
     }
 }
 
-struct EarthTodayIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "widget_name"
-    static var description = IntentDescription("text_which_place_should_this_widget_show_other_widgets_can_show_differ")
-
-    @Parameter(title: "widget_change_place") var place: City?
-}
-
-/// One of the app's cities.
-struct City: AppEntity {
-    let id, name: String
-
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "text_places"
-    static var defaultQuery = Cities()
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
-
-    init(_ place: Place) { (id, name) = (place.id, place.name) }
-}
-
-struct Cities: EntityStringQuery {
-    func entities(for ids: [String]) async throws -> [City] { CityCatalog.all.filter { ids.contains($0.id) }.map(City.init) }
-    func entities(matching text: String) async throws -> [City] { CityCatalog.search(text).map(City.init) }
-    func suggestedEntities() async throws -> [City] { CityCatalog.search("").map(City.init) }
-}
-
 struct EarthEntry: TimelineEntry {
     let today: EarthToday
     let shape: EarthToday.Shape
@@ -87,8 +63,8 @@ struct Provider: AppIntentTimelineProvider {
     private static func event() async -> EarthEvent? {
         let now = Int64(Date.now.timeIntervalSince1970 * 1000)
         for kind in Today.kinds(nowMs: now) {
-            guard let (data, response) = try? await session.data(from: EventFeed.url(kind)), data.count <= EventFeed.maxBytes,
-                  (response as? HTTPURLResponse)?.statusCode == 200, let events = try? EventFeed.parse(kind, data) else { continue }
+            guard let answer = try? await session.data(from: EventFeed.url(kind)), answer.0.count <= EventFeed.maxBytes,
+                  (answer.1 as? HTTPURLResponse)?.statusCode == 200, let events = try? EventFeed.parse(kind, answer.0) else { continue }
             if let newest = events.newest(now) { return newest }
         }
         return nil
