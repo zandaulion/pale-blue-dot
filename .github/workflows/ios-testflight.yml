@@ -1,0 +1,48 @@
+name: iOS TestFlight
+
+# Started by pushing to the testflight branch. The Apple key lives in the testflight
+# environment, which only that branch may use, and forks cannot read it.
+on:
+  push:
+    branches:
+      - testflight
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: testflight
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node ios/scripts/check-key.mjs
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+  upload:
+    needs: check
+    runs-on: macos-26
+    timeout-minutes: 30
+    environment: testflight
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      - run: ios/scripts/testflight.sh
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUILD_NUMBER: ${{ github.run_number }}

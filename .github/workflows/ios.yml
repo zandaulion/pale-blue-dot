@@ -2,6 +2,8 @@ name: iOS
 
 on:
   push:
+    branches-ignore:
+      - testflight # already tested on its own branch
     paths:
       - 'ios/**'
       - 'app/src/main/assets/eclipses_v1.tsv'
