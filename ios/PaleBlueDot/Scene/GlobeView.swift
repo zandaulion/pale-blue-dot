@@ -38,6 +38,7 @@ struct GlobeView: UIViewRepresentable {
         view.sampleCount = GlobeRenderer.sampleCount
         view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         view.preferredFramesPerSecond = 60
+        view.isMultipleTouchEnabled = true
         view.isAccessibilityElement = true
         view.accessibilityIdentifier = "globe"
         view.accessibilityTraits = .allowsDirectInteraction
@@ -62,6 +63,19 @@ final class GlobeMetalView: MTKView {
     var camera: OrbitCamera?
     var isReady = false
 
+    // A finger that lands on a turning globe stops it, whatever it does next. When a gesture takes
+    // the touch over, the view sees it cancelled, and the gesture releases the globe instead.
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { camera?.startDrag() }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { release(event) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { release(event) }
+
+    private func release(_ event: UIEvent?) {
+        let inGesture = gestureRecognizers?.contains { $0.state == .began || $0.state == .changed } ?? false
+        let stillDown = event?.touches(for: self)?.contains { $0.phase != .ended && $0.phase != .cancelled } ?? false
+        if let camera, camera.dragging, !inGesture, !stillDown { camera.endDrag(velocity: .zero) }
+    }
+
     #if DEBUG
     /// Lets the UI tests read the view: azimuth, elevation, distance.
     override var accessibilityValue: String? {
@@ -76,7 +90,7 @@ final class GlobeMetalView: MTKView {
 
 /// Drag to turn, pinch to zoom, and momentum. On iPad a trackpad does both, and a mouse wheel zooms.
 @MainActor
-final class GlobeTouches: NSObject, UIGestureRecognizerDelegate {
+final class GlobeTouches: NSObject {
     private let camera: OrbitCamera
     var renderer: GlobeRenderer? // the view holds its delegate weakly
 
@@ -90,83 +104,36 @@ final class GlobeTouches: NSObject, UIGestureRecognizerDelegate {
         wheel.allowedScrollTypesMask = .discrete
         wheel.allowedTouchTypes = []
         let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinch(_:)))
-        let touch = TouchDownRecognizer(target: self, action: #selector(touchDown(_:)))
-        for recognizer in [drag, wheel, pinch, touch] {
-            recognizer.delegate = self
-            view.addGestureRecognizer(recognizer)
-        }
+        for recognizer in [drag, wheel, pinch] { view.addGestureRecognizer(recognizer) }
     }
-
-    func gestureRecognizer(_ a: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith b: UIGestureRecognizer) -> Bool {
-        // A finger that lands on a spinning globe stops it, whatever it does next.
-        a is TouchDownRecognizer || b is TouchDownRecognizer
-    }
-
-    @objc private func touchDown(_ gesture: UIGestureRecognizer) {
-        switch gesture.state {
-        case .began: camera.startDrag()
-        case .ended, .cancelled, .failed: 
-            // After a drag, the pan gesture has already released the globe with its speed.
-            if !panning && camera.dragging { camera.endDrag(velocity: .zero) }
-        default: break
-        }
-    }
-
-    private var panning = false
 
     @objc private func drag(_ gesture: UIPanGestureRecognizer) {
         func vector(_ p: CGPoint) -> SIMD2<Float> { SIMD2(Float(p.x), Float(p.y)) }
         switch gesture.state {
-        case .began:
-            panning = true
-            camera.startDrag()
+        case .began: camera.startDrag()
         case .changed:
             camera.drag(by: vector(gesture.translation(in: gesture.view)))
             gesture.setTranslation(.zero, in: gesture.view)
-        case .ended:
-            panning = false
-            camera.endDrag(velocity: vector(gesture.velocity(in: gesture.view)))
-        case .cancelled, .failed:
-            panning = false
-            camera.endDrag(velocity: .zero)
+        case .ended: camera.endDrag(velocity: vector(gesture.velocity(in: gesture.view)))
+        case .cancelled, .failed: camera.endDrag(velocity: .zero)
         default: break
         }
     }
 
     @objc private func pinch(_ gesture: UIPinchGestureRecognizer) {
-        guard gesture.state == .changed, gesture.scale > 0 else { return }
-        camera.zoom(by: 1 / Float(gesture.scale))
-        gesture.scale = 1
+        switch gesture.state {
+        case .began, .changed:
+            guard gesture.scale > 0 else { return }
+            camera.zoom(by: 1 / Float(gesture.scale))
+            gesture.scale = 1
+        case .ended, .cancelled, .failed: camera.endDrag(velocity: .zero)
+        default: break
+        }
     }
 
     @objc private func wheel(_ gesture: UIPanGestureRecognizer) {
         guard gesture.state == .changed else { return }
         camera.zoom(by: exp(-Float(gesture.translation(in: gesture.view).y) / 400))
         gesture.setTranslation(.zero, in: gesture.view)
-    }
-}
-
-/// Reports the first finger down and the last one up, without getting in other gestures' way.
-private final class TouchDownRecognizer: UIGestureRecognizer {
-    private var count = 0
-
-    override init(target: Any?, action: Selector?) {
-        super.init(target: target, action: action)
-        cancelsTouchesInView = false
-        delaysTouchesEnded = false
-    }
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        count += touches.count
-        if state == .possible { state = .began }
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { lift(touches, .ended) }
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { lift(touches, .cancelled) }
-    override func reset() { count = 0 }
-
-    private func lift(_ touches: Set<UITouch>, _ final: State) {
-        count -= touches.count
-        if count <= 0 { state = final }
     }
 }

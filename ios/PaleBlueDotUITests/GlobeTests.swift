@@ -71,6 +71,7 @@ final class GlobeTests: XCTestCase {
         globe.swipeLeft()
         Thread.sleep(forTimeInterval: 1)
         let swiped = try camera(app)
+        try shoot("after-swipe")
         XCTAssertGreaterThan(swiped[0], start[0] + 2, "swiping left turns toward the east")
         XCTAssertEqual(swiped[2], 8, accuracy: 0.01)
         let coasting = try camera(app)

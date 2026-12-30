@@ -138,14 +138,14 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
 
     /// The maps are the Android app's own files. Decoding them takes a moment, so the sky shows first.
     private func loadMaps() {
-        let device = device
+        let device = device, queue = queue
         Task {
             do {
                 maps = try await Task.detached(priority: .userInitiated) {
                     // The Moon is never seen close enough to need its full 8192 pixels.
-                    Maps(day: try Self.loadMap("earth_day", maxWidth: 8192, device),
-                         night: try Self.loadMap("earth_night", maxWidth: 8192, device),
-                         moon: try Self.loadMap("moon", maxWidth: 4096, device))
+                    Maps(day: try Self.loadMap("earth_day", maxWidth: 8192, device, queue),
+                         night: try Self.loadMap("earth_night", maxWidth: 8192, device, queue),
+                         moon: try Self.loadMap("moon", maxWidth: 4096, device, queue))
                 }.value
             } catch {
                 assertionFailure("Maps did not load: \(error)")
@@ -153,35 +153,41 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         }
     }
 
-    private nonisolated static func loadMap(_ name: String, maxWidth: Int, _ device: MTLDevice) throws -> MTLTexture {
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxWidth,
-            kCGImageSourceShouldCacheImmediately: true
-        ]
+    /// Decoded into a known byte order, without colour matching, as Android does.
+    private nonisolated static func loadMap(_ name: String, maxWidth: Int, _ device: MTLDevice,
+                                            _ queue: MTLCommandQueue) throws -> MTLTexture {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg"),
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil), let space = image.colorSpace
         else { throw Failure.map(name) }
-        return try MTKTextureLoader(device: device).newTexture(cgImage: image, options: [
-            .SRGB: false,
-            .generateMipmaps: true,
-            .textureUsage: MTLTextureUsage.shaderRead.rawValue,
-            .textureStorageMode: MTLStorageMode.private.rawValue
-        ])
+        let width = min(image.width, maxWidth)
+        let height = image.height * width / image.width
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+        else { throw Failure.map(name) }
+        context.interpolationQuality = .high
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let pixels = context.data else { throw Failure.map(name) }
+        return try texture(.rgba8Unorm, width, height, pixels, bytesPerRow: width * 4, device, queue)
     }
 
-    private static func cloudTexture(_ device: MTLDevice, _ queue: MTLCommandQueue) throws -> MTLTexture {
-        let width = GeneratedClouds.width, height = GeneratedClouds.height
-        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: width, height: height, mipmapped: true)
+    private nonisolated static func texture(_ format: MTLPixelFormat, _ width: Int, _ height: Int, _ pixels: UnsafeRawPointer,
+                                            bytesPerRow: Int, _ device: MTLDevice, _ queue: MTLCommandQueue) throws -> MTLTexture {
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height, mipmapped: true)
         guard let texture = device.makeTexture(descriptor: d), let commands = queue.makeCommandBuffer(),
               let blit = commands.makeBlitCommandEncoder() else { throw Failure.metal }
-        texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0,
-                        withBytes: GeneratedClouds.texels(), bytesPerRow: width)
+        texture.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0, withBytes: pixels, bytesPerRow: bytesPerRow)
         blit.generateMipmaps(for: texture)
         blit.endEncoding()
         commands.commit()
         return texture
+    }
+
+    private static func cloudTexture(_ device: MTLDevice, _ queue: MTLCommandQueue) throws -> MTLTexture {
+        try GeneratedClouds.texels().withUnsafeBytes {
+            try texture(.r8Unorm, GeneratedClouds.width, GeneratedClouds.height, $0.baseAddress!,
+                        bytesPerRow: GeneratedClouds.width, device, queue)
+        }
     }
 
     // MARK: - Drawing
@@ -196,7 +202,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
               let commands = queue.makeCommandBuffer(),
               let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return }
         let scale = Float(view.drawableSize.width / max(view.bounds.width, 1))
-        var frame = uniforms(size: view.drawableSize, pixelScale: scale / Self.androidDensity, now: now)
+        var frame = uniforms(size: view.drawableSize, pixelScale: max(scale / Self.androidDensity, 1), now: now)
 
         encoder.setFrontFacing(.counterClockwise)
         encoder.setVertexBytes(&frame, length: MemoryLayout<FrameUniforms>.stride, index: 1)
