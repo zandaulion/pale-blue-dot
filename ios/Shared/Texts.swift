@@ -23,6 +23,8 @@ enum AppLanguage {
         return current.language.languageCode == language.languageCode ? current : Locale(identifier: tag)
     }()
 
+    static let isRightToLeft = Locale.Language(identifier: tag).characterDirection == .rightToLeft
+
     static var name: String {
         let own = Locale(identifier: tag)
         return own.localizedString(forIdentifier: tag)?.localizedCapitalized ?? tag

@@ -5,5 +5,13 @@
   <!-- Xcode adds the rest. This shows the language choice in Settings even to people whose
        device has a single language. -->
   <key>UIPrefersShowingLanguageSettings</key><true/>
+  <!-- The widget's links. -->
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key><string>com.zandaulion.palebluedot</string>
+      <key>CFBundleURLSchemes</key><array><string>palebluedot</string></array>
+    </dict>
+  </array>
 </dict>
 </plist>

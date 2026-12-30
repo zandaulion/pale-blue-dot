@@ -47,6 +47,12 @@ public enum MoonScene {
     public static let distance: Float = 30
     public static let radius: Float = 0.6
 
+    /// Keeps the Moon in the middle of the view, seen from Earth's side.
+    public static func lock(_ timeMs: Int64) -> OrbitCamera.Lock {
+        let moon = Ephemeris.moonDirection(timeMs)
+        return OrbitCamera.Lock(target: moon * distance, forward: moon)
+    }
+
     /// Earth-facing illuminated fraction, from the directions used by the scene.
     public static func illumination(moon: SIMD3<Float>, sun: SIMD3<Float>) -> Float {
         (1 - dot(moon, sun).clamped(-1, 1)) / 2

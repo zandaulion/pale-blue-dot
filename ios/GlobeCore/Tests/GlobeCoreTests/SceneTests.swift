@@ -190,3 +190,26 @@ final class SceneTests: XCTestCase {
         }
     }
 }
+
+final class EclipsePathTests: XCTestCase {
+    func testPathLinesLieOnTheGlobe() throws {
+        let contacts = EclipseGeometry.solarContacts(near: 1_817_201_194_000)
+        let lines = EclipseGeometry.centralPath(try XCTUnwrap(contacts.time(.u1)), try XCTUnwrap(contacts.time(.u4))).lines
+        XCTAssertGreaterThan(lines.center.count, 6 * 100)
+        XCTAssertEqual(lines.limits.count, 2 * lines.center.count)
+        for i in stride(from: 0, to: lines.center.count, by: 3) {
+            let p = lines.center[i..<i + 3]
+            XCTAssertEqual(p.map { $0 * $0 }.reduce(0, +).squareRoot(), 1.006, accuracy: 0.001)
+        }
+        XCTAssertEqual(Array(lines.center[3..<6]), Array(lines.center[6..<9]), "the pieces join")
+    }
+
+    func testTheMoonStaysInTheMiddle() throws {
+        let camera = OrbitCamera(timeZone: .gmt), time: Int64 = 1_817_201_194_000
+        camera.lock = MoonScene.lock(time)
+        camera.restore(azimuth: 0, elevation: 0, distance: 8)
+        let at = try XCTUnwrap(camera.scene(width: 400, height: 800).project(Ephemeris.moonDirection(time) * MoonScene.distance))
+        XCTAssertEqual(at.x, 200, accuracy: 0.5)
+        XCTAssertEqual(at.y, 400, accuracy: 0.5)
+    }
+}

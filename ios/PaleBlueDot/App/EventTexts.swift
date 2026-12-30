@@ -3,15 +3,6 @@ import GlobeCore
 import SwiftUI
 
 extension EarthEvent.Kind {
-    var label: String {
-        switch self {
-        case .earthquake: L("text_earthquake")
-        case .volcano: L("text_volcano")
-        case .wildfire: L("text_wildfire")
-        case .storm: L("text_storm")
-        }
-    }
-
     var why: String {
         switch self {
         case .earthquake: L("text_earthquakes_happen_when_stress_makes_rock_slip_along_a_fault_some")

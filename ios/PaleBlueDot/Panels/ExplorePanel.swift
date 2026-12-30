@@ -6,6 +6,7 @@ struct ExplorePanel: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
+        PanelAction(title: L("explore_eclipse_title"), icon: "sun.max.fill", id: "eclipses", detail: eclipse) { app.push(.eclipses) }
         PanelAction(title: L("explore_time_title"), icon: "clock.arrow.circlepath", id: "explore-time", detail: season) { app.push(.time) }
         PanelAction(title: L("explore_journey_title"), icon: "map", id: "journeys", detail: journey) {
             if app.activeJourney == nil { app.push(.journeys) } else { app.resumeJourney() }
@@ -32,6 +33,11 @@ struct ExplorePanel: View {
             }
         }
         PanelAction(title: L("text_scene_guide_and_legend"), icon: "book", id: "guide") { app.push(.guide) }
+    }
+
+    private var eclipse: String {
+        let next = EclipseCatalog.all[EclipseCatalog.nextIndex(EclipseCatalog.all, Int64(Date.now.timeIntervalSince1970 * 1000))]
+        return L("explore_next", "\(next.name) · \(next.day)")
     }
 
     /// The next solstice or equinox, by its month, so that it reads the same in both hemispheres.
@@ -116,7 +122,7 @@ struct TimePanel: View {
         let calendar = Calendar(identifier: .gregorian), date = app.sceneDate
         let year = calendar.component(.year, from: date)
         let days = calendar.range(of: .day, in: .year, for: date)?.count ?? 365
-        PanelHeading(L("text_year_timeline_1_s", year))
+        PanelHeading(L("text_year_timeline_1_s", String(year)))
         Slider(value: Binding { Double(calendar.ordinality(of: .day, in: .year, for: date) ?? 1) } set: { day in
             if let noon = calendar.date(from: DateComponents(year: year, day: Int(day.rounded()), hour: 12)) { app.seek(noon) }
         }, in: 1...Double(days))

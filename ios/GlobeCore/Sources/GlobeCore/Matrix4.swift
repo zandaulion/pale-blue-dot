@@ -91,12 +91,19 @@ public struct SceneView: Sendable {
         return SIMD2((clip.x / clip.w + 1) * 0.5 * width, (1 - clip.y / clip.w) * 0.5 * height)
     }
 
-    /// The place on Earth under a screen position (y down), or nil for the sky.
-    public func pick(_ point: SIMD2<Float>) -> LatLon? {
+    /// The direction from the eye through a screen position (y down).
+    func ray(_ point: SIMD2<Float>) -> Vec3 {
         let x = (2 * point.x / width - 1 + framing.x) / scaleX
         let y = (1 - 2 * point.y / height + framing.y) / scaleY
-        let ray = unit(Vec3(forward + right * x + up * y))
-        let origin = Vec3(eye)
+        return unit(Vec3(forward + right * x + up * y))
+    }
+
+    /// How large something at distance 1 is that covers one unit of the screen.
+    var pixelAngle: Double { 2 / Double(scaleY * height) }
+
+    /// The place on Earth under a screen position (y down), or nil for the sky.
+    public func pick(_ point: SIMD2<Float>) -> LatLon? {
+        let ray = ray(point), origin = Vec3(eye)
         let b = dot(origin, ray)
         let disc = b * b - (dot(origin, origin) - Self.pickRadius * Self.pickRadius)
         guard disc >= 0 else { return nil }

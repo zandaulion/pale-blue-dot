@@ -39,11 +39,17 @@ quietly "Archiving" xcodebuild archive -project PaleBlueDot.xcodeproj -scheme Pa
 
 app="$work/app.xcarchive/Products/Applications/PaleBlueDot.app"
 for file in earth_day.jpg earth_night.jpg moon.jpg default.metallib PrivacyInfo.xcprivacy \
-  plate_boundaries_v1.json {en,ar,de,es,fr,hi,ja,ko,pt-BR,ro,uk,zh-Hans}.lproj/Localizable.strings; do
+  plate_boundaries_v1.json eclipses_v1.tsv cities.json journeys.json ambient_space.mp3 narration/ja-JP/day.mp3 \
+  {en,ar,de,es,fr,hi,ja,ko,pt-BR,ro,uk,zh-Hans}.lproj/Localizable.strings; do
   [ -s "$app/$file" ] || { echo "$file did not reach the app." >&2; exit 1; }
 done
 families="$(plutil -extract UIDeviceFamily json -o - "$app/Info.plist")"
 [ "$families" = "[1,2]" ] || { echo "The app supports device families $families, not iPhone and iPad." >&2; exit 1; }
+widget="$app/PlugIns/PaleBlueDotWidget.appex"
+for file in earth_day_small.jpg earth_night_small.jpg cities.json PrivacyInfo.xcprivacy en.lproj/Localizable.strings; do
+  [ -s "$widget/$file" ] || { echo "$file did not reach the widget." >&2; exit 1; }
+done
+quietly "Preparing the widget's signature" codesign -f -s - "$widget"
 quietly "Preparing the signature" codesign -f -s - "$app"
 
 cat > "$work/ExportOptions.plist" << PLIST

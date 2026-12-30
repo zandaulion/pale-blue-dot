@@ -47,8 +47,10 @@ extension AppModel {
     }
 
     func saveTime() {
-        store.set(globe.clock.isExploring, forKey: Self.activeKey)
-        store.set(globe.clock.nowMs(), forKey: Self.timeKey)
+        // An eclipse only borrows the clock.
+        let held = sceneBefore.map(\.timeMs) ?? (globe.clock.isExploring ? globe.clock.nowMs() : nil)
+        store.set(held != nil, forKey: Self.activeKey)
+        if let held { store.set(held, forKey: Self.timeKey) }
     }
 
     func restoreTime() {
@@ -62,14 +64,15 @@ struct TimeButton: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { _ in
+        TimelineView(.periodic(from: .now, by: app.tour == nil ? 1 : 0.25)) { _ in
             let date = app.sceneDate
             VStack(alignment: .leading, spacing: 6) {
                 PillButton(label(date), icon: "clock", id: "time") {
+                    if app.tour != nil { return }
                     if app.exploring { app.open(.time) } else { app.showsTimeSlider.toggle() }
                 }
                 .accessibilityHint(L("text_time_controls"))
-                if let eclipse = eclipse(date) {
+                if app.tour == nil, let eclipse = eclipse(date) {
                     Text(eclipse.text)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(eclipse.color)

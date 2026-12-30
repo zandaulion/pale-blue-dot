@@ -28,6 +28,7 @@ targets:
     platform: iOS
     sources:
       - path: PaleBlueDot
+      - path: Shared
       - path: Generated/Strings
         name: Strings
       - path: ../app/src/main/assets
@@ -35,6 +36,7 @@ targets:
         includes:
           - plate_boundaries_v1.json
           - timezone_points_v1.bin
+          - eclipses_v1.tsv
         buildPhase: resources
       - path: Generated/cities.json
         buildPhase: resources
@@ -58,6 +60,7 @@ targets:
         buildPhase: resources
     dependencies:
       - package: GlobeCore
+      - target: PaleBlueDotWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.zandaulion.palebluedot
@@ -78,6 +81,30 @@ targets:
           UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         # Only standard HTTPS, so uploads need not ask about encryption.
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+  PaleBlueDotWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PaleBlueDotWidget
+      - path: Shared
+      - path: PaleBlueDot/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Generated/Strings
+        name: Strings
+      - path: Generated/cities.json
+        buildPhase: resources
+      - path: Generated/earth_day_small.jpg
+        buildPhase: resources
+      - path: Generated/earth_night_small.jpg
+        buildPhase: resources
+    dependencies:
+      - package: GlobeCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zandaulion.palebluedot.widget
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: PaleBlueDotWidget/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Earth Today
   PaleBlueDotUITests:
     type: bundle.ui-testing
     platform: iOS

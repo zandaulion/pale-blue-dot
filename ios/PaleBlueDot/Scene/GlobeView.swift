@@ -25,8 +25,10 @@ final class GlobeModel {
     /// The view as it is on the screen now, measured in points.
     func scene() -> SceneView? { renderer?.scene() }
 
-    func saveView() {
-        store.set([camera.azimuth, camera.elevation, camera.distance], forKey: Self.savedView)
+    /// `before` is the view to return to, while something has borrowed the camera.
+    func saveView(_ before: JourneyProgress.Scene?) {
+        let view = before.map { [$0.azimuth, $0.elevation, $0.distance] } ?? [camera.azimuth, camera.elevation, camera.distance]
+        store.set(view, forKey: Self.savedView)
     }
 }
 
@@ -38,6 +40,8 @@ struct GlobeView: UIViewRepresentable {
     let events: [EarthEvent]
     let clouds: EarthStore.Clouds?
     let pins: [Float]
+    let marked: LatLon?
+    let tour: EclipseTour?
     /// A tap or a hold, in points, with the view it was made in.
     let onTap, onHold: (SIMD2<Float>, SceneView) -> Void
 
@@ -82,6 +86,10 @@ struct GlobeView: UIViewRepresentable {
         renderer.framing = framing
         renderer.show(events)
         renderer.show(pins: pins)
+        renderer.marked = marked
+        context.coordinator.tour = tour
+        renderer.viewpoint = tour.map { $0.followsMoon ? nil : $0.pin } ?? nil
+        renderer.show(tour)
         if let clouds { renderer.show(clouds) }
     }
 }
@@ -147,6 +155,9 @@ final class GlobeTouches: NSObject {
     private let camera: OrbitCamera
     var renderer: GlobeRenderer? // the view holds its delegate weakly
     var onTap, onHold: ((SIMD2<Float>, SceneView) -> Void)?
+    /// While an eclipse is explored, its pin can be dragged.
+    weak var tour: EclipseTour?
+    private var draggingPin = false
 
     init(camera: OrbitCamera) { self.camera = camera }
 
@@ -171,13 +182,30 @@ final class GlobeTouches: NSObject {
             // A pan starts counting from where it was recognised. Count from where the finger landed,
             // so that the globe stays under it. Scrolling on a trackpad has no landing.
             movement = (gesture.view as? GlobeMetalView)?.takeMovement(to: gesture.location(in: gesture.view)) ?? movement
+            draggingPin = isPin(vector(gesture.location(in: gesture.view)) - vector(movement))
+            if draggingPin { camera.endDrag(velocity: .zero) }
         }
+        if draggingPin { return dragPin(gesture) }
         camera.drag(by: vector(movement))
         gesture.setTranslation(.zero, in: gesture.view)
         switch gesture.state {
         case .ended: camera.endDrag(velocity: vector(gesture.velocity(in: gesture.view)))
         case .cancelled, .failed: camera.endDrag(velocity: .zero)
         default: break
+        }
+    }
+
+    private func isPin(_ point: SIMD2<Float>) -> Bool {
+        guard let at = renderer?.viewpointOnScreen else { return false }
+        return hypot(at.x - point.x, at.y - point.y) < 32
+    }
+
+    private func dragPin(_ gesture: UIPanGestureRecognizer) {
+        let point = gesture.location(in: gesture.view)
+        if let place = renderer?.scene().pick(SIMD2(Float(point.x), Float(point.y))) { tour?.drag(to: place) }
+        if [.ended, .cancelled, .failed].contains(gesture.state) {
+            draggingPin = false
+            tour?.look()
         }
     }
 

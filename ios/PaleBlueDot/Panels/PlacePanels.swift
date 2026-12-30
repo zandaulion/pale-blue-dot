@@ -1,34 +1,6 @@
 import GlobeCore
 import SwiftUI
 
-/// The app's own cities, named in its language.
-enum CityCatalog {
-    private static let english: [Place] = {
-        guard let url = Bundle.main.url(forResource: "cities", withExtension: "json"),
-              let cities = try? JSONDecoder().decode([Place].self, from: Data(contentsOf: url)) else {
-            assertionFailure("No cities")
-            return []
-        }
-        return cities
-    }()
-
-    static let all: [Place] = english.map { city in
-        var city = city
-        city.name = L(city.id.replacing(":", with: "_").replacing("-", with: "_"))
-        return city
-    }
-
-    /// One in each hemisphere, to compare the seasons.
-    static let seasonPair = all.filter { ["city:london", "city:sydney"].contains($0.id) }
-
-    /// Finds cities by their names in the app's language and in English.
-    static func search(_ text: String) -> [Place] {
-        all.search(text, locale: AppLanguage.locale, otherNames: englishNames)
-    }
-
-    private static let englishNames = Dictionary(uniqueKeysWithValues: english.map { ($0.id, $0.name) })
-}
-
 /// Reads the towns once, when someone first saves a point on the globe.
 enum ZoneSuggester {
     private static let points = Bundle.main.url(forResource: "timezone_points_v1", withExtension: "bin")
@@ -230,7 +202,7 @@ extension Lesson {
     }
 }
 
-private struct SearchField: View {
+struct SearchField: View {
     let prompt, id: String
     @Binding var text: String
 

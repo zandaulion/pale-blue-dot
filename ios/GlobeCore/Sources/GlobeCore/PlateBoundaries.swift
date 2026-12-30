@@ -27,3 +27,18 @@ public enum PlateBoundaries {
         return out
     }
 }
+
+public extension [EclipseGeometry.PathSample] {
+    /// The path of totality or annularity as pairs of points (x, y, z) just above the surface: its
+    /// centre line, and its two limits. Port of `EclipsePathRenderer.kt`.
+    var lines: (center: [Float], limits: [Float]) {
+        func pairs(_ point: (EclipseGeometry.PathSample) -> LatLon) -> [Float] {
+            let points = map { sample -> [Float] in
+                let p = EclipseGeometry.zenith(point(sample)) * 1.006
+                return [Float(p.x), Float(p.y), Float(p.z)]
+            }
+            return zip(points, points.dropFirst()).flatMap { $0 + $1 }
+        }
+        return (pairs(\.center), pairs(\.limitA) + pairs(\.limitB))
+    }
+}

@@ -36,10 +36,13 @@ public struct SeasonMarker: Equatable, Sendable {
 public enum Today {
     /// A different kind of event leads each day; the newest of that kind is shown.
     public static func event(_ events: [EarthEvent], nowMs: Int64) -> EarthEvent? {
+        kinds(nowMs: nowMs).lazy.compactMap { kind in events.filter { $0.kind == kind }.newest(nowMs) }.first
+    }
+
+    /// The day's kind first, then the ones that stand in for it.
+    public static func kinds(nowMs: Int64) -> [EarthEvent.Kind] {
         let kinds = EarthEvent.Kind.allCases, day = dayOfYear(nowMs)
-        return kinds.indices.lazy.compactMap { i in
-            events.filter { $0.kind == kinds[(day + i) % kinds.count] }.newest(nowMs)
-        }.first
+        return kinds.indices.map { kinds[(day + $0) % kinds.count] }
     }
 
     /// Which of `count` prompts belongs to today.

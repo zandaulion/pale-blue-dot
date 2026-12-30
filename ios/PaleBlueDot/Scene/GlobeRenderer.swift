@@ -33,7 +33,14 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     let camera: OrbitCamera
     let clock: SceneClock
     var layers = SceneLayers() { didSet { camera.reduceMotion = layers.reduceMotion } }
-    var lunarVisibility: EclipseShading.LunarVisibility?
+    private var lunarVisibility: EclipseShading.LunarVisibility?
+    /// Where someone stands to watch an eclipse.
+    var viewpoint: LatLon?
+    /// The event that is being read about.
+    var marked: LatLon?
+    private var pathCenter, pathLimits: Points?
+    private var shownTour: ObjectIdentifier?
+    private var shownPath = false
     /// Where Earth sits, see `SceneView.framing`. It glides there when a panel opens or closes.
     var framing = SIMD2<Float>.zero
     /// The size of the view in points, as last drawn.
@@ -72,7 +79,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     private let queue: MTLCommandQueue
     private let earthPipeline, moonPipeline, moonOutlinePipeline, sunPipeline: MTLRenderPipelineState
     private let starPipeline, constellationPipeline, skyLinePipeline, linePipeline: MTLRenderPipelineState
-    private let eventPipeline, pinPipeline, stationPipeline, orbitPipeline: MTLRenderPipelineState
+    private let eventPipeline, pinPipeline, stationPipeline, orbitPipeline, viewpointPipeline, markPipeline: MTLRenderPipelineState
     private let noDepth, testDepth, writeDepth: MTLDepthStencilState
     private let earth, moon: Mesh
     private let stars, constellationStars, constellationLines, latitudeGuides, plateBoundaries, orbit: Points
@@ -115,6 +122,8 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
 
         eventPipeline = try pipeline("eventVertex", "markerFragment", .over)
         pinPipeline = try pipeline("pinVertex", "pinFragment", .over)
+        viewpointPipeline = try pipeline("markVertex", "viewpointFragment", .over)
+        markPipeline = try pipeline("markVertex", "markFragment", .over)
         stationPipeline = try pipeline("stationVertex", "markerFragment", .over)
         orbitPipeline = try pipeline("orbitVertex", "orbitFragment", .over)
 
@@ -234,6 +243,26 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
             .map { Points(buffer: $0, count: values.count / floatsEach) }
     }
 
+    /// The path is worked out a moment after the eclipse opens.
+    func show(_ tour: EclipseTour?) {
+        let id = tour.map(ObjectIdentifier.init)
+        guard id != shownTour || shownPath != (tour?.path != nil) else { return }
+        shownTour = id
+        shownPath = tour?.path != nil
+        lunarVisibility = tour.flatMap { $0.eclipse.kind == .lunar ? .init($0.contacts) : nil }
+        pathCenter = points(tour?.path?.center ?? [], floatsEach: 6)
+        pathLimits = points(tour?.path?.limits ?? [], floatsEach: 6)
+    }
+
+    private static func position(_ viewpoint: LatLon) -> SIMD3<Float> { SIMD3<Float>(EclipseGeometry.surfacePoint(viewpoint) * 1.01) }
+
+    /// In points, or nil when there is none in view.
+    var viewpointOnScreen: SIMD2<Float>? {
+        guard let p = viewpoint.map(Self.position) else { return nil }
+        let scene = scene()
+        return scene.isHidden(p) ? nil : scene.project(p)
+    }
+
     func show(_ picture: EarthStore.Clouds) {
         guard picture.date != liveCloudsDate else { return }
         liveCloudsDate = picture.date
@@ -265,6 +294,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     func draw(in view: MTKView) {
         let now = CACurrentMediaTime()
         camera.update(at: now)
+        if camera.lock != nil { camera.lock = MoonScene.lock(clock.nowMs()) }
         guard freeFrames.wait(timeout: .now()) == .success else { return }
         var submitted = false
         defer { if !submitted { freeFrames.signal() } }
@@ -313,8 +343,17 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
             if layers.latitudeGuides {
                 drawLines(latitudeGuides, linePipeline, [0.40, 0.92, 1, 0.60], width: 1.5 * frame.pixelsPerDp, encoder)
             }
+            let amber = SIMD4<Float>(1, 0.78, 0.35, 0.95)
+            if let pathCenter { drawLines(pathCenter, linePipeline, amber, width: 2 * frame.pixelsPerDp, encoder) }
+            if let pathLimits { drawLines(pathLimits, linePipeline, amber * [1, 1, 1, 0.53], width: 1.5 * frame.pixelsPerDp, encoder) }
             if let eventMarkers { draw(eventMarkers, eventPipeline, encoder) }
             if let placePins { draw(placePins, pinPipeline, encoder) }
+            for (place, pipeline) in [(marked, markPipeline), (viewpoint, viewpointPipeline)] {
+                guard let p = place.map(Self.position) else { continue }
+                encoder.setRenderPipelineState(pipeline)
+                encoder.setVertexBytes([p.x, p.y, p.z], length: 12, index: 0)
+                encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: 1)
+            }
             if layers.iss {
                 encoder.setRenderPipelineState(orbitPipeline)
                 encoder.setVertexBuffer(orbit.buffer, offset: 0, index: 0)

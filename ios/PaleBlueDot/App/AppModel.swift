@@ -4,7 +4,7 @@ import SwiftUI
 
 enum Panel: String {
     case today, layers, explore, settings, guide, events, event, station, lesson, places, cities, place, zone, time
-    case journeys, journey, notebook, saved
+    case journeys, journey, notebook, saved, eclipses, eclipsePlace
 
     /// Cards leave more of the globe in view.
     var isCard: Bool { [.event, .station, .lesson, .journey].contains(self) }
@@ -63,6 +63,10 @@ final class AppModel {
     var challenge: Challenge?
     var challengeNote: String?
     var score = 0
+    /// The eclipse being explored, and the scene to return to, see EclipseTour.swift.
+    var tour: EclipseTour?
+    @ObservationIgnored var sceneBefore: JourneyProgress.Scene?
+    var eclipses = EclipseFilter()
 
     /// The scene is held at a date someone chose, see TimeTravel.swift.
     var exploring = false
@@ -144,6 +148,17 @@ final class AppModel {
     /// The place on the place panel.
     var place: Place? { book.places.first { $0.id == placeId } }
 
+    /// A touch on the widget: its place, or Today.
+    func open(_ link: URL) {
+        guard !welcoming, link.scheme == "palebluedot" else { return }
+        leaveTour()
+        if link.host() == "today" { return open(.today) }
+        guard let numbers = link.query()?.split(separator: "&").compactMap({ Double($0) }), numbers.count == 2,
+              (-90...90).contains(numbers[0]), (-180...180).contains(numbers[1]) else { return }
+        close()
+        globe.camera.fly(to: LatLon(numbers[0], numbers[1]))
+    }
+
     // MARK: - The globe
 
     /// Whether the space station is over Earth's day side.
@@ -151,6 +166,9 @@ final class AppModel {
         let time = globe.clock.nowMs()
         return (SpaceStation.position(time) * Ephemeris.sunDirection(time)).sum() > 0
     }
+
+    /// The event whose card is open gets a ring on the globe.
+    var marked: LatLon? { panel == .event || panel == .saved ? event?.place : nil }
 
     /// The events on the globe.
     var visibleEvents: [EarthEvent] {
@@ -167,12 +185,17 @@ final class AppModel {
         if exploring, !observationsInSimulation { scene.clouds = .off }
         if let journeyPlates { scene.plateBoundaries = journeyPlates }
         if journeyGuides { scene.latitudeGuides = true }
+        if tour != nil { scene.iss = false }
         return scene
     }
 
     /// A tap on the globe, in points of the view it was made in.
     func tapped(_ point: SIMD2<Float>, in scene: SceneView) {
         if panel == .journey { return }
+        if tour != nil {
+            if let place = scene.pick(point) { moveTourPin(to: place) }
+            return
+        }
         if challenge != nil { return answerChallenge(scene.pick(point)) }
         if layers.iss, SpaceStation.isHit(point, in: scene, timeMs: globe.clock.nowMs()) {
             open(.station)
@@ -193,6 +216,7 @@ final class AppModel {
 
     /// Ordinary taps introduce each lesson once. Holding always brings it back.
     func held(_ point: SIMD2<Float>, in scene: SceneView) {
+        if tour != nil { return tapped(point, in: scene) }
         if panel == .journey || challenge != nil { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         teach(scene.pick(point), onlyNew: false)

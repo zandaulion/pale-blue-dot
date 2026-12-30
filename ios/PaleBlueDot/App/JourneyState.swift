@@ -115,7 +115,7 @@ extension AppModel {
         step.recentEvent(earth.feeds.values.flatMap(\.events), nowMs: Int64(Date.now.timeIntervalSince1970 * 1000))
     }
 
-    private func capture() -> JourneyProgress.Scene {
+    func capture() -> JourneyProgress.Scene {
         let camera = globe.camera
         return .init(azimuth: camera.azimuth, elevation: camera.elevation, distance: camera.distance,
                      timeMs: exploring ? globe.clock.nowMs() : nil, playing: playing, comparing: observationsInSimulation)
@@ -124,6 +124,10 @@ extension AppModel {
     private func restore(_ scene: JourneyProgress.Scene) {
         journeyPlates = nil
         journeyGuides = false
+        returnTo(scene)
+    }
+
+    func returnTo(_ scene: JourneyProgress.Scene) {
         globe.camera.restore(azimuth: scene.azimuth, elevation: scene.elevation, distance: scene.distance)
         if let time = scene.timeMs {
             enterTime(Date(timeIntervalSince1970: Double(time) / 1000))

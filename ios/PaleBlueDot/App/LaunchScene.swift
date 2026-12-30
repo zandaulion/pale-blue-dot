@@ -1,10 +1,11 @@
 #if DEBUG
 import Foundation
 import GlobeCore
+import SwiftUI
 
 /// Lets the UI tests open a chosen scene, with environment variables such as
 /// `sceneTime=1786556751000`, `sceneCamera="-65 20 5.4"`, `sceneFace=moon` `sceneLayers="clouds guides"`
-/// `sceneEvents=1`, `sceneLearned=1` (no lesson is new), `sceneWelcome=1` and `scenePanel=layers`.
+/// `sceneEvents=1`, `sceneLearned=1` (no lesson is new), `sceneWelcome=1`, `sceneWidget=1` and `scenePanel=layers`.
 /// Not in release builds.
 @MainActor
 enum LaunchScene {
@@ -51,6 +52,28 @@ enum LaunchScene {
         }
         if setting("sceneLearned") != nil { Discovery.allCases.forEach { app.discover($0) } }
         if let panel = setting("scenePanel").flatMap(Panel.init) { app.open(panel) }
+    }
+}
+
+/// The widget in its three sizes on a large iPhone, for a screenshot (`sceneWidget=1`).
+struct WidgetPreview: View {
+    static let isWanted = ProcessInfo.processInfo.environment["sceneWidget"] != nil
+
+    var body: some View {
+        VStack(spacing: 16) {
+            widget(.small, 170, 170)
+            widget(.medium, 364, 170)
+            widget(.large, 364, 382)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.gray)
+    }
+
+    private func widget(_ shape: EarthToday.Shape, _ width: CGFloat, _ height: CGFloat) -> some View {
+        let place = CityCatalog.all.first { $0.id == "city:bucharest" }, noon = Date(timeIntervalSince1970: 1_782_129_600)
+        let picture = EarthToday.picture(CGSize(width: width, height: height), shape, above: place, at: noon)
+        let view = EarthTodayView(today: EarthToday(date: noon, place: place, picture: picture), shape: shape)
+        return view.padding(16).frame(width: width, height: height).background { view.background }.clipShape(.rect(cornerRadius: 24))
     }
 }
 #endif

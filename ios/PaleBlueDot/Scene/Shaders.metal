@@ -318,6 +318,26 @@ fragment float4 pinFragment(PointOut in [[stage_in]], float2 coord [[point_coord
     return r > 0.30 ? float4(0.1, 0.92, 1.0, 1.0) : float4(0.03, 0.14, 0.22, 0.95);
 }
 
+// A ring around the event that is being read about.
+vertex PointOut markVertex(uint id [[vertex_id]], const device packed_float3 *points [[buffer(0)]],
+                           constant FrameUniforms &frame [[buffer(1)]]) {
+    return { frame.viewProjection * float4(float3(points[id]), 1.0), 62.0f * frame.pixelsPerDp, float4(1.0) };
+}
+
+fragment float4 markFragment(PointOut in [[stage_in]], float2 coord [[point_coord]]) {
+    float r = length(coord - 0.5) * 2.0;
+    float ring = smoothstep(0.80, 0.86, r) * (1.0 - smoothstep(0.92, 0.98, r));
+    return float4(1.0, 1.0, 1.0, ring * 0.9);
+}
+
+// Where someone watches an eclipse from: a red dot with a white rim and a soft shadow.
+fragment float4 viewpointFragment(PointOut in [[stage_in]], float2 coord [[point_coord]]) {
+    float r = length(coord - 0.5) * 2.0;
+    if (r > 1.0) discard_fragment();
+    if (r > 0.62) return float4(0.0, 0.0, 0.0, 0.35);
+    return r > 0.46 ? float4(1.0) : float4(1.0, 0.36, 0.36, 1.0);
+}
+
 vertex MarkerOut stationVertex(constant FrameUniforms &frame [[buffer(1)]]) {
     return { frame.viewProjection * float4(frame.station, 1.0), 28.0f * frame.pixelsPerDp, float4(1.0), float4(1.0) };
 }

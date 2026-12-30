@@ -141,7 +141,7 @@ final class GlobeTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 10))
         name.tap()
         name.typeText("Test point")
-        app.alerts.buttons.element(boundBy: 0).tap()
+        app.alerts.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Test point"].waitForExistence(timeout: 10))
         app.buttons["close-panel"].tap()
         app.buttons["today"].tap()
@@ -243,6 +243,64 @@ final class GlobeTests: XCTestCase {
         XCTAssertFalse(banner.exists, "the result leaves by itself")
     }
 
+    func testEclipse() throws {
+        let app = launch(["sceneCamera": "-65 20 5", "sceneLearned": "1"])
+        let now = app.buttons["time"].label
+        app.buttons["explore"].tap()
+        app.buttons["eclipses"].tap()
+        XCTAssertTrue(app.buttons["eclipse-next"].waitForExistence(timeout: 10))
+        try shoot("eclipse-list")
+        app.buttons["eclipse-place"].tap()
+        let search = app.textFields["eclipse-place-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("spain")
+        app.buttons["country:Spain"].tap()
+        // 2027-08-02, total in the south of Spain.
+        let eclipse = app.buttons["eclipse-1817201194000"]
+        for _ in 0..<6 where !eclipse.exists { app.scrollViews["panel-eclipses"].swipeUp() }
+        XCTAssertTrue(eclipse.waitForExistence(timeout: 30))
+        eclipse.tap()
+        XCTAssertTrue(app.buttons["play-eclipse"].waitForExistence(timeout: 10))
+        app.buttons["to-greatest"].tap()
+        Thread.sleep(forTimeInterval: 4)
+        try shoot("eclipse-solar")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 2)
+        try shoot("eclipse-solar-landscape")
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 1)
+        app.buttons["sky"].tap()
+        let phase = app.staticTexts["eclipse-phase"], held = phase.label
+        app.buttons["play-eclipse"].tap()
+        Thread.sleep(forTimeInterval: 2)
+        app.buttons["play-eclipse"].tap()
+        XCTAssertNotEqual(phase.label, held, "time moves")
+        try shoot("eclipse-solar-space")
+        app.buttons["leave-eclipse"].tap()
+        XCTAssertTrue(app.buttons["today"].waitForExistence(timeout: 10))
+        XCTAssertEqual(try camera(app)[2], 5, accuracy: 0.05, "the view from before comes back")
+        XCTAssertEqual(app.buttons["time"].label, now)
+
+        app.buttons["explore"].tap()
+        app.buttons["eclipses"].tap()
+        app.segmentedControls["eclipse-kind"].buttons.element(boundBy: 2).tap()
+        app.buttons["eclipse-next"].tap()
+        XCTAssertTrue(app.buttons["to-greatest"].waitForExistence(timeout: 10))
+        app.buttons["to-greatest"].tap()
+        Thread.sleep(forTimeInterval: 2)
+        try shoot("eclipse-lunar-space")
+        app.buttons["sky"].tap()
+        Thread.sleep(forTimeInterval: 2)
+        try shoot("eclipse-lunar-sky")
+    }
+
+    func testWidget() throws {
+        _ = launch(["sceneWidget": "1"])
+        Thread.sleep(forTimeInterval: 2)
+        try shoot("widget")
+    }
+
     func testLanguages() throws {
         for (language, layers) in [("ar", "الطبقات"), ("de", "Ebenen"), ("ja", "レイヤー")] {
             let app = launch(["sceneTime": "1782100800000", "sceneCamera": "-65 20 8.5", "sceneLayers": "plates",
@@ -276,9 +334,10 @@ final class GlobeTests: XCTestCase {
 
         globe.pinch(withScale: 2, velocity: 2)
         Thread.sleep(forTimeInterval: 0.5)
-        XCTAssertLessThan(try camera(app)[2], 6, "pinching out comes closer")
-        globe.pinch(withScale: 0.4, velocity: -2)
+        let close = try camera(app)[2]
+        XCTAssertLessThan(close, 6, "pinching out comes closer")
+        globe.pinch(withScale: 0.6, velocity: -2) // wider, and a finger would land on a button
         Thread.sleep(forTimeInterval: 0.5)
-        XCTAssertGreaterThan(try camera(app)[2], 6)
+        XCTAssertGreaterThan(try camera(app)[2], close * 1.2)
     }
 }

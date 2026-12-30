@@ -33,7 +33,8 @@ def unescape(text):
 
 
 overrides = json.loads((IOS / "Localization/overrides.json").read_text())
-source = "\n".join(p.read_text() for p in (IOS / "PaleBlueDot").rglob("*.swift"))
+source = "\n".join(p.read_text() for folder in ("PaleBlueDot", "PaleBlueDotWidget", "Shared")
+                   for p in (IOS / folder).rglob("*.swift"))
 used = set(re.findall(r'\bL\("([a-z0-9_]+)"', source))
 bad, dropped = [], {n.get("name") for n in ET.parse(RES / "values/strings.xml").getroot()
                     if n.get("name").startswith("wallpaper_") or re.search(r"android|wallpaper|google", n.text or "", re.I)}
@@ -50,6 +51,8 @@ for folder, language in LANGUAGES.items():
         if node.get("formatted") != "false":
             text = re.sub(r"%(\d+)\$s", r"%\1$@", text)
             text = re.sub(r"%(\d+)\$d", r"%\1$lld", text)
+            if key == "text_year_timeline_1_s":
+                text = text.replace("%1$lld", "%1$@")  # a year is not written as 2,026
         values[key] = text
     for key, texts in overrides.items():
         if language in texts:

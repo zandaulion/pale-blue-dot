@@ -8,16 +8,20 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.layoutDirection) private var direction
+    @State private var tourControls: CGFloat = 0
 
     var body: some View {
         let layers = app.scene(systemReduceMotion: systemReduceMotion)
         GeometryReader { window in
-            let place = PanelPlace(window, card: app.panel?.isCard ?? false)
+            let place = PanelPlace(window, card: app.panel?.isCard ?? false), tourPlace = TourPlace(window, controls: tourControls)
             ZStack {
-                GlobeView(model: app.globe, layers: layers, framing: framing(place), events: app.visibleEvents,
-                          clouds: app.earth.clouds, pins: app.book.pins, onTap: app.tapped, onHold: app.held)
+                GlobeView(model: app.globe, layers: layers, framing: framing(place, tourPlace), events: app.visibleEvents,
+                          clouds: app.earth.clouds, pins: app.book.pins, marked: app.marked, tour: app.tour, onTap: app.tapped, onHold: app.held)
                     .ignoresSafeArea()
                 controls(place, layers)
+                if let tour = app.tour, app.panel == nil {
+                    EclipseView(tour: tour, place: tourPlace, controlsHeight: $tourControls).transition(.opacity)
+                }
                 if let panel = app.panel {
                     PanelView(panel: panel, wide: place.wide)
                         .frame(width: place.width, height: place.height)
@@ -31,6 +35,9 @@ struct RootView: View {
             .accessibilityHidden(app.welcoming)
             .overlay { if app.welcoming { WelcomeView().transition(.opacity) } }
             .animation(.easeOut(duration: 0.3), value: app.welcoming)
+            #if DEBUG
+            .overlay { if WidgetPreview.isWanted { WidgetPreview() } }
+            #endif
         }
         .background(.black)
         .environment(app)
@@ -44,10 +51,11 @@ struct RootView: View {
                 try? await Task.sleep(for: .seconds(300))
             }
         }
+        .onOpenURL(perform: app.open)
         .onChange(of: phase, initial: true) { _, phase in
             app.sound.setForeground(phase == .active)
             if phase != .active {
-                app.globe.saveView()
+                app.globe.saveView(app.sceneBefore)
                 app.saveTime()
             }
         }
@@ -55,8 +63,10 @@ struct RootView: View {
 
     private struct Refresh: Equatable { let active, clouds: Bool }
 
-    private func framing(_ place: PanelPlace) -> SIMD2<Float> {
-        guard app.panel != nil else { return .zero }
+    private func framing(_ place: PanelPlace, _ tourPlace: TourPlace) -> SIMD2<Float> {
+        guard app.panel != nil else {
+            return app.tour.map { tourPlace.framing(controls: tourControls, sky: $0.sky, rightToLeft: direction == .rightToLeft) } ?? .zero
+        }
         return place.wide ? SIMD2(direction == .rightToLeft ? -place.covered : place.covered, 0) : SIMD2(0, -place.covered)
     }
 
@@ -70,7 +80,7 @@ struct RootView: View {
             ChallengeBanner()
             Spacer()
             // A panel at the bottom takes the buttons' place.
-            if place.wide || app.panel == nil {
+            if app.tour == nil, place.wide || app.panel == nil {
                 if app.showsTimeSlider, !app.exploring { TimeSlider(reduceMotion: layers.reduceMotion) }
                 if let journey = app.activeJourney?.journey, app.panel == nil, app.challenge == nil {
                     PillButton("\(L("text_resume")) · \(L(journey.title))", icon: "map", id: "resume-journey") { app.resumeJourney() }

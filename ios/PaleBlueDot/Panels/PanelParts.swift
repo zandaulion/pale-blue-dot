@@ -37,6 +37,8 @@ struct PanelView: View {
         case .journey: app.activeJourney.map { L($0.journey.title) } ?? L("explore_journey_title")
         case .notebook: L("explore_notebook_title")
         case .saved: L("text_saved_observation")
+        case .eclipses: L("eclipse_list_title")
+        case .eclipsePlace: L("eclipse_filter_place")
         }
     }
 
@@ -64,6 +66,8 @@ struct PanelView: View {
                     case .journey: JourneyPanel()
                     case .notebook: NotebookPanel()
                     case .saved: EventPanel(saved: true)
+                    case .eclipses: EclipsesPanel()
+                    case .eclipsePlace: EclipsePlacePanel()
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
