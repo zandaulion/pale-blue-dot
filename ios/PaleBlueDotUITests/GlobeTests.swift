@@ -81,6 +81,32 @@ final class GlobeTests: XCTestCase {
         try shoot("panel-guide")
     }
 
+    func testEvents() throws {
+        let app = launch(["sceneTime": "1782100800000", "sceneCamera": "-65 20 5", "sceneEvents": "1"])
+        let globe = app.otherElements["globe"].firstMatch
+        try shoot("events")
+        globe.tap() // the quake is in the middle
+        XCTAssertTrue(app.staticTexts["M 6.5 - Test quake"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.links["source"].exists || app.buttons["source"].exists)
+        try shoot("event-card")
+        app.buttons["close-panel"].tap()
+        app.buttons["events"].tap()
+        let volcano = app.buttons["event-Test volcano"]
+        XCTAssertTrue(volcano.waitForExistence(timeout: 10))
+        try shoot("event-list")
+        volcano.tap()
+        XCTAssertTrue(app.staticTexts["Test volcano"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 3)
+        try shoot("event-from-list")
+        app.buttons["close-panel"].tap()
+        app.buttons["find-moon"].tap()
+        Thread.sleep(forTimeInterval: 4)
+        XCTAssertEqual(try camera(app)[2], 12, accuracy: 0.5, "the arrow turns the view to the Moon")
+        try shoot("find-moon")
+        _ = launch(["sceneTime": "1782100800000", "sceneCamera": "-65 20 5", "scenePanel": "station"])
+        try shoot("station")
+    }
+
     func testLanguages() throws {
         for (language, layers) in [("ar", "الطبقات"), ("de", "Ebenen"), ("ja", "レイヤー")] {
             let app = launch(["sceneTime": "1782100800000", "sceneCamera": "-65 20 8.5", "sceneLayers": "plates",

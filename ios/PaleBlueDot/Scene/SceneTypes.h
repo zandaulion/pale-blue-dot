@@ -26,8 +26,12 @@ struct FrameUniforms {
 
     float cloudRotation;
     float cloudOpacity;
+    float liveClouds;                // 1 while the clouds are NASA's picture, a map like the others
     float showTerminator;
     float showAurora;
+
+    simd_float3 station;             // the space station
+    float orbitTurn;                 // radians
 
     float moonOutline;               // strength of the outline near new Moon
     float sunRadius;                 // Earth radii

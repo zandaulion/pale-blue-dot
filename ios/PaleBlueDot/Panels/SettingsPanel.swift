@@ -21,6 +21,10 @@ struct GuidePanel: View {
 
     private var entries: [(title: String, body: String)] {
         [(L("text_sunlight_and_city_lights"), L("text_calculated_sunlight_shows_the_current_day_and_night_sides")),
+         (L("companion_clouds"), L("text_generated_clouds_are_illustrative_satellite_mode_derives_opacity")),
+         (L("text_earthquakes"), L("text_usgs_reports_magnitude_4_5_earthquakes_from_the_last_seven_days")),
+         (L("text_volcanoes_wildfires_and_storms"), L("text_nasa_eonet_open_reports_may_have_older_observation_dates")),
+         (L("text_iss"), L("text_illustrated_orbit_not_live_tracking")),
          (L("text_aurora"), L("text_decorative_illustration_not_a_forecast")),
          (L("text_day_night_boundary"), L("text_calculated_terminator_line_2")),
          (L("text_constellations"), L("text_catalog_stars_joined_into_familiar_patterns")),

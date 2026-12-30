@@ -4,7 +4,7 @@ import GlobeCore
 
 /// Lets the UI tests open a chosen scene, with environment variables such as
 /// `sceneTime=1786556751000`, `sceneCamera="-65 20 5.4"`, `sceneFace=moon` `sceneLayers="clouds guides"`
-/// and `scenePanel=layers`.
+/// `sceneEvents=1` and `scenePanel=layers`.
 /// Not in release builds.
 @MainActor
 enum LaunchScene {
@@ -23,6 +23,19 @@ enum LaunchScene {
         }
     }
 
+    /// The quake is in the middle of the view from "-65 20".
+    private static let samples: [EarthEvent] = {
+        func event(_ kind: EarthEvent.Kind, _ lat: Double, _ lon: Double, _ title: String, magnitude: Double? = nil) -> EarthEvent {
+            let hourAgo = Int64(Date.now.timeIntervalSince1970 * 1000) - 3_700_000
+            return EarthEvent(id: title, place: LatLon(lat, lon), title: title, kind: kind, observedAtMs: hourAgo,
+                              updatedAtMs: magnitude == nil ? nil : hourAgo, source: magnitude == nil ? "NASA EONET" : "USGS",
+                              link: URL(string: "https://earthquake.usgs.gov/"), magnitude: magnitude,
+                              depthKm: magnitude.map { _ in 10 }, markerSize: magnitude == nil ? 16 : 28)
+        }
+        return [event(.earthquake, 20, 25, "M 6.5 - Test quake", magnitude: 6.5), event(.volcano, -2, 29, "Test volcano"),
+                event(.wildfire, 41, 0, "Test wildfire"), event(.storm, 5, 60, "Test storm")]
+    }()
+
     static var isTest: Bool { setting("uiTest") != nil }
 
     static func apply(to app: AppModel) {
@@ -30,6 +43,8 @@ enum LaunchScene {
         if names.contains("clouds") { app.layers.clouds = .generated }
         if names.contains("guides") { app.layers.latitudeGuides = true }
         if names.contains("plates") { app.layers.plateBoundaries = true }
+        app.earth.online = !isTest
+        if setting("sceneEvents") != nil { app.earth.show(samples) }
         app.panel = setting("scenePanel").flatMap(Panel.init)
     }
 }

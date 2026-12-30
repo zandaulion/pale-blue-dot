@@ -22,6 +22,9 @@ struct PanelView: View {
         case .layers: L("companion_layers")
         case .settings: L("companion_settings")
         case .guide: L("text_guide")
+        case .events: L("text_current_events")
+        case .event: app.event?.kind.label ?? ""
+        case .station: L("text_iss")
         }
     }
 
@@ -34,12 +37,15 @@ struct PanelView: View {
                     case .layers: LayersPanel()
                     case .settings: SettingsPanel()
                     case .guide: GuidePanel()
+                    case .events: EventsPanel()
+                    case .event: EventPanel()
+                    case .station: StationPanel()
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(EdgeInsets(top: 4, leading: 20, bottom: 24, trailing: 20))
             }
-            .id(panel) // a new panel starts at its top
+            .id("\(panel)\(panel == .event ? app.event?.id ?? "" : "")") // a new panel starts at its top
             .accessibilityIdentifier("panel-\(panel.rawValue)")
         }
         .foregroundStyle(.white)
@@ -98,12 +104,16 @@ struct PanelHeading: View {
 
 struct PanelSwitch: View {
     let title, detail, id: String
+    var dot: Color?
     @Binding var isOn: Bool
 
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body)
+                HStack(spacing: 8) {
+                    if let dot { Dot(color: dot) }
+                    Text(title).font(.body)
+                }
                 Text(detail).font(.footnote).foregroundStyle(Palette.quiet)
             }
         }
@@ -114,7 +124,9 @@ struct PanelSwitch: View {
 }
 
 struct PanelAction: View {
-    let title, icon, id: String
+    let title: String
+    var icon: String?
+    let id: String
     var detail: String?
     var chevron = true
     let action: () -> Void
@@ -122,7 +134,7 @@ struct PanelAction: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: icon).frame(width: 24)
+                if let icon { Image(systemName: icon).frame(width: 24) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.body)
                     if let detail { Text(detail).font(.footnote).foregroundStyle(Palette.quiet) }
@@ -155,6 +167,8 @@ struct PillButton: View {
         Button(action: action) {
             Label(title, systemImage: icon)
                 .font(.callout.weight(.medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 44)
                 .background(Color(red: 9 / 255, green: 17 / 255, blue: 29 / 255).opacity(0.88), in: .capsule)

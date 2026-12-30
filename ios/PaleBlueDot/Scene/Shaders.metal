@@ -81,7 +81,7 @@ fragment float4 earthFragment(SphereOut in [[stage_in]], constant FrameUniforms 
     if (frame.lunarVisibility > 0.5) surface += dayColor * 0.16 * (1.0 - dayFactor);
 
     // Clouds, lit by the Sun and faintly visible at night.
-    float2 cloudCoord = float2(in.texCoord.x + frame.cloudRotation, in.texCoord.y);
+    float2 cloudCoord = frame.liveClouds > 0.5 ? geo : float2(in.texCoord.x + frame.cloudRotation, in.texCoord.y);
     float cloudAlpha = cloudMap.sample(mapSampler, cloudCoord).r * frame.cloudOpacity;
     float cloudBrightness = mix(0.06, (0.1 + 0.9 * diffuse) * eclipseDim, dayFactor);
     surface = mix(surface, float3(cloudBrightness), cloudAlpha);
@@ -278,6 +278,58 @@ fragment float4 constellationFragment(PointOut in [[stage_in]], float2 coord [[p
     float dist = length(coord - 0.5) * 2.0;
     if (dist > 1.0) discard_fragment();
     return float4(in.color.rgb, 1.0 - dist * dist);
+}
+
+// ---- Events and the space station ----
+
+struct EventVertex {
+    packed_float3 position;
+    float size;
+    float kind;                      // the order of EarthEvent.Kind
+};
+
+struct MarkerOut {
+    float4 position [[position]];
+    float size [[point_size]];
+    float4 center;
+    float4 edge;
+};
+
+vertex MarkerOut eventVertex(uint id [[vertex_id]], const device EventVertex *events [[buffer(0)]],
+                             constant FrameUniforms &frame [[buffer(1)]]) {
+    const float3 centers[] = { {1.0, 0.6, 0.0}, {1.0, 0.1, 0.5}, {1.0, 0.18, 0.05}, {0.25, 0.65, 1.0} };
+    const float3 edges[] = { {1.0, 0.85, 0.2}, {0.9, 0.3, 0.65}, {1.0, 0.4, 0.15}, {0.55, 0.8, 1.0} };
+    float3 p = events[id].position;
+    int kind = int(events[id].kind);
+    float pulse = 1.0 + 0.2 * sin(frame.time * 3.0 + p.x * 10.0);
+    return { frame.viewProjection * float4(p, 1.0), events[id].size * pulse * frame.pixelsPerDp,
+             float4(centers[kind], 0.85), float4(edges[kind], 0.85) };
+}
+
+vertex MarkerOut stationVertex(constant FrameUniforms &frame [[buffer(1)]]) {
+    return { frame.viewProjection * float4(frame.station, 1.0), 28.0f * frame.pixelsPerDp, float4(1.0), float4(1.0) };
+}
+
+fragment float4 markerFragment(MarkerOut in [[stage_in]], float2 coord [[point_coord]]) {
+    float dist = length(coord - 0.5) * 2.0;
+    if (dist > 1.0) discard_fragment();
+    float4 color = mix(in.center, in.edge, dist);
+    return float4(color.rgb, color.a * (1.0 - smoothstep(0.2, 1.0, dist)));
+}
+
+struct OrbitOut {
+    float4 position [[position]];
+};
+
+vertex OrbitOut orbitVertex(uint id [[vertex_id]], const device packed_float3 *points [[buffer(0)]],
+                            constant FrameUniforms &frame [[buffer(1)]]) {
+    float3 p = points[id];
+    float c = cos(frame.orbitTurn), s = sin(frame.orbitTurn);
+    return { frame.viewProjection * float4(p.x * c + p.z * s, p.y, -p.x * s + p.z * c, 1.0) };
+}
+
+fragment float4 orbitFragment(OrbitOut in [[stage_in]]) {
+    return float4(1.0, 0.85, 0.2, 0.7);
 }
 
 // ---- Lines ----

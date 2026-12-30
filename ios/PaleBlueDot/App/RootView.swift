@@ -12,9 +12,10 @@ struct RootView: View {
     var body: some View {
         let layers = app.layers.scene(systemReduceMotion: systemReduceMotion)
         GeometryReader { window in
-            let place = PanelPlace(window)
+            let place = PanelPlace(window, card: app.panel?.isCard ?? false)
             ZStack {
-                GlobeView(model: app.globe, layers: layers, framing: framing(place))
+                GlobeView(model: app.globe, layers: layers, framing: framing(place), events: app.visibleEvents,
+                          clouds: app.earth.clouds, onTap: app.tapped)
                     .ignoresSafeArea()
                 controls(place)
                 if let panel = app.panel {
@@ -33,10 +34,19 @@ struct RootView: View {
         .environment(\.locale, AppLanguage.locale)
         .preferredColorScheme(.dark)
         .tint(Palette.link)
+        .task(id: Refresh(active: phase == .active, clouds: app.layers.clouds == .live)) {
+            // The store knows what is old enough to fetch again.
+            while phase == .active, !Task.isCancelled {
+                app.earth.refresh(clouds: app.layers.clouds == .live)
+                try? await Task.sleep(for: .seconds(300))
+            }
+        }
         .onChange(of: phase) { _, phase in
             if phase != .active { app.globe.saveView() }
         }
     }
+
+    private struct Refresh: Equatable { let active, clouds: Bool }
 
     private func framing(_ place: PanelPlace) -> SIMD2<Float> {
         guard app.panel != nil else { return .zero }
@@ -52,7 +62,11 @@ struct RootView: View {
             Spacer()
             // A panel at the bottom takes the buttons' place.
             if place.wide || app.panel == nil {
-                PillButton(L("companion_layers"), icon: "square.3.layers.3d", id: "layers") { app.panel = .layers }
+                SkyArrows(globe: app.globe)
+                HStack {
+                    PillButton(L("text_current_events"), icon: "dot.radiowaves.left.and.right", id: "events") { app.panel = .events }
+                    PillButton(L("companion_layers"), icon: "square.3.layers.3d", id: "layers") { app.panel = .layers }
+                }
             }
         }
         .padding(12)
@@ -68,13 +82,14 @@ struct PanelPlace {
     /// The covered share of the window's width when wide, or of its height.
     let covered: Float
 
-    init(_ window: GeometryProxy) {
+    /// Cards are lower than panels, where they are at the bottom.
+    init(_ window: GeometryProxy, card: Bool) {
         let safe = window.size, inset = window.safeAreaInsets
         let fullWidth = max(safe.width + inset.leading + inset.trailing, 1)
         let fullHeight = max(safe.height + inset.top + inset.bottom, 1)
         wide = safe.width >= 600
         width = max(wide ? min(420, safe.width / 2) : safe.width - 2 * Self.margin, 0)
-        height = max(wide ? safe.height - 2 * Self.margin : min(fullHeight * 0.56, safe.height - 2 * Self.margin), 0)
+        height = max(wide ? safe.height - 2 * Self.margin : min(fullHeight * (card ? 0.44 : 0.56), safe.height - 2 * Self.margin), 0)
         covered = Float(wide ? (width + Self.margin + inset.trailing) / fullWidth
                         : (height + Self.margin + inset.bottom) / fullHeight)
     }

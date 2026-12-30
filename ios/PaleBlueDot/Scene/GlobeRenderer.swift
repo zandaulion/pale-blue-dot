@@ -6,8 +6,8 @@ extension Matrix4 {
     var simd: simd_float4x4 { simd_float4x4(c0, c1, c2, c3) }
 }
 
-/// How clouds are drawn. `live` arrives with NASA's imagery in a later step.
-enum CloudMode: String { case off, generated }
+/// How clouds are drawn. `live` shows the generated ones until NASA's picture is there.
+enum CloudMode: String { case off, generated, live }
 
 /// What to draw. Defaults match the Android app's.
 struct SceneLayers {
@@ -17,6 +17,7 @@ struct SceneLayers {
     var aurora = true
     var latitudeGuides = false
     var plateBoundaries = false
+    var iss = true
     var reduceMotion = false
 }
 
@@ -35,6 +36,8 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     var lunarVisibility: EclipseShading.LunarVisibility?
     /// Where Earth sits, see `SceneView.framing`. It glides there when a panel opens or closes.
     var framing = SIMD2<Float>.zero
+    /// The size of the view in points, as last drawn.
+    private var viewSize = CGSize.zero
     private var shownFraming: SIMD2<Float>?
     private var framedAt = 0.0
     /// Called once the maps are loaded and the first full frame is on its way.
@@ -57,15 +60,21 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         let moon: MTLTexture
     }
 
+    private var events: [EarthEvent] = []
+    private var eventMarkers: Points?
+    private var liveClouds: MTLTexture?
+    private var liveCloudsDate: String?
+
     private enum Blend { case opaque, over, add }
 
     private let device: MTLDevice
     private let queue: MTLCommandQueue
     private let earthPipeline, moonPipeline, moonOutlinePipeline, sunPipeline: MTLRenderPipelineState
     private let starPipeline, constellationPipeline, skyLinePipeline, linePipeline: MTLRenderPipelineState
+    private let eventPipeline, stationPipeline, orbitPipeline: MTLRenderPipelineState
     private let noDepth, testDepth, writeDepth: MTLDepthStencilState
     private let earth, moon: Mesh
-    private let stars, constellationStars, constellationLines, latitudeGuides, plateBoundaries: Points
+    private let stars, constellationStars, constellationLines, latitudeGuides, plateBoundaries, orbit: Points
     private let clouds: MTLTexture
     private var maps: Maps?
     private let started = CACurrentMediaTime()
@@ -103,6 +112,10 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         skyLinePipeline = try pipeline("lineVertex", "lineFragment", .add)
         linePipeline = try pipeline("lineVertex", "lineFragment", .over)
 
+        eventPipeline = try pipeline("eventVertex", "markerFragment", .over)
+        stationPipeline = try pipeline("stationVertex", "markerFragment", .over)
+        orbitPipeline = try pipeline("orbitVertex", "orbitFragment", .over)
+
         func depth(_ compare: MTLCompareFunction, write: Bool) throws -> MTLDepthStencilState {
             let d = MTLDepthStencilDescriptor()
             d.depthCompareFunction = compare
@@ -135,6 +148,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         guard let plates = Bundle.main.url(forResource: "plate_boundaries_v1", withExtension: "json")
         else { throw Failure.map("plate_boundaries_v1") }
         plateBoundaries = try points(PlateBoundaries.lines(json: Data(contentsOf: plates)), floatsEach: 6)
+        orbit = try points(SpaceStation.ribbon(), floatsEach: 3)
         clouds = try Self.cloudTexture(device, queue)
         super.init()
         loadMaps()
@@ -198,7 +212,38 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         }
     }
 
+    // MARK: - Live data
+
+    func show(_ events: [EarthEvent]) {
+        guard events != self.events else { return }
+        self.events = events
+        let values = EventMarkers.vertices(events)
+        eventMarkers = values.withUnsafeBytes { bytes in
+            bytes.baseAddress.flatMap { device.makeBuffer(bytes: $0, length: bytes.count) }
+        }.map { Points(buffer: $0, count: events.count) }
+    }
+
+    func show(_ picture: EarthStore.Clouds) {
+        guard picture.date != liveCloudsDate else { return }
+        liveCloudsDate = picture.date
+        let device = device, queue = queue
+        Task {
+            let made = await Task.detached {
+                picture.cover.withUnsafeBytes {
+                    try? Self.texture(.r8Unorm, SatelliteClouds.width, SatelliteClouds.height, $0.baseAddress!,
+                                      bytesPerRow: SatelliteClouds.width, device, queue)
+                }
+            }.value
+            if let made { liveClouds = made }
+        }
+    }
+
     // MARK: - Drawing
+
+    /// The view as it is on the screen now, measured in points.
+    func scene() -> SceneView {
+        camera.scene(width: Float(viewSize.width), height: Float(viewSize.height), framing: shownFraming ?? framing)
+    }
 
     /// Frames the GPU may still be working on. Asking for a drawable when none is free would block
     /// the main thread, and touches with it, so a frame that would have to wait is skipped.
@@ -216,6 +261,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
               let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let commands = queue.makeCommandBuffer(),
               let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return }
+        viewSize = view.bounds.size
         let scale = Float(view.drawableSize.width / max(view.bounds.width, 1))
         var frame = uniforms(size: view.drawableSize, pixelScale: max(scale / Self.androidDensity, 1), now: now)
 
@@ -245,7 +291,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
             draw(moon, moonPipeline, encoder)
             encoder.setFragmentTexture(maps.day, index: 0)
             encoder.setFragmentTexture(maps.night, index: 1)
-            encoder.setFragmentTexture(clouds, index: 2)
+            encoder.setFragmentTexture(layers.clouds == .live ? liveClouds ?? clouds : clouds, index: 2)
             draw(earth, earthPipeline, encoder)
             encoder.setCullMode(.none)
 
@@ -255,6 +301,14 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
             }
             if layers.latitudeGuides {
                 drawLines(latitudeGuides, linePipeline, [0.40, 0.92, 1, 0.60], width: 1.5 * frame.pixelsPerDp, encoder)
+            }
+            if let eventMarkers { draw(eventMarkers, eventPipeline, encoder) }
+            if layers.iss {
+                encoder.setRenderPipelineState(orbitPipeline)
+                encoder.setVertexBuffer(orbit.buffer, offset: 0, index: 0)
+                encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: orbit.count)
+                encoder.setRenderPipelineState(stationPipeline)
+                encoder.drawPrimitives(type: .point, vertexStart: 0, vertexCount: 1)
             }
         }
         encoder.endEncoding()
@@ -334,8 +388,12 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
             f.lunarMoonMid = visibility.midMoon
             f.lunarMoonEnd = visibility.endMoon
         }
-        f.cloudRotation = animation * 0.0017
-        f.cloudOpacity = layers.clouds == .generated ? 1 : 0
+        let live = layers.clouds == .live && liveClouds != nil
+        f.liveClouds = live ? 1 : 0
+        f.cloudRotation = live ? 0 : animation * 0.0017
+        f.cloudOpacity = layers.clouds == .off ? 0 : live ? 0.5 : 1
+        f.station = SpaceStation.position(timeMs)
+        f.orbitTurn = Float(SpaceStation.turn(timeMs))
         f.showTerminator = layers.terminator ? 1 : 0
         f.showAurora = layers.aurora ? 1 : 0
         f.moonOutline = MoonScene.outlineStrength(illumination: MoonScene.illumination(moon: moon, sun: sun))

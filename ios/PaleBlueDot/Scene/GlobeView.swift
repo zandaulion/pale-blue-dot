@@ -10,6 +10,7 @@ final class GlobeModel {
     private static let savedView = "camera"
 
     private let store: UserDefaults
+    fileprivate weak var renderer: GlobeRenderer?
 
     init(store: UserDefaults) {
         self.store = store
@@ -21,6 +22,9 @@ final class GlobeModel {
         #endif
     }
 
+    /// The view as it is on the screen now, measured in points.
+    func scene() -> SceneView? { renderer?.scene() }
+
     func saveView() {
         store.set([camera.azimuth, camera.elevation, camera.distance], forKey: Self.savedView)
     }
@@ -31,6 +35,9 @@ struct GlobeView: UIViewRepresentable {
     let model: GlobeModel
     let layers: SceneLayers
     let framing: SIMD2<Float>
+    let events: [EarthEvent]
+    let clouds: EarthStore.Clouds?
+    let onTap: (SIMD2<Float>, SceneView) -> Void
 
     func makeCoordinator() -> GlobeTouches { GlobeTouches(camera: model.camera) }
 
@@ -55,6 +62,7 @@ struct GlobeView: UIViewRepresentable {
             let renderer = try GlobeRenderer(device: device, camera: model.camera, clock: model.clock)
             renderer.onReady = { [weak view] in view?.isReady = true }
             context.coordinator.renderer = renderer
+            model.renderer = renderer
             view.delegate = renderer
         } catch {
             // Every device that runs iOS 17 has Metal, so this is a programming error.
@@ -65,8 +73,12 @@ struct GlobeView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: MTKView, context: Context) {
-        context.coordinator.renderer?.layers = layers
-        context.coordinator.renderer?.framing = framing
+        context.coordinator.onTap = onTap
+        guard let renderer = context.coordinator.renderer else { return }
+        renderer.layers = layers
+        renderer.framing = framing
+        renderer.show(events)
+        if let clouds { renderer.show(clouds) }
     }
 }
 
@@ -130,6 +142,7 @@ final class GlobeMetalView: MTKView {
 final class GlobeTouches: NSObject {
     private let camera: OrbitCamera
     var renderer: GlobeRenderer? // the view holds its delegate weakly
+    var onTap: ((SIMD2<Float>, SceneView) -> Void)?
 
     init(camera: OrbitCamera) { self.camera = camera }
 
@@ -141,7 +154,8 @@ final class GlobeTouches: NSObject {
         wheel.allowedScrollTypesMask = .discrete
         wheel.allowedTouchTypes = []
         let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinch(_:)))
-        for recognizer in [drag, wheel, pinch] { view.addGestureRecognizer(recognizer) }
+        let tap = UITapGestureRecognizer(target: self, action: #selector(tap(_:)))
+        for recognizer in [drag, wheel, pinch, tap] { view.addGestureRecognizer(recognizer) }
     }
 
     @objc private func drag(_ gesture: UIPanGestureRecognizer) {
@@ -160,6 +174,12 @@ final class GlobeTouches: NSObject {
         case .cancelled, .failed: camera.endDrag(velocity: .zero)
         default: break
         }
+    }
+
+    @objc private func tap(_ gesture: UITapGestureRecognizer) {
+        guard let renderer else { return }
+        let point = gesture.location(in: gesture.view)
+        onTap?(SIMD2(Float(point.x), Float(point.y)), renderer.scene())
     }
 
     @objc private func pinch(_ gesture: UIPinchGestureRecognizer) {
