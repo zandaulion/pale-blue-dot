@@ -1,0 +1,16 @@
+{
+ "narration_android_label": {"en": "Device voice", "ar": "صوت الجهاز", "de": "Gerätestimme", "es": "Voz del dispositivo", "fr": "Voix de l'appareil", "hi": "डिवाइस की आवाज़", "ja": "デバイスの音声", "ko": "기기 음성", "pt-BR": "Voz do dispositivo", "ro": "Vocea dispozitivului", "uk": "Голос пристрою", "zh-Hans": "设备语音"},
+ "text_choose_a_date_to_hold_the_globe_in_an_explicit_lesson_time_today": {
+  "en": "Choose a date to hold the globe at that moment. Today stays on real time.",
+  "ar": "اختر تاريخًا لتثبيت الكرة الأرضية عند تلك اللحظة. تبقى لوحة «اليوم» على الوقت الفعلي.",
+  "de": "Wähle ein Datum, um den Globus in diesem Moment festzuhalten. „Heute“ bleibt in Echtzeit.",
+  "es": "Elige una fecha para fijar el globo en ese momento. Hoy sigue en tiempo real.",
+  "fr": "Choisis une date pour figer le globe à ce moment. Aujourd'hui reste en temps réel.",
+  "hi": "ग्लोब को उस पल पर रोकने के लिए एक तारीख चुनें। 'आज' वास्तविक समय पर ही रहता है।",
+  "ja": "日付を選ぶと、地球儀をその時点で止められます。「今日」は現在の時刻のままです。",
+  "ko": "날짜를 고르면 지구본을 그 순간에 멈춰 둘 수 있습니다. 오늘 화면은 실제 시간을 따릅니다.",
+  "pt-BR": "Escolha uma data para fixar o globo naquele momento. Hoje continua em tempo real.",
+  "ro": "Alege o dată pentru a opri globul în acel moment. Astăzi rămâne în timp real.",
+  "uk": "Вибери дату, щоб зупинити глобус у той момент. «Сьогодні» лишається в реальному часі.",
+  "zh-Hans": "选择一个日期，让地球仪停在那一刻。“今天”仍显示实时情况。"}
+}

@@ -13,9 +13,10 @@ final class GlobeTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    private func launch(_ scene: [String: String]) -> XCUIApplication {
+    private func launch(_ scene: [String: String], language: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchEnvironment = scene
+        app.launchEnvironment = scene.merging(["uiTest": "1"]) { $1 }
+        if let language { app.launchArguments = ["-AppleLanguages", "(\(language))"] }
         app.launch()
         let globe = app.otherElements["globe"].firstMatch
         XCTAssertTrue(globe.waitForExistence(timeout: 30))
@@ -60,6 +61,34 @@ final class GlobeTests: XCTestCase {
         _ = launch(["sceneTime": "1782100800000", "sceneFace": "sun", "sceneCamera": "0 0 12"])
         Thread.sleep(forTimeInterval: 4)
         try shoot("sun")
+    }
+
+    func testPanels() throws {
+        let app = launch(["sceneTime": "1782100800000", "sceneCamera": "-65 20 8.5"])
+        app.buttons["layers"].tap()
+        let plates = app.switches["layer-plates"].firstMatch
+        XCTAssertTrue(plates.waitForExistence(timeout: 10))
+        app.segmentedControls["clouds"].buttons.element(boundBy: 1).tap()
+        try shoot("panel-layers")
+        XCTAssertGreaterThan(app.otherElements["globe"].firstMatch.frame.width, 0, "the globe stays there")
+        app.buttons["close-panel"].tap()
+        XCTAssertTrue(plates.waitForNonExistence(timeout: 10))
+        app.buttons["settings"].tap()
+        XCTAssertTrue(app.buttons["language"].waitForExistence(timeout: 10))
+        try shoot("panel-settings")
+        app.buttons["guide"].tap()
+        XCTAssertTrue(app.buttons["back"].waitForExistence(timeout: 10))
+        try shoot("panel-guide")
+    }
+
+    func testLanguages() throws {
+        for (language, layers) in [("ar", "الطبقات"), ("de", "Ebenen"), ("ja", "レイヤー")] {
+            let app = launch(["sceneTime": "1782100800000", "sceneCamera": "-65 20 8.5", "sceneLayers": "plates",
+                              "scenePanel": "layers"], language: language)
+            XCTAssertTrue(app.switches["layer-plates"].firstMatch.waitForExistence(timeout: 10))
+            try shoot("language-\(language)")
+            XCTAssertTrue(app.staticTexts[layers].exists, "the title is in \(language)")
+        }
     }
 
     func testTouch() throws {

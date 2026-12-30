@@ -28,6 +28,13 @@ targets:
     platform: iOS
     sources:
       - path: PaleBlueDot
+      - path: Generated/Strings
+        name: Strings
+      - path: ../app/src/main/assets
+        name: Data
+        includes:
+          - plate_boundaries_v1.json
+        buildPhase: resources
       # The Android app's own maps, so there is one copy of each.
       - path: ../app/src/main/res/drawable-nodpi
         name: Maps
@@ -45,6 +52,7 @@ targets:
         # The eclipse shading needs exact small angles.
         MTL_FAST_MATH: NO
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Pale Blue Dot
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

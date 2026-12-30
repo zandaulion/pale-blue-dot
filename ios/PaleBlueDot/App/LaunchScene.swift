@@ -3,7 +3,8 @@ import Foundation
 import GlobeCore
 
 /// Lets the UI tests open a chosen scene, with environment variables such as
-/// `sceneTime=1786556751000`, `sceneCamera="-65 20 5.4"`, `sceneFace=moon` and `sceneLayers="clouds guides"`.
+/// `sceneTime=1786556751000`, `sceneCamera="-65 20 5.4"`, `sceneFace=moon` `sceneLayers="clouds guides"`
+/// and `scenePanel=layers`.
 /// Not in release builds.
 @MainActor
 enum LaunchScene {
@@ -22,10 +23,14 @@ enum LaunchScene {
         }
     }
 
-    static func apply(to layers: inout SceneLayers) {
+    static var isTest: Bool { setting("uiTest") != nil }
+
+    static func apply(to app: AppModel) {
         let names = setting("sceneLayers")?.split(separator: " ") ?? []
-        if names.contains("clouds") { layers.clouds = .generated }
-        if names.contains("guides") { layers.latitudeGuides = true }
+        if names.contains("clouds") { app.layers.clouds = .generated }
+        if names.contains("guides") { app.layers.latitudeGuides = true }
+        if names.contains("plates") { app.layers.plateBoundaries = true }
+        app.panel = setting("scenePanel").flatMap(Panel.init)
     }
 }
 #endif

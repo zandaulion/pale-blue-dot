@@ -9,8 +9,11 @@ final class GlobeModel {
     let clock = SceneClock()
     private static let savedView = "camera"
 
-    init() {
-        if let saved = UserDefaults.standard.array(forKey: Self.savedView) as? [Float], saved.count == 3 {
+    private let store: UserDefaults
+
+    init(store: UserDefaults) {
+        self.store = store
+        if let saved = store.array(forKey: Self.savedView) as? [Float], saved.count == 3 {
             camera.restore(azimuth: saved[0], elevation: saved[1], distance: saved[2])
         }
         #if DEBUG
@@ -19,7 +22,7 @@ final class GlobeModel {
     }
 
     func saveView() {
-        UserDefaults.standard.set([camera.azimuth, camera.elevation, camera.distance], forKey: Self.savedView)
+        store.set([camera.azimuth, camera.elevation, camera.distance], forKey: Self.savedView)
     }
 }
 
@@ -27,6 +30,7 @@ final class GlobeModel {
 struct GlobeView: UIViewRepresentable {
     let model: GlobeModel
     let layers: SceneLayers
+    let framing: SIMD2<Float>
 
     func makeCoordinator() -> GlobeTouches { GlobeTouches(camera: model.camera) }
 
@@ -60,7 +64,10 @@ struct GlobeView: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: MTKView, context: Context) { context.coordinator.renderer?.layers = layers }
+    func updateUIView(_ view: MTKView, context: Context) {
+        context.coordinator.renderer?.layers = layers
+        context.coordinator.renderer?.framing = framing
+    }
 }
 
 final class GlobeMetalView: MTKView {

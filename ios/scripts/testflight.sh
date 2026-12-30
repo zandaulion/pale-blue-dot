@@ -29,7 +29,7 @@ quietly() {
   fi
 }
 
-xcodegen generate > /dev/null
+scripts/generate.sh
 
 # Archived unsigned: a signed archive would ask for a development profile, and those need a
 # registered device. The export signs for the App Store.
@@ -38,7 +38,8 @@ quietly "Archiving" xcodebuild archive -project PaleBlueDot.xcodeproj -scheme Pa
   DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$build_number"
 
 app="$work/app.xcarchive/Products/Applications/PaleBlueDot.app"
-for file in earth_day.jpg earth_night.jpg moon.jpg default.metallib PrivacyInfo.xcprivacy; do
+for file in earth_day.jpg earth_night.jpg moon.jpg default.metallib PrivacyInfo.xcprivacy \
+  plate_boundaries_v1.json {en,ar,de,es,fr,hi,ja,ko,pt-BR,ro,uk,zh-Hans}.lproj/Localizable.strings; do
   [ -s "$app/$file" ] || { echo "$file did not reach the app." >&2; exit 1; }
 done
 families="$(plutil -extract UIDeviceFamily json -o - "$app/Info.plist")"

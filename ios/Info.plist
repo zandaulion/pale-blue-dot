@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Xcode adds the rest. This shows the language choice in Settings even to people whose
+       device has a single language. -->
+  <key>UIPrefersShowingLanguageSettings</key><true/>
+</dict>
+</plist>

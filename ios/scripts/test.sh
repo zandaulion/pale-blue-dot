@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 device="${1:-iPhone 17}"
 
-xcodegen generate > /dev/null
+scripts/generate.sh
 rm -rf /tmp/pale-blue-dot-shots build
 mkdir build
 common=(-project PaleBlueDot.xcodeproj -scheme PaleBlueDot -derivedDataPath build/derived CODE_SIGNING_ALLOWED=NO)

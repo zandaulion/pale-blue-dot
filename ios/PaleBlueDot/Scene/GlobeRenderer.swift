@@ -7,7 +7,7 @@ extension Matrix4 {
 }
 
 /// How clouds are drawn. `live` arrives with NASA's imagery in a later step.
-enum CloudMode { case off, generated }
+enum CloudMode: String { case off, generated }
 
 /// What to draw. Defaults match the Android app's.
 struct SceneLayers {
@@ -16,6 +16,7 @@ struct SceneLayers {
     var terminator = true
     var aurora = true
     var latitudeGuides = false
+    var plateBoundaries = false
     var reduceMotion = false
 }
 
@@ -32,6 +33,10 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     let clock: SceneClock
     var layers = SceneLayers() { didSet { camera.reduceMotion = layers.reduceMotion } }
     var lunarVisibility: EclipseShading.LunarVisibility?
+    /// Where Earth sits, see `SceneView.framing`. It glides there when a panel opens or closes.
+    var framing = SIMD2<Float>.zero
+    private var shownFraming: SIMD2<Float>?
+    private var framedAt = 0.0
     /// Called once the maps are loaded and the first full frame is on its way.
     var onReady: (() -> Void)?
 
@@ -60,7 +65,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     private let starPipeline, constellationPipeline, skyLinePipeline, linePipeline: MTLRenderPipelineState
     private let noDepth, testDepth, writeDepth: MTLDepthStencilState
     private let earth, moon: Mesh
-    private let stars, constellationStars, constellationLines, latitudeGuides: Points
+    private let stars, constellationStars, constellationLines, latitudeGuides, plateBoundaries: Points
     private let clouds: MTLTexture
     private var maps: Maps?
     private let started = CACurrentMediaTime()
@@ -127,6 +132,9 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         constellationStars = try points(Constellation.starPositions(), floatsEach: 3)
         constellationLines = try points(Constellation.linePositions(), floatsEach: 6)
         latitudeGuides = try points(LatitudeGuides.lines(), floatsEach: 6)
+        guard let plates = Bundle.main.url(forResource: "plate_boundaries_v1", withExtension: "json")
+        else { throw Failure.map("plate_boundaries_v1") }
+        plateBoundaries = try points(PlateBoundaries.lines(json: Data(contentsOf: plates)), floatsEach: 6)
         clouds = try Self.cloudTexture(device, queue)
         super.init()
         loadMaps()
@@ -242,6 +250,9 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
             encoder.setCullMode(.none)
 
             encoder.setDepthStencilState(testDepth)
+            if layers.plateBoundaries {
+                drawLines(plateBoundaries, linePipeline, [1, 0.79, 0.36, 0.86], width: 2 * frame.pixelsPerDp, encoder)
+            }
             if layers.latitudeGuides {
                 drawLines(latitudeGuides, linePipeline, [0.40, 0.92, 1, 0.60], width: 1.5 * frame.pixelsPerDp, encoder)
             }
@@ -280,10 +291,22 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: lines.count)
     }
 
+    private func glide(_ now: Double) -> SIMD2<Float> {
+        let elapsed = Float(min(now - framedAt, 0.1))
+        framedAt = now
+        guard let shown = shownFraming, !layers.reduceMotion, simd_length(framing - shown) > 0.001 else {
+            shownFraming = framing
+            return framing
+        }
+        let next = shown + (framing - shown) * (1 - exp(-elapsed * 10))
+        shownFraming = next
+        return next
+    }
+
     /// Every renderer in a frame receives the same instant.
     private func uniforms(size: CGSize, pixelScale: Float, now: Double) -> FrameUniforms {
         let timeMs = clock.nowMs()
-        let scene = camera.scene(width: Float(size.width), height: Float(size.height))
+        let scene = camera.scene(width: Float(size.width), height: Float(size.height), framing: glide(now))
         let sun = Ephemeris.sunDirection(timeMs)
         let moon = Ephemeris.moonDirection(timeMs)
         // Eclipse shadows use the true Sun and Moon distances, not the scene's.

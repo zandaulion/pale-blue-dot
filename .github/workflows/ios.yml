@@ -6,7 +6,8 @@ on:
       - testflight # already tested on its own branch
     paths:
       - 'ios/**'
-      - 'app/src/main/assets/eclipses_v1.tsv'
+      - 'app/src/main/assets/*'
+      - 'app/src/main/res/values*/strings.xml'
       - 'app/src/main/res/drawable-nodpi/**'
       - '.github/workflows/ios.yml'
   workflow_dispatch:
