@@ -194,18 +194,25 @@ struct EclipseTimeline: View {
     private static let pad: CGFloat = 14
 
     var body: some View {
+        // Read here: the drawing closure's local functions are outside the main actor.
+        let time = tour.time, start = tour.start, end = tour.end, contacts = tour.contacts, isLunar = tour.eclipse.kind == .lunar
+        let pad = Self.pad
         GeometryReader { area in
             Canvas { context, size in
                 let y: CGFloat = 16, h: CGFloat = 8, width = size.width
+                func x(_ time: Int64) -> CGFloat {
+                    let share = Double(min(max(time, start), end) - start) / Double(max(end - start, 1))
+                    return pad + (width - 2 * pad) * share
+                }
                 func band(_ from: CGFloat, _ to: CGFloat, _ color: Color) {
                     context.fill(Path(roundedRect: CGRect(x: from, y: y - h / 2, width: max(to - from, 0), height: h), cornerRadius: h / 2), with: .color(color))
                 }
                 func band(_ from: EclipseGeometry.ContactKind, _ to: EclipseGeometry.ContactKind, _ color: Color) {
-                    guard let a = tour.contacts.time(from), let b = tour.contacts.time(to) else { return }
-                    band(x(a, width), x(b, width), color)
+                    guard let a = contacts.time(from), let b = contacts.time(to) else { return }
+                    band(x(a), x(b), color)
                 }
-                band(Self.pad, width - Self.pad, Color(red: 0.63, green: 0.7, blue: 0.8).opacity(0.27))
-                if tour.eclipse.kind == .lunar {
+                band(pad, width - pad, Color(red: 0.63, green: 0.7, blue: 0.8).opacity(0.27))
+                if isLunar {
                     band(.p1, .p4, Color(red: 0.38, green: 0.44, blue: 0.54))
                     band(.u1, .u4, Color(red: 0.65, green: 0.36, blue: 0.24))
                     band(.u2, .u3, Color(red: 0.84, green: 0.29, blue: 0.15))
@@ -213,8 +220,8 @@ struct EclipseTimeline: View {
                     band(.p1, .p4, Color(red: 0.42, green: 0.5, blue: 0.62))
                     band(.u1, .u4, Color(red: 1, green: 0.75, blue: 0.31))
                 }
-                for contact in tour.contacts {
-                    let at = x(contact.timeMs, width)
+                for contact in contacts {
+                    let at = x(contact.timeMs)
                     context.stroke(Path { $0.move(to: CGPoint(x: at, y: y - h)); $0.addLine(to: CGPoint(x: at, y: y + h)) },
                                    with: .color(.white.opacity(0.75)), lineWidth: 1.5)
                     let key: String? = switch contact.kind {
@@ -229,7 +236,7 @@ struct EclipseTimeline: View {
                     context.draw(label, at: CGPoint(x: min(max(at, half), width - half), y: y + h + 3), anchor: .top)
                 }
                 func dot(_ r: CGFloat, _ color: Color) {
-                    let at = x(tour.time, width)
+                    let at = x(time)
                     context.fill(Path(ellipseIn: CGRect(x: at - r, y: y - r, width: 2 * r, height: 2 * r)), with: .color(color))
                 }
                 dot(9, .white)
@@ -256,11 +263,6 @@ struct EclipseTimeline: View {
         }
         .accessibilityIdentifier("eclipse-timeline")
     }
-
-    private func x(_ time: Int64, _ width: CGFloat) -> CGFloat {
-        let share = Double(min(max(time, tour.start), tour.end) - tour.start) / Double(max(tour.end - tour.start, 1))
-        return Self.pad + (width - 2 * Self.pad) * share
-    }
 }
 
 /// Solar: the Sun and Moon at their true sizes as seen from the pin, zenith up, in a sky that darkens.
@@ -269,13 +271,13 @@ struct EclipseSky: View {
     let tour: EclipseTour
 
     var body: some View {
-        let bodies = Ephemeris.at(tour.time)
+        let bodies = Ephemeris.at(tour.time), pin = tour.pin, isSolar = tour.eclipse.kind == .solar
         let slow = tour.speed == nil && tour.minutesPerSecond < 4.95
         Canvas { context, size in
-            if tour.eclipse.kind == .solar {
-                solar(EclipseGeometry.solarView(bodies, tour.pin), &context, size)
+            if isSolar {
+                solar(EclipseGeometry.solarView(bodies, pin), &context, size)
             } else {
-                lunar(EclipseGeometry.lunarShadow(bodies), isUp: EclipseGeometry.moonAltitudeDeg(bodies, tour.pin) >= -0.5, &context, size)
+                lunar(EclipseGeometry.lunarShadow(bodies), isUp: EclipseGeometry.moonAltitudeDeg(bodies, pin) >= -0.5, &context, size)
             }
         }
         .overlay(alignment: .bottom) {
