@@ -5,7 +5,8 @@ import SwiftUI
 
 /// Lets the UI tests open a chosen scene, with environment variables such as
 /// `sceneTime=1786556751000`, `sceneCamera="-65 20 5.4"`, `sceneFace=moon` `sceneLayers="clouds guides"`
-/// `sceneEvents=1`, `sceneLearned=1` (no lesson is new), `sceneWelcome=1`, `sceneWidget=1` and `scenePanel=layers`.
+/// `sceneEvents=1`, `sceneLearned=1` (no lesson is new), `sceneWelcome=1`, `sceneWidget=1`,
+/// `sceneBare=1` (no buttons over the globe) and `scenePanel=layers`.
 /// Not in release builds.
 @MainActor
 enum LaunchScene {
@@ -38,6 +39,7 @@ enum LaunchScene {
     }()
 
     static var isTest: Bool { setting("uiTest") != nil }
+    static let isBare = setting("sceneBare") != nil
 
     static func apply(to app: AppModel) {
         let names = setting("sceneLayers")?.split(separator: " ") ?? []

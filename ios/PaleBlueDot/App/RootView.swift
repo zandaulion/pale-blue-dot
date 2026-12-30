@@ -18,7 +18,11 @@ struct RootView: View {
                 GlobeView(model: app.globe, layers: layers, framing: framing(place, tourPlace), events: app.visibleEvents,
                           clouds: app.earth.clouds, pins: app.book.pins, marked: app.marked, tour: app.tour, onTap: app.tapped, onHold: app.held)
                     .ignoresSafeArea()
+                #if DEBUG
+                if !LaunchScene.isBare { controls(place, layers) }
+                #else
                 controls(place, layers)
+                #endif
                 if let tour = app.tour, app.panel == nil {
                     EclipseView(tour: tour, place: tourPlace, controlsHeight: $tourControls).transition(.opacity)
                 }

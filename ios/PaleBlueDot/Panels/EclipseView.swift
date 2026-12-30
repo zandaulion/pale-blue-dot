@@ -108,7 +108,7 @@ struct EclipseView: View {
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(Palette.amber)
                 .accessibilityIdentifier("eclipse-phase")
-            EclipseTimeline(tour: tour)
+            EclipseTimeline(tour: tour).padding(.trailing, 8)
             HStack(spacing: 6) {
                 button(L("eclipse_jump_start"), id: "to-start", icon: "backward.end.fill") { app.seekTour(tour.contacts.first?.timeMs ?? tour.start) }
                 button(L(tour.playing ? "eclipse_pause" : "eclipse_play"), id: "play-eclipse", icon: tour.playing ? "pause.fill" : "play.fill") {
@@ -122,6 +122,7 @@ struct EclipseView: View {
                     withAnimation(.easeOut(duration: 0.25)) { app.showSky(!tour.sky) }
                 }
             }
+            .padding(.trailing, 8) // the card's own margin is narrower there, for the round buttons at the top
             // Touching where you stand brings the pin back to the middle.
             Button { app.centerTourPin(distance: app.globe.camera.distance) } label: {
                 Text("\(tour.whereText)\n\(tour.hereText)")

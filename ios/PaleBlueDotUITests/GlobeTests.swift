@@ -334,10 +334,15 @@ final class GlobeTests: XCTestCase {
 
         globe.pinch(withScale: 2, velocity: 2)
         Thread.sleep(forTimeInterval: 0.5)
-        let close = try camera(app)[2]
-        XCTAssertLessThan(close, 6, "pinching out comes closer")
-        globe.pinch(withScale: 0.6, velocity: -2) // wider, and a finger would land on a button
+        XCTAssertLessThan(try camera(app)[2], 6, "pinching out comes closer")
+    }
+
+    /// Pinching in starts with the fingers far apart, where the buttons are: without them here.
+    func testPinchIn() throws {
+        let app = launch(["sceneCamera": "0 0 5", "sceneLearned": "1", "sceneBare": "1"])
+        XCTAssertEqual(try camera(app)[2], 5)
+        app.otherElements["globe"].firstMatch.pinch(withScale: 0.6, velocity: -2)
         Thread.sleep(forTimeInterval: 0.5)
-        XCTAssertGreaterThan(try camera(app)[2], close * 1.2)
+        XCTAssertGreaterThan(try camera(app)[2], 6, "pinching in goes farther away")
     }
 }
