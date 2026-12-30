@@ -62,6 +62,8 @@ struct GlobeView: UIViewRepresentable {
 final class GlobeMetalView: MTKView {
     var camera: OrbitCamera?
     var isReady = false
+    /// Where the only finger landed, until a gesture or its release accounts for the distance since.
+    private var landing: CGPoint?
 
     #if DEBUG
     /// What touch delivered, for finding out why a UI test's gesture had no effect.
@@ -73,15 +75,27 @@ final class GlobeMetalView: MTKView {
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         note("down")
+        landing = event?.touches(for: self)?.count == 1 ? touches.first?.location(in: self) : nil
         camera?.startDrag()
     }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         note("up")
+        // When the system is busy, a whole drag can arrive as its landing and its release.
+        if let touch = touches.first, let moved = takeMovement(to: touch.location(in: self)), hypot(moved.x, moved.y) > 10 {
+            camera?.drag(by: SIMD2(Float(moved.x), Float(moved.y)))
+        }
         release(event)
     }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         note("cancel")
+        landing = nil
         release(event)
+    }
+
+    /// How far the finger has come since it landed, once.
+    func takeMovement(to point: CGPoint) -> CGPoint? {
+        defer { landing = nil }
+        return landing.map { CGPoint(x: point.x - $0.x, y: point.y - $0.y) }
     }
 
     func note(_ event: String) {
@@ -131,10 +145,14 @@ final class GlobeTouches: NSObject {
     @objc private func drag(_ gesture: UIPanGestureRecognizer) {
         func vector(_ p: CGPoint) -> SIMD2<Float> { SIMD2(Float(p.x), Float(p.y)) }
         (gesture.view as? GlobeMetalView)?.note("pan\(gesture.state.rawValue):\(Int(gesture.translation(in: gesture.view).x))")
-        // A quick flick can go from began to ended with no change reported in between, so every
-        // state carries movement.
-        if gesture.state == .began { camera.startDrag() }
-        camera.drag(by: vector(gesture.translation(in: gesture.view)))
+        var movement = gesture.translation(in: gesture.view)
+        if gesture.state == .began {
+            camera.startDrag()
+            // A pan starts counting from where it was recognised. Count from where the finger landed,
+            // so that the globe stays under it. Scrolling on a trackpad has no landing.
+            movement = (gesture.view as? GlobeMetalView)?.takeMovement(to: gesture.location(in: gesture.view)) ?? movement
+        }
+        camera.drag(by: vector(movement))
         gesture.setTranslation(.zero, in: gesture.view)
         switch gesture.state {
         case .ended: camera.endDrag(velocity: vector(gesture.velocity(in: gesture.view)))

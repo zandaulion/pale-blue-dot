@@ -93,7 +93,7 @@ final class GlobeTests: XCTestCase {
 
     /// Temporary: reports what each kind of drag delivers.
     func testAATrace() throws {
-        for kind in ["fast", "slow", "drag", "fast", "slow", "drag", "fast", "slow", "drag"] {
+        for kind in ["fast", "drag", "fast", "drag"] {
             let app = launch(["sceneCamera": "0 0 8", "touchTrace": "1"])
             let globe = app.otherElements["globe"].firstMatch
             print("TRACE \(kind) frame \(globe.frame) hittable \(globe.isHittable)")
@@ -108,7 +108,9 @@ final class GlobeTests: XCTestCase {
                 globe.swipeLeft()
             default: globe.swipeLeft()
             }
-            print("TRACE \(kind) \(globe.value ?? "none")")
+            let value = globe.value as? String ?? "none"
+            print("TRACE \(kind) \(value)")
+            XCTAssertGreaterThan(Double(value.split(separator: " ")[0]) ?? 0, 10, "\(kind): \(value)")
         }
     }
 }
