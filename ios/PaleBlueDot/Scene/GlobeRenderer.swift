@@ -201,15 +201,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     func draw(in view: MTKView) {
         let now = CACurrentMediaTime()
         camera.update(at: now)
-        #if DEBUG
-        if GlobeMetalView.trace.count < 200, camera.dragging { GlobeMetalView.trace.append("frame@\(Int(now * 1000) % 1_000_000)") }
-        #endif
-        guard freeFrames.wait(timeout: .now()) == .success else {
-            #if DEBUG
-            if GlobeMetalView.trace.count < 200, camera.dragging { GlobeMetalView.trace.append("skip") }
-            #endif
-            return
-        }
+        guard freeFrames.wait(timeout: .now()) == .success else { return }
         var submitted = false
         defer { if !submitted { freeFrames.signal() } }
         guard view.drawableSize.width > 0, view.drawableSize.height > 0,
@@ -259,10 +251,6 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         commands.addCompletedHandler { @Sendable [freeFrames] _ in freeFrames.signal() }
         commands.commit()
         submitted = true
-        #if DEBUG
-        let spent = Int((CACurrentMediaTime() - now) * 1000)
-        if GlobeMetalView.trace.count < 200, camera.dragging, spent > 4 { GlobeMetalView.trace.append("took\(spent)") }
-        #endif
         if maps != nil, let ready = onReady {
             onReady = nil
             ready()
