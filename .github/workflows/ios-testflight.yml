@@ -2,6 +2,8 @@ name: iOS TestFlight
 
 # Started by pushing to the testflight branch. The Apple key lives in the testflight
 # environment, which only that branch may use, and forks cannot read it.
+# When the newest commit's message contains [store page], nothing is built: the App Store page's
+# draft is filled in instead (ios/store).
 on:
   push:
     branches:
@@ -29,8 +31,25 @@ jobs:
           ASC_KEY: ${{ secrets.ASC_KEY }}
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
 
+  store-page:
+    needs: check
+    if: ${{ contains(github.event.head_commit.message, '[store page]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: testflight
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node ios/store/store-page.mjs
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+
   upload:
     needs: check
+    if: ${{ !contains(github.event.head_commit.message, '[store page]') }}
     runs-on: macos-26
     timeout-minutes: 30
     environment: testflight

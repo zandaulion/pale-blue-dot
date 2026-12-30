@@ -32,7 +32,7 @@ jobs:
       matrix:
         include:
           - name: iphone
-            device: iPhone 17
+            device: iPhone 17 Pro Max # its screenshots are the size the App Store asks for
           - name: ipad
             device: iPad Pro 13-inch (M5)
     name: ${{ matrix.name }}
