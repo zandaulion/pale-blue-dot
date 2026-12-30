@@ -29,6 +29,7 @@ for the translated interface and lessons.
 - Sun and Moon positions and eclipse searches use [Astronomy Engine](https://github.com/cosinekitty/astronomy)
   by Don Cross, MIT License, vendored as
   `app/src/main/java/io/github/cosinekitty/astronomy/astronomy.kt` with its license header intact.
+  The iOS code uses the C version, in `ios/GlobeCore/Sources/CAstronomy`, under the same license.
 - Eclipse Predictions by Fred Espenak (NASA's GSFC) — the 1900–2100 eclipse list in
   `app/src/main/assets/eclipses_v1.tsv`. See [dataset provenance](docs/data-credits.md).
 
