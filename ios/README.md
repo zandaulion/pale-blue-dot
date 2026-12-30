@@ -9,7 +9,7 @@ ported, because iOS has no equivalent.
 ## Steps
 
 - [x] Astronomy and eclipse calculations (`GlobeCore`)
-- [ ] Globe, Moon, stars and touch, with Simulator screenshots
+- [x] Globe, Moon, stars and touch, with Simulator screenshots
 - [ ] First TestFlight build
 - [ ] Panels, languages, narration, live events and journeys, with iPad layouts
 - [ ] Eclipse explorer and Earth Today widget

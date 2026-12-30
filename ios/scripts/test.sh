@@ -26,15 +26,15 @@ xcodebuild build-for-testing "${common[@]}" -destination "generic/platform=iOS S
 xcrun simctl bootstatus "$udid" -b > /dev/null
 
 # Exit code 70 means xcodebuild did not see the Simulator, which happens for a while on GitHub's
-# machines even after it has booted. The accessibility timeout is XCTest losing touch with an
-# overloaded Simulator; it gets one more try, unless a check failed too. Any other failure is real.
+# machines even after it has booted. These two timeouts are XCTest losing touch with an
+# overloaded Simulator; they get one more try, unless a check failed too. Any other failure is real.
 retried=
 for attempt in 1 2 3 4 5 6; do
   status=0
   rm -rf build/results.xcresult
   xcodebuild test-without-building "${common[@]}" -destination "id=$udid" \
     -resultBundlePath build/results.xcresult | tee build/test.log | xcbeautify --quiet || status=$?
-  if [ "$status" -ne 0 ] && [ -z "$retried" ] && grep -q kAXErrorIPCTimeout build/test.log &&
+  if [ "$status" -ne 0 ] && [ -z "$retried" ] && grep -qE "kAXErrorIPCTimeout|Timed out while requesting screenshot" build/test.log &&
     ! grep -q XCTAssert build/test.log; then
     retried=yes
     echo "XCTest lost touch with the Simulator; trying once more." >&2
