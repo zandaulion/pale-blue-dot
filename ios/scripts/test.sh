@@ -24,7 +24,7 @@ xcrun simctl boot "$udid" 2> /dev/null || true
 xcodebuild build-for-testing "${common[@]}" -destination "generic/platform=iOS Simulator" \
   ONLY_ACTIVE_ARCH=NO ARCHS=arm64 | xcbeautify --quiet
 xcrun simctl bootstatus "$udid" -b > /dev/null
-xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+xcrun simctl status_bar "$udid" override --time 9:41 --batteryState discharging --batteryLevel 100 || true
 
 # Exit code 70 means xcodebuild did not see the Simulator, which happens for a while on GitHub's
 # machines even after it has booted. These two timeouts are XCTest losing touch with an
