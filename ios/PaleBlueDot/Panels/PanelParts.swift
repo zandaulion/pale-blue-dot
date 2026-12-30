@@ -17,14 +17,22 @@ struct PanelView: View {
     @Environment(AppModel.self) private var app
     @AccessibilityFocusState private var titleFocused: Bool
 
-    private var title: String {
+    private func title(_ panel: Panel) -> String {
         switch panel {
+        case .today: L("companion_today")
+        case .explore: L("companion_explore")
         case .layers: L("companion_layers")
         case .settings: L("companion_settings")
         case .guide: L("text_guide")
         case .events: L("text_current_events")
         case .event: app.event?.kind.label ?? ""
         case .station: L("text_iss")
+        case .lesson: app.lesson?.text.title ?? ""
+        case .places: L("text_places")
+        case .cities: L("text_find_a_city")
+        case .place: app.place?.name ?? ""
+        case .zone: L("text_set_time_zone")
+        case .time: L("text_explore_time")
         }
     }
 
@@ -34,12 +42,20 @@ struct PanelView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     switch panel {
+                    case .today: TodayPanel()
+                    case .explore: ExplorePanel()
                     case .layers: LayersPanel()
                     case .settings: SettingsPanel()
                     case .guide: GuidePanel()
                     case .events: EventsPanel()
                     case .event: EventPanel()
                     case .station: StationPanel()
+                    case .lesson: LessonPanel()
+                    case .places: PlacesPanel()
+                    case .cities: CitiesPanel()
+                    case .place: PlacePanel()
+                    case .zone: ZonePanel()
+                    case .time: TimePanel()
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,7 +68,7 @@ struct PanelView: View {
         .background(Palette.panel, in: shape)
         .clipShape(shape)
         .overlay(shape.strokeBorder(Palette.panelEdge))
-        .accessibilityAction(.escape) { app.panel = nil }
+        .accessibilityAction(.escape) { app.close() }
         .onAppear { titleFocused = true }
         .onChange(of: panel) { titleFocused = true }
     }
@@ -60,28 +76,35 @@ struct PanelView: View {
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 18, style: .continuous) }
 
     private var header: some View {
-        HStack {
-            Text(title)
+        HStack(spacing: 4) {
+            if app.panels.count > 1 {
+                headerButton("chevron.backward", title(app.panels[app.panels.count - 2]), id: "back") { app.back() }
+            }
+            Text(title(panel))
                 .font(.title2.bold())
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($titleFocused)
             Spacer()
-            Button { app.panel = nil } label: {
-                Image(systemName: "xmark")
-                    .font(.headline)
-                    .frame(width: 44, height: 44)
-                    .contentShape(.rect)
-            }
-            .foregroundStyle(Palette.quiet)
-            .accessibilityLabel(L("companion_close"))
-            .accessibilityIdentifier("close-panel")
-            .keyboardShortcut(.cancelAction)
+            headerButton("xmark", L("companion_close"), id: "close-panel") { app.close() }
+                .keyboardShortcut(.cancelAction)
         }
-        .padding(EdgeInsets(top: 10, leading: 20, bottom: 2, trailing: 8))
+        .padding(EdgeInsets(top: 10, leading: app.panels.count > 1 ? 8 : 20, bottom: 2, trailing: 8))
         .contentShape(.rect)
         .gesture(DragGesture().onEnded { drag in
-            if !wide, drag.translation.height > 60 { app.panel = nil }
+            if !wide, drag.translation.height > 60 { app.close() }
         })
+    }
+
+    private func headerButton(_ icon: String, _ name: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.headline)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .foregroundStyle(Palette.quiet)
+        .accessibilityLabel(name)
+        .accessibilityIdentifier(id)
     }
 }
 
@@ -129,11 +152,13 @@ struct PanelAction: View {
     let id: String
     var detail: String?
     var chevron = true
+    var dot: Color?
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
+                if let dot { Dot(color: dot) }
                 if let icon { Image(systemName: icon).frame(width: 24) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.body)
@@ -157,15 +182,16 @@ struct PanelAction: View {
 /// A button that floats over the globe.
 struct PillButton: View {
     let title, icon, id: String
+    var iconOnly = false
     let action: () -> Void
 
-    init(_ title: String, icon: String, id: String, action: @escaping () -> Void) {
-        (self.title, self.icon, self.id, self.action) = (title, icon, id, action)
+    init(_ title: String, icon: String, id: String, iconOnly: Bool = false, action: @escaping () -> Void) {
+        (self.title, self.icon, self.id, self.iconOnly, self.action) = (title, icon, id, iconOnly, action)
     }
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: icon)
+            Label { if !iconOnly { Text(title) } } icon: { Image(systemName: icon) }
                 .font(.callout.weight(.medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -177,6 +203,7 @@ struct PillButton: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(.white)
+        .accessibilityLabel(title)
         .hoverEffect(.lift)
         .accessibilityIdentifier(id)
     }

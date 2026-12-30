@@ -4,7 +4,7 @@ import GlobeCore
 
 /// Lets the UI tests open a chosen scene, with environment variables such as
 /// `sceneTime=1786556751000`, `sceneCamera="-65 20 5.4"`, `sceneFace=moon` `sceneLayers="clouds guides"`
-/// `sceneEvents=1` and `scenePanel=layers`.
+/// `sceneEvents=1`, `sceneLearned=1` (no lesson is new) and `scenePanel=layers`.
 /// Not in release builds.
 @MainActor
 enum LaunchScene {
@@ -44,8 +44,12 @@ enum LaunchScene {
         if names.contains("guides") { app.layers.latitudeGuides = true }
         if names.contains("plates") { app.layers.plateBoundaries = true }
         app.earth.online = !isTest
-        if setting("sceneEvents") != nil { app.earth.show(samples) }
-        app.panel = setting("scenePanel").flatMap(Panel.init)
+        if setting("sceneEvents") != nil {
+            app.earth.show(samples)
+            app.observationsInSimulation = true
+        }
+        if setting("sceneLearned") != nil { Discovery.allCases.forEach { app.discover($0) } }
+        if let panel = setting("scenePanel").flatMap(Panel.init) { app.open(panel) }
     }
 }
 #endif

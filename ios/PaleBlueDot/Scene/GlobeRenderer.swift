@@ -61,7 +61,8 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     }
 
     private var events: [EarthEvent] = []
-    private var eventMarkers: Points?
+    private var eventMarkers, placePins: Points?
+    private var pins: [Float] = []
     private var liveClouds: MTLTexture?
     private var liveCloudsDate: String?
 
@@ -71,7 +72,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     private let queue: MTLCommandQueue
     private let earthPipeline, moonPipeline, moonOutlinePipeline, sunPipeline: MTLRenderPipelineState
     private let starPipeline, constellationPipeline, skyLinePipeline, linePipeline: MTLRenderPipelineState
-    private let eventPipeline, stationPipeline, orbitPipeline: MTLRenderPipelineState
+    private let eventPipeline, pinPipeline, stationPipeline, orbitPipeline: MTLRenderPipelineState
     private let noDepth, testDepth, writeDepth: MTLDepthStencilState
     private let earth, moon: Mesh
     private let stars, constellationStars, constellationLines, latitudeGuides, plateBoundaries, orbit: Points
@@ -113,6 +114,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         linePipeline = try pipeline("lineVertex", "lineFragment", .over)
 
         eventPipeline = try pipeline("eventVertex", "markerFragment", .over)
+        pinPipeline = try pipeline("pinVertex", "pinFragment", .over)
         stationPipeline = try pipeline("stationVertex", "markerFragment", .over)
         orbitPipeline = try pipeline("orbitVertex", "orbitFragment", .over)
 
@@ -217,10 +219,19 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     func show(_ events: [EarthEvent]) {
         guard events != self.events else { return }
         self.events = events
-        let values = EventMarkers.vertices(events)
-        eventMarkers = values.withUnsafeBytes { bytes in
-            bytes.baseAddress.flatMap { device.makeBuffer(bytes: $0, length: bytes.count) }
-        }.map { Points(buffer: $0, count: events.count) }
+        eventMarkers = points(EventMarkers.vertices(events), floatsEach: EventMarkers.floatsEach)
+    }
+
+    func show(pins: [Float]) {
+        guard pins != self.pins else { return }
+        self.pins = pins
+        placePins = points(pins, floatsEach: 3)
+    }
+
+    private func points(_ values: [Float], floatsEach: Int) -> Points? {
+        guard !values.isEmpty else { return nil }
+        return values.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count) }
+            .map { Points(buffer: $0, count: values.count / floatsEach) }
     }
 
     func show(_ picture: EarthStore.Clouds) {
@@ -303,6 +314,7 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
                 drawLines(latitudeGuides, linePipeline, [0.40, 0.92, 1, 0.60], width: 1.5 * frame.pixelsPerDp, encoder)
             }
             if let eventMarkers { draw(eventMarkers, eventPipeline, encoder) }
+            if let placePins { draw(placePins, pinPipeline, encoder) }
             if layers.iss {
                 encoder.setRenderPipelineState(orbitPipeline)
                 encoder.setVertexBuffer(orbit.buffer, offset: 0, index: 0)

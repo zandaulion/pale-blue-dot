@@ -7,13 +7,14 @@ func isoDay(_ ms: Int64) -> String {
     String(ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: Double(ms) / 1000)).prefix(10))
 }
 
-/// The catalogue the Android app bundles, read in place so there is only one copy.
-let catalog: [EclipseCatalog.Eclipse] = {
+/// A file the Android app bundles, read in place so there is only one copy.
+func asset(_ name: String) throws -> Data {
     var root = URL(fileURLWithPath: #filePath)
     for _ in 0..<5 { root.deleteLastPathComponent() }
-    let file = root.appendingPathComponent("app/src/main/assets/eclipses_v1.tsv")
-    return try! EclipseCatalog.parse(String(contentsOf: file, encoding: .utf8))
-}()
+    return try Data(contentsOf: root.appendingPathComponent("app/src/main/assets/" + name))
+}
+
+let catalog = try! EclipseCatalog.parse(String(decoding: asset("eclipses_v1.tsv"), as: UTF8.self))
 let solar = catalog.filter { $0.kind == .solar }
 let lunar = catalog.filter { $0.kind == .lunar }
 

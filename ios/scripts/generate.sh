@@ -3,4 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 tools/strings.py
+python3 tools/cities.py
 xcodegen generate > /dev/null

@@ -15,6 +15,13 @@ public struct EarthEvent: Identifiable, Equatable, Sendable {
     public let magnitude, depthKm: Double?
     /// Android's marker size in pixels.
     public let markerSize: Float
+
+    public init(id: String, place: LatLon, title: String, kind: Kind, observedAtMs: Int64?, updatedAtMs: Int64?, source: String,
+                link: URL?, magnitude: Double?, depthKm: Double?, markerSize: Float) {
+        (self.id, self.place, self.title, self.kind) = (id, place, title, kind)
+        (self.observedAtMs, self.updatedAtMs, self.source, self.link) = (observedAtMs, updatedAtMs, source, link)
+        (self.magnitude, self.depthKm, self.markerSize) = (magnitude, depthKm, markerSize)
+    }
 }
 
 /// The public feeds of USGS and NASA EONET.

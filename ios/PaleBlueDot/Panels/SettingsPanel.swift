@@ -12,13 +12,11 @@ struct SettingsPanel: View {
         }
         PanelSwitch(title: L("companion_reduce_motion"), detail: L("text_stops_idle_spin_and_decorative_marker_movement"),
                     id: "reduce-motion", isOn: $app.layers.reduceMotion)
-        PanelAction(title: L("text_scene_guide_and_legend"), icon: "book", id: "guide") { app.panel = .guide }
+        PanelAction(title: L("text_scene_guide_and_legend"), icon: "book", id: "guide") { app.push(.guide) }
     }
 }
 
 struct GuidePanel: View {
-    @Environment(AppModel.self) private var app
-
     private var entries: [(title: String, body: String)] {
         [(L("text_sunlight_and_city_lights"), L("text_calculated_sunlight_shows_the_current_day_and_night_sides")),
          (L("companion_clouds"), L("text_generated_clouds_are_illustrative_satellite_mode_derives_opacity")),
@@ -32,7 +30,7 @@ struct GuidePanel: View {
     }
 
     var body: some View {
-        PanelAction(title: L("companion_settings"), icon: "chevron.backward", id: "back", chevron: false) { app.panel = .settings }
+        PanelText(L("text_tap_the_globe_to_discover_more"))
         ForEach(entries, id: \.title) { entry in
             VStack(alignment: .leading, spacing: 4) {
                 PanelHeading(entry.title)

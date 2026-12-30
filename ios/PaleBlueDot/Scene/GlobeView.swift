@@ -37,7 +37,9 @@ struct GlobeView: UIViewRepresentable {
     let framing: SIMD2<Float>
     let events: [EarthEvent]
     let clouds: EarthStore.Clouds?
-    let onTap: (SIMD2<Float>, SceneView) -> Void
+    let pins: [Float]
+    /// A tap or a hold, in points, with the view it was made in.
+    let onTap, onHold: (SIMD2<Float>, SceneView) -> Void
 
     func makeCoordinator() -> GlobeTouches { GlobeTouches(camera: model.camera) }
 
@@ -74,10 +76,12 @@ struct GlobeView: UIViewRepresentable {
 
     func updateUIView(_ view: MTKView, context: Context) {
         context.coordinator.onTap = onTap
+        context.coordinator.onHold = onHold
         guard let renderer = context.coordinator.renderer else { return }
         renderer.layers = layers
         renderer.framing = framing
         renderer.show(events)
+        renderer.show(pins: pins)
         if let clouds { renderer.show(clouds) }
     }
 }
@@ -142,7 +146,7 @@ final class GlobeMetalView: MTKView {
 final class GlobeTouches: NSObject {
     private let camera: OrbitCamera
     var renderer: GlobeRenderer? // the view holds its delegate weakly
-    var onTap: ((SIMD2<Float>, SceneView) -> Void)?
+    var onTap, onHold: ((SIMD2<Float>, SceneView) -> Void)?
 
     init(camera: OrbitCamera) { self.camera = camera }
 
@@ -155,7 +159,8 @@ final class GlobeTouches: NSObject {
         wheel.allowedTouchTypes = []
         let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinch(_:)))
         let tap = UITapGestureRecognizer(target: self, action: #selector(tap(_:)))
-        for recognizer in [drag, wheel, pinch, tap] { view.addGestureRecognizer(recognizer) }
+        let hold = UILongPressGestureRecognizer(target: self, action: #selector(hold(_:)))
+        for recognizer in [drag, wheel, pinch, tap, hold] { view.addGestureRecognizer(recognizer) }
     }
 
     @objc private func drag(_ gesture: UIPanGestureRecognizer) {
@@ -176,10 +181,16 @@ final class GlobeTouches: NSObject {
         }
     }
 
-    @objc private func tap(_ gesture: UITapGestureRecognizer) {
+    @objc private func tap(_ gesture: UITapGestureRecognizer) { tell(onTap, gesture) }
+
+    @objc private func hold(_ gesture: UILongPressGestureRecognizer) {
+        if gesture.state == .began { tell(onHold, gesture) }
+    }
+
+    private func tell(_ action: ((SIMD2<Float>, SceneView) -> Void)?, _ gesture: UIGestureRecognizer) {
         guard let renderer else { return }
         let point = gesture.location(in: gesture.view)
-        onTap?(SIMD2(Float(point.x), Float(point.y)), renderer.scene())
+        action?(SIMD2(Float(point.x), Float(point.y)), renderer.scene())
     }
 
     @objc private func pinch(_ gesture: UIPinchGestureRecognizer) {

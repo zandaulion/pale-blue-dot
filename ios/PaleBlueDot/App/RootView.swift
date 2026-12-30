@@ -10,14 +10,14 @@ struct RootView: View {
     @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        let layers = app.layers.scene(systemReduceMotion: systemReduceMotion)
+        let layers = app.scene(systemReduceMotion: systemReduceMotion)
         GeometryReader { window in
             let place = PanelPlace(window, card: app.panel?.isCard ?? false)
             ZStack {
                 GlobeView(model: app.globe, layers: layers, framing: framing(place), events: app.visibleEvents,
-                          clouds: app.earth.clouds, onTap: app.tapped)
+                          clouds: app.earth.clouds, pins: app.book.pins, onTap: app.tapped, onHold: app.held)
                     .ignoresSafeArea()
-                controls(place)
+                controls(place, layers)
                 if let panel = app.panel {
                     PanelView(panel: panel, wide: place.wide)
                         .frame(width: place.width, height: place.height)
@@ -42,7 +42,10 @@ struct RootView: View {
             }
         }
         .onChange(of: phase) { _, phase in
-            if phase != .active { app.globe.saveView() }
+            if phase != .active {
+                app.globe.saveView()
+                app.saveTime()
+            }
         }
     }
 
@@ -53,19 +56,22 @@ struct RootView: View {
         return place.wide ? SIMD2(direction == .rightToLeft ? -place.covered : place.covered, 0) : SIMD2(0, -place.covered)
     }
 
-    private func controls(_ place: PanelPlace) -> some View {
+    private func controls(_ place: PanelPlace, _ layers: SceneLayers) -> some View {
         VStack {
-            HStack {
+            HStack(alignment: .top) {
+                TimeButton()
                 Spacer()
-                PillButton(L("companion_settings"), icon: "gearshape.fill", id: "settings") { app.panel = .settings }
+                PillButton(L("companion_settings"), icon: "gearshape.fill", id: "settings", iconOnly: !place.wide) { app.open(.settings) }
             }
             Spacer()
             // A panel at the bottom takes the buttons' place.
             if place.wide || app.panel == nil {
+                if app.showsTimeSlider, !app.exploring { TimeSlider(reduceMotion: layers.reduceMotion) }
                 SkyArrows(globe: app.globe)
                 HStack {
-                    PillButton(L("text_current_events"), icon: "dot.radiowaves.left.and.right", id: "events") { app.panel = .events }
-                    PillButton(L("companion_layers"), icon: "square.3.layers.3d", id: "layers") { app.panel = .layers }
+                    PillButton(L("companion_today"), icon: "calendar", id: "today") { app.open(.today) }
+                    PillButton(L("companion_layers"), icon: "square.3.layers.3d", id: "layers") { app.open(.layers) }
+                    PillButton(L("companion_explore"), icon: "safari", id: "explore") { app.open(.explore) }
                 }
             }
         }

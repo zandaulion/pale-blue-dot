@@ -181,8 +181,7 @@ final class SceneTests: XCTestCase {
     }
 
     func testPlateBoundariesFollowTheGlobe() throws {
-        let file = URL(fileURLWithPath: #filePath).appendingPathComponent("../../../../../app/src/main/assets/plate_boundaries_v1.json").standardized
-        let lines = try PlateBoundaries.lines(json: Data(contentsOf: file))
+        let lines = try PlateBoundaries.lines(json: asset("plate_boundaries_v1.json"))
         XCTAssertEqual(lines.count, 21726, "counted from the file by a separate script")
         for i in stride(from: 0, to: lines.count, by: 6) {
             let a = SIMD3(lines[i], lines[i + 1], lines[i + 2]), b = SIMD3(lines[i + 3], lines[i + 4], lines[i + 5])

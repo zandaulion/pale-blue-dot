@@ -306,6 +306,18 @@ vertex MarkerOut eventVertex(uint id [[vertex_id]], const device EventVertex *ev
              float4(centers[kind], 0.85), float4(edges[kind], 0.85) };
 }
 
+// Saved places are rings, so they differ from events in more than colour.
+vertex PointOut pinVertex(uint id [[vertex_id]], const device packed_float3 *points [[buffer(0)]],
+                          constant FrameUniforms &frame [[buffer(1)]]) {
+    return { frame.viewProjection * float4(float3(points[id]), 1.0), 19.0f * frame.pixelsPerDp, float4(1.0) };
+}
+
+fragment float4 pinFragment(PointOut in [[stage_in]], float2 coord [[point_coord]]) {
+    float r = length(coord - 0.5);
+    if (r > 0.48) discard_fragment();
+    return r > 0.30 ? float4(0.1, 0.92, 1.0, 1.0) : float4(0.03, 0.14, 0.22, 0.95);
+}
+
 vertex MarkerOut stationVertex(constant FrameUniforms &frame [[buffer(1)]]) {
     return { frame.viewProjection * float4(frame.station, 1.0), 28.0f * frame.pixelsPerDp, float4(1.0), float4(1.0) };
 }

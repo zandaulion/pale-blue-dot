@@ -46,9 +46,6 @@ struct EventPanel: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        if app.eventFromList {
-            PanelAction(title: L("text_current_events"), icon: "chevron.backward", id: "back", chevron: false) { app.panel = .events }
-        }
         if let event = app.event {
             // The sources write their titles in English.
             Text(event.title).font(.headline).environment(\.locale, Locale(identifier: "en"))

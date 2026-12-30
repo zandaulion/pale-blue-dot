@@ -34,6 +34,9 @@ targets:
         name: Data
         includes:
           - plate_boundaries_v1.json
+          - timezone_points_v1.bin
+        buildPhase: resources
+      - path: Generated/cities.json
         buildPhase: resources
       # The Android app's own maps, so there is one copy of each.
       - path: ../app/src/main/res/drawable-nodpi

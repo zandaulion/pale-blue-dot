@@ -90,7 +90,8 @@ final class GlobeTests: XCTestCase {
         XCTAssertTrue(app.links["source"].exists || app.buttons["source"].exists)
         try shoot("event-card")
         app.buttons["close-panel"].tap()
-        app.buttons["events"].tap()
+        app.buttons["explore"].tap()
+        app.buttons["see-all"].tap()
         let volcano = app.buttons["event-Test volcano"]
         XCTAssertTrue(volcano.waitForExistence(timeout: 10))
         try shoot("event-list")
@@ -107,6 +108,73 @@ final class GlobeTests: XCTestCase {
         try shoot("station")
     }
 
+    func testTodayAndPlaces() throws {
+        let app = launch(["sceneCamera": "-65 20 5", "sceneEvents": "1"])
+        app.buttons["today"].tap()
+        XCTAssertTrue(app.buttons["choose-place"].waitForExistence(timeout: 10))
+        try shoot("today")
+        app.buttons["choose-place"].tap()
+        app.buttons["find-city"].tap()
+        let search = app.textFields["city-search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("sao pa")
+        try shoot("city-search")
+        app.buttons["city:sao-paulo"].tap()
+        XCTAssertTrue(app.buttons["set-zone"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 3)
+        try shoot("place")
+        app.buttons["set-zone"].tap()
+        XCTAssertTrue(app.textFields["zone-search"].waitForExistence(timeout: 10))
+        try shoot("time-zones")
+        app.buttons["back"].tap()
+        app.buttons["back"].tap()
+        XCTAssertTrue(app.buttons["place-city:sao-paulo"].waitForExistence(timeout: 10))
+        app.buttons["close-panel"].tap()
+
+        // Holding a point always explains it, and it can be kept.
+        app.otherElements["globe"].firstMatch.press(forDuration: 1)
+        XCTAssertTrue(app.buttons["save-place"].waitForExistence(timeout: 10))
+        try shoot("lesson")
+        app.buttons["save-place"].tap()
+        let name = app.alerts.textFields.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap()
+        name.typeText("Test point")
+        app.alerts.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["Test point"].waitForExistence(timeout: 10))
+        app.buttons["close-panel"].tap()
+        app.buttons["today"].tap()
+        XCTAssertTrue(app.buttons["fly-home"].waitForExistence(timeout: 10), "the first place is the primary one")
+        try shoot("today-place")
+    }
+
+    func testTime() throws {
+        let app = launch(["sceneCamera": "-65 20 8.5"])
+        app.buttons["time"].tap()
+        let slider = app.sliders["time-slider"]
+        XCTAssertTrue(slider.waitForExistence(timeout: 10))
+        try shoot("time-slider")
+        let now = app.buttons["time"].label
+        slider.adjust(toNormalizedSliderPosition: 0.8)
+        Thread.sleep(forTimeInterval: 3)
+        XCTAssertEqual(app.buttons["time"].label, now, "it springs back to now")
+
+        app.buttons["explore"].tap()
+        XCTAssertTrue(app.buttons["explore-time"].waitForExistence(timeout: 10))
+        try shoot("explore")
+        app.buttons["explore-time"].tap()
+        app.buttons["begin-time"].tap()
+        XCTAssertTrue(app.buttons["day"].waitForExistence(timeout: 10))
+        let held = app.buttons["time"].label
+        app.buttons["day"].tap()
+        try shoot("explore-time")
+        XCTAssertNotEqual(app.buttons["time"].label, held)
+        app.buttons["leave-time"].tap()
+        XCTAssertTrue(app.buttons["begin-time"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons["time"].label, now)
+    }
+
     func testLanguages() throws {
         for (language, layers) in [("ar", "الطبقات"), ("de", "Ebenen"), ("ja", "レイヤー")] {
             let app = launch(["sceneTime": "1782100800000", "sceneCamera": "-65 20 8.5", "sceneLayers": "plates",
@@ -118,7 +186,7 @@ final class GlobeTests: XCTestCase {
     }
 
     func testTouch() throws {
-        let app = launch(["sceneCamera": "0 0 8"])
+        let app = launch(["sceneCamera": "0 0 8", "sceneLearned": "1"])
         let globe = app.otherElements["globe"].firstMatch
         let start = try camera(app)
         XCTAssertEqual(start, [0, 0, 8])
