@@ -197,6 +197,9 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
     func draw(in view: MTKView) {
         let now = CACurrentMediaTime()
         camera.update(at: now)
+        #if DEBUG
+        if GlobeMetalView.trace.count < 200, camera.dragging { GlobeMetalView.trace.append("frame@\(Int(now * 1000) % 1_000_000)") }
+        #endif
         guard view.drawableSize.width > 0, view.drawableSize.height > 0,
               let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let commands = queue.makeCommandBuffer(),

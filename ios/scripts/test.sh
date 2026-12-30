@@ -31,7 +31,8 @@ for attempt in 1 2 3 4 5 6; do
   status=0
   rm -rf build/results.xcresult
   xcodebuild test-without-building "${common[@]}" -destination "id=$udid" \
-    -resultBundlePath build/results.xcresult | xcbeautify --quiet || status=$?
+    -resultBundlePath build/results.xcresult | tee build/test.log | xcbeautify --quiet || status=$?
+  grep "^TRACE" build/test.log || true
   [ "$status" -eq 70 ] || exit "$status"
   echo "The Simulator is not visible yet (attempt $attempt)." >&2
   sleep 20

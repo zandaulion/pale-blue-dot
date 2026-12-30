@@ -63,12 +63,32 @@ final class GlobeMetalView: MTKView {
     var camera: OrbitCamera?
     var isReady = false
 
+    #if DEBUG
+    /// What touch delivered, for finding out why a UI test's gesture had no effect.
+    static var trace: [String] = []
+    #endif
+
     // A finger that lands on a turning globe stops it, whatever it does next. When a gesture takes
     // the touch over, the view sees it cancelled, and the gesture releases the globe instead.
 
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { camera?.startDrag() }
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { release(event) }
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { release(event) }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        note("down")
+        camera?.startDrag()
+    }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        note("up")
+        release(event)
+    }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        note("cancel")
+        release(event)
+    }
+
+    func note(_ event: String) {
+        #if DEBUG
+        Self.trace.append("\(event)@\(Int(CACurrentMediaTime() * 1000) % 1_000_000)")
+        #endif
+    }
 
     private func release(_ event: UIEvent?) {
         let inGesture = gestureRecognizers?.contains { $0.state == .began || $0.state == .changed } ?? false
@@ -81,7 +101,8 @@ final class GlobeMetalView: MTKView {
     override var accessibilityValue: String? {
         get {
             guard isReady, let camera else { return "loading" }
-            return "\(camera.azimuth) \(camera.elevation) \(camera.distance)"
+            let trace = ProcessInfo.processInfo.environment["touchTrace"] == nil ? "" : " | " + Self.trace.joined(separator: " ")
+            return "\(camera.azimuth) \(camera.elevation) \(camera.distance)" + trace
         }
         set {}
     }
@@ -109,6 +130,7 @@ final class GlobeTouches: NSObject {
 
     @objc private func drag(_ gesture: UIPanGestureRecognizer) {
         func vector(_ p: CGPoint) -> SIMD2<Float> { SIMD2(Float(p.x), Float(p.y)) }
+        (gesture.view as? GlobeMetalView)?.note("pan\(gesture.state.rawValue):\(Int(gesture.translation(in: gesture.view).x))")
         // A quick flick can go from began to ended with no change reported in between, so every
         // state carries movement.
         if gesture.state == .began { camera.startDrag() }
