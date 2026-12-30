@@ -1,5 +1,6 @@
 // Shared by the shaders and Swift, so the layouts cannot drift apart.
-#pragma once
+#ifndef SceneTypes_h
+#define SceneTypes_h
 #include <simd/simd.h>
 
 struct FrameUniforms {
@@ -40,3 +41,5 @@ struct LineStyle {
     simd_float4 color;
     float width;                     // pixels
 };
+
+#endif

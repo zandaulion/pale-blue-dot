@@ -109,10 +109,10 @@ final class GlobeRenderer: NSObject, MTKViewDelegate {
         testDepth = try depth(.less, write: false)
         writeDepth = try depth(.less, write: true)
 
-        func buffer<T>(_ values: [T]) throws -> MTLBuffer {
-            let size = values.count * MemoryLayout<T>.stride
-            guard let b = device.makeBuffer(bytes: values, length: size, options: .storageModeShared) else { throw Failure.metal }
-            return b
+        func buffer<T: BitwiseCopyable>(_ values: [T]) throws -> MTLBuffer {
+            let made = values.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count) }
+            guard let made else { throw Failure.metal }
+            return made
         }
         func mesh(_ lat: Int, _ lon: Int) throws -> Mesh {
             let m = SphereMesh(latSegments: lat, lonSegments: lon)

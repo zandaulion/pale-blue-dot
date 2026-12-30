@@ -109,11 +109,12 @@ final class GlobeTouches: NSObject {
 
     @objc private func drag(_ gesture: UIPanGestureRecognizer) {
         func vector(_ p: CGPoint) -> SIMD2<Float> { SIMD2(Float(p.x), Float(p.y)) }
+        // A quick flick can go from began to ended with no change reported in between, so every
+        // state carries movement.
+        if gesture.state == .began { camera.startDrag() }
+        camera.drag(by: vector(gesture.translation(in: gesture.view)))
+        gesture.setTranslation(.zero, in: gesture.view)
         switch gesture.state {
-        case .began: camera.startDrag()
-        case .changed:
-            camera.drag(by: vector(gesture.translation(in: gesture.view)))
-            gesture.setTranslation(.zero, in: gesture.view)
         case .ended: camera.endDrag(velocity: vector(gesture.velocity(in: gesture.view)))
         case .cancelled, .failed: camera.endDrag(velocity: .zero)
         default: break
@@ -132,7 +133,7 @@ final class GlobeTouches: NSObject {
     }
 
     @objc private func wheel(_ gesture: UIPanGestureRecognizer) {
-        guard gesture.state == .changed else { return }
+        guard [.began, .changed, .ended].contains(gesture.state) else { return }
         camera.zoom(by: exp(-Float(gesture.translation(in: gesture.view).y) / 400))
         gesture.setTranslation(.zero, in: gesture.view)
     }
