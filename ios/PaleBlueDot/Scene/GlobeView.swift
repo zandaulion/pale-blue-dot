@@ -37,7 +37,11 @@ struct GlobeView: UIViewRepresentable {
         view.depthStencilPixelFormat = GlobeRenderer.depthFormat
         view.sampleCount = GlobeRenderer.sampleCount
         view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        #if targetEnvironment(simulator)
+        view.preferredFramesPerSecond = 30 // CI's virtual Macs draw slowly enough to starve the tests
+        #else
         view.preferredFramesPerSecond = 60
+        #endif
         view.isMultipleTouchEnabled = true
         view.isAccessibilityElement = true
         view.accessibilityIdentifier = "globe"
@@ -63,19 +67,25 @@ final class GlobeMetalView: MTKView {
     var camera: OrbitCamera?
     var isReady = false
     /// Where the only finger landed, until a gesture or its release accounts for the distance since.
-    private var landing: CGPoint?
+    private var landing: (point: CGPoint, time: TimeInterval)?
 
     // A finger that lands on a turning globe stops it, whatever it does next. When a gesture takes
     // the touch over, the view sees it cancelled, and the gesture releases the globe instead.
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        landing = event?.touches(for: self)?.count == 1 ? touches.first?.location(in: self) : nil
+        let only = event?.touches(for: self)?.count == 1 ? touches.first : nil
+        landing = only.map { ($0.location(in: self), $0.timestamp) }
         camera?.startDrag()
     }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // When the system is busy, a whole drag can arrive as its landing and its release.
-        if let touch = touches.first, let moved = takeMovement(to: touch.location(in: self)), hypot(moved.x, moved.y) > 10 {
-            camera?.drag(by: SIMD2(Float(moved.x), Float(moved.y)))
+        // When the system is busy, a whole drag can arrive as its landing and its release. The touch
+        // still carries the real times, so a flick keeps its speed.
+        if let touch = touches.first, let start = landing?.time, let moved = takeMovement(to: touch.location(in: self)),
+           hypot(moved.x, moved.y) > 10, let camera {
+            let movement = SIMD2(Float(moved.x), Float(moved.y)), duration = touch.timestamp - start
+            camera.drag(by: movement)
+            camera.endDrag(velocity: duration < 0.3 ? movement / Float(max(duration, 0.05)) : .zero)
+            return
         }
         release(event)
     }
@@ -87,7 +97,7 @@ final class GlobeMetalView: MTKView {
     /// How far the finger has come since it landed, once.
     func takeMovement(to point: CGPoint) -> CGPoint? {
         defer { landing = nil }
-        return landing.map { CGPoint(x: point.x - $0.x, y: point.y - $0.y) }
+        return landing.map { CGPoint(x: point.x - $0.point.x, y: point.y - $0.point.y) }
     }
 
     private func release(_ event: UIEvent?) {
