@@ -33,6 +33,7 @@ struct LayersPanel: View {
         PanelSwitch(title: L("text_plate_boundaries"), detail: L("text_offline_pb2002_model_gold_lines"),
                     id: "layer-plates", isOn: $app.layers.plateBoundaries)
         PanelText(L("text_plate_boundaries_gold_lines_mark_modelled_plate_edges_earthquakes"))
+        ReadAloud("plate_boundaries")
     }
 
     private func shows(_ kind: EarthEvent.Kind) -> Binding<Bool> {

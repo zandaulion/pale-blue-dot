@@ -134,7 +134,7 @@ struct TimeSlider: View {
     }
 
     private func springBack() async {
-        app.discover(.timeTraveler)
+        let isNew = app.discover(.timeTraveler)
         let from = hours, start = Date.now
         while !reduceMotion {
             let t = Date.now.timeIntervalSince(start)
@@ -144,6 +144,7 @@ struct TimeSlider: View {
         }
         guard !Task.isCancelled else { return }
         move(0)
+        if isNew { app.show(Lesson(kind: .time, place: nil, isNew: true)) }
         try? await Task.sleep(for: .seconds(4))
         if !Task.isCancelled { app.showsTimeSlider = false }
     }

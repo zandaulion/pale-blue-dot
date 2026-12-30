@@ -18,6 +18,9 @@ enum CityCatalog {
         return city
     }
 
+    /// One in each hemisphere, to compare the seasons.
+    static let seasonPair = all.filter { ["city:london", "city:sydney"].contains($0.id) }
+
     /// Finds cities by their names in the app's language and in English.
     static func search(_ text: String) -> [Place] {
         all.search(text, locale: AppLanguage.locale, otherNames: englishNames)
@@ -35,6 +38,16 @@ enum ZoneSuggester {
 }
 
 extension Place {
+    /// "about 16 h 38 min daylight" on a date.
+    func dayLength(at date: Date) -> String {
+        let day = Daylight(at: at, zoneId: zone, nowMs: Int64(date.timeIntervalSince1970 * 1000))
+        switch day.state {
+        case .polarDay: return L("text_polar_day")
+        case .polarNight: return L("text_polar_night")
+        default: return day.daylightMinutes.map { L("text_about_1_sh_2_sm_daylight_2", $0 / 60, $0 % 60) } ?? L("text_daylight_changing")
+        }
+    }
+
     /// The place's clock and today's sunrise and sunset there.
     func daylight(at date: Date) -> String {
         guard let zone, let timeZone = TimeZone(identifier: zone) else {
@@ -184,6 +197,12 @@ struct LessonPanel: View {
     var body: some View {
         if let lesson = app.lesson {
             PanelText(lesson.text.body)
+            if lesson.isNew {
+                Label(L("text_added_to_field_notebook_1_s", "").trimmingCharacters(in: .whitespacesAndNewlines), systemImage: "book.closed.fill")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Palette.amber)
+            }
+            ReadAloud(lesson.clip)
             if let point = lesson.place {
                 PanelAction(title: L("text_save_this_place").trimmingCharacters(in: ["+", " "]), icon: "plus", id: "save-place",
                             chevron: false) { name = "" }
@@ -204,6 +223,7 @@ extension Lesson {
         case .day: L("text_it_s_daytime_here_this_side_of_earth_is_facing_the_sun_right_now")
         case .night: L("text_it_s_night_time_here_this_side_is_turned_away_from_the_sun_those")
         case .sky: L("text_the_night_sky_beyond_earth_are_thousands_of_stars_planets_and_who")
+        case .time: "\(L("text_time_traveler"))\n\(L("text_you_moved_time_to_turn_day_into_night"))"
         }
         let parts = text.split(separator: "\n", maxSplits: 1).map(String.init)
         return (parts[0], parts.dropFirst().joined())

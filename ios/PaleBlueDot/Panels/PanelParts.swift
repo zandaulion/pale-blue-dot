@@ -33,6 +33,10 @@ struct PanelView: View {
         case .place: app.place?.name ?? ""
         case .zone: L("text_set_time_zone")
         case .time: L("text_explore_time")
+        case .journeys: L("explore_journey_title")
+        case .journey: app.activeJourney.map { L($0.journey.title) } ?? L("explore_journey_title")
+        case .notebook: L("explore_notebook_title")
+        case .saved: L("text_saved_observation")
         }
     }
 
@@ -56,12 +60,16 @@ struct PanelView: View {
                     case .place: PlacePanel()
                     case .zone: ZonePanel()
                     case .time: TimePanel()
+                    case .journeys: JourneysPanel()
+                    case .journey: JourneyPanel()
+                    case .notebook: NotebookPanel()
+                    case .saved: EventPanel(saved: true)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(EdgeInsets(top: 4, leading: 20, bottom: 24, trailing: 20))
             }
-            .id("\(panel)\(panel == .event ? app.event?.id ?? "" : "")") // a new panel starts at its top
+            .id(page) // a new page starts at its top
             .accessibilityIdentifier("panel-\(panel.rawValue)")
         }
         .foregroundStyle(.white)
@@ -70,7 +78,16 @@ struct PanelView: View {
         .overlay(shape.strokeBorder(Palette.panelEdge))
         .accessibilityAction(.escape) { app.close() }
         .onAppear { titleFocused = true }
-        .onChange(of: panel) { titleFocused = true }
+        .onChange(of: page) { titleFocused = true }
+    }
+
+    private var page: String {
+        let part: String? = switch panel {
+        case .event, .saved: app.event?.id
+        case .journey: app.journeyFeedback?.clip ?? app.activeJourney?.step.id
+        default: nil
+        }
+        return "\(panel) \(part ?? "")"
     }
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 18, style: .continuous) }
@@ -116,6 +133,25 @@ struct PanelText: View {
             .font(.subheadline)
             .foregroundStyle(Palette.quiet)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Plays Talia's recordings of what the panel says. Only there while her voice is on.
+struct ReadAloud: View {
+    let clips: [String]
+    @Environment(AppModel.self) private var app
+
+    init(_ clips: String...) { self.clips = clips }
+
+    var body: some View {
+        if app.sound.talia {
+            Button { app.sound.play(clips) } label: {
+                Label(L("text_read_aloud"), systemImage: "speaker.wave.2.fill").font(.subheadline).frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Palette.link)
+            .accessibilityIdentifier("read-\(clips[0])")
+        }
     }
 }
 

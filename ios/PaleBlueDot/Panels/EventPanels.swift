@@ -43,13 +43,15 @@ struct EventsPanel: View {
 }
 
 struct EventPanel: View {
+    /// From the notebook, when its feed may have moved on.
+    var saved = false
     @Environment(AppModel.self) private var app
 
     var body: some View {
         if let event = app.event {
             // The sources write their titles in English.
             Text(event.title).font(.headline).environment(\.locale, Locale(identifier: "en"))
-            PanelText(event.facts(app.earth.feeds[event.kind]!).joined(separator: "\n"))
+            PanelText(event.facts(saved ? nil : app.earth.feeds[event.kind]!).joined(separator: "\n"))
             if let link = event.link {
                 Link(destination: link) {
                     Label(link.host() ?? event.source, systemImage: "safari").frame(minHeight: 44)
@@ -57,8 +59,15 @@ struct EventPanel: View {
                 .foregroundStyle(Palette.link)
                 .accessibilityIdentifier("source")
             }
+            if !saved {
+                let kept = app.observations.contains { $0.id == event.id }
+                PanelAction(title: kept ? L("text_saved") : L("text_save"), icon: kept ? "bookmark.fill" : "bookmark", id: "save-event",
+                            chevron: false) { app.keep(event) }
+                    .disabled(kept)
+            }
             PanelHeading(L("companion_why"))
             PanelText(event.kind.why)
+            ReadAloud("why_\(event.kind.rawValue)")
         }
     }
 }
@@ -68,12 +77,12 @@ struct StationPanel: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        let time = app.globe.clock.nowMs()
-        let sunlit = (SpaceStation.position(time) * Ephemeris.sunDirection(time)).sum() > 0
+        let sunlit = app.stationSunlit
         let text = sunlit ? L("text_iss_day") : L("text_iss_night")
         let lines = text.split(separator: "\n", maxSplits: 1).map(String.init)
         PanelHeading(lines[0])
         PanelText(lines.dropFirst().joined())
+        ReadAloud(sunlit ? "iss_day" : "iss_night")
     }
 }
 

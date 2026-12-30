@@ -149,8 +149,30 @@ final class GlobeTests: XCTestCase {
         try shoot("today-place")
     }
 
+    func testWelcomeAndSound() throws {
+        let app = launch(["sceneCamera": "-65 20 8.5", "sceneWelcome": "1"])
+        let talia = app.buttons["welcome-talia"]
+        XCTAssertTrue(talia.waitForExistence(timeout: 10))
+        try shoot("welcome")
+        talia.tap()
+        XCTAssertTrue(talia.waitForNonExistence(timeout: 10))
+        app.buttons["settings"].tap()
+        let voice = app.switches["talia"].firstMatch
+        XCTAssertTrue(voice.waitForExistence(timeout: 10))
+        XCTAssertEqual(voice.value as? String, "1")
+        app.switches["music"].switches.firstMatch.tap()
+        XCTAssertTrue(app.sliders["music-volume"].waitForExistence(timeout: 10))
+        try shoot("panel-sound")
+        app.buttons["close-panel"].tap()
+        app.buttons["today"].tap()
+        // A missing recording stops a debug build.
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'read-today_prompt'")).firstMatch.tap()
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertTrue(app.buttons["close-panel"].exists)
+    }
+
     func testTime() throws {
-        let app = launch(["sceneCamera": "-65 20 8.5"])
+        let app = launch(["sceneCamera": "-65 20 8.5", "sceneLearned": "1"])
         app.buttons["time"].tap()
         let slider = app.sliders["time-slider"]
         XCTAssertTrue(slider.waitForExistence(timeout: 10))
@@ -173,6 +195,52 @@ final class GlobeTests: XCTestCase {
         app.buttons["leave-time"].tap()
         XCTAssertTrue(app.buttons["begin-time"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.buttons["time"].label, now)
+    }
+
+    func testJourneyAndNotebook() throws {
+        let app = launch(["sceneCamera": "-65 20 5"])
+        app.buttons["explore"].tap()
+        app.buttons["journeys"].tap()
+        app.buttons["journey-understand_seasons"].tap()
+        let go = app.buttons["journey-continue"]
+        XCTAssertTrue(go.waitForExistence(timeout: 10))
+        go.tap() // to London in June
+        Thread.sleep(forTimeInterval: 3)
+        try shoot("journey")
+        go.tap()
+        go.tap()
+        app.buttons["option-0"].tap()
+        try shoot("journey-answer")
+        go.tap() // December
+        go.tap()
+        go.tap() // finish
+        try shoot("journey-finished")
+        go.tap()
+        XCTAssertTrue(app.buttons["journey-ring_of_fire"].waitForExistence(timeout: 10), "back to the list")
+        XCTAssertEqual(try camera(app)[2], 5, accuracy: 0.05, "the view from before comes back")
+        app.buttons["close-panel"].tap()
+        app.buttons["explore"].tap()
+        app.buttons["notebook"].tap()
+        XCTAssertTrue(app.staticTexts["Understand the seasons"].waitForExistence(timeout: 10)
+            || app.images["Understand the seasons"].exists)
+        try shoot("notebook")
+    }
+
+    func testChallenge() throws {
+        let app = launch(["sceneTime": "1782100800000", "sceneCamera": "-65 20 5", "sceneLearned": "1"])
+        app.buttons["explore"].tap()
+        app.buttons["start-challenge"].tap()
+        let banner = app.buttons["challenge"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 10))
+        // Only day and night can be asked without events: the middle answers one, so two touches at most.
+        let before = banner.label
+        app.otherElements["globe"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 1)
+        try shoot("challenge")
+        XCTAssertNotEqual(banner.label, before, "it answers")
+        banner.tap()
+        Thread.sleep(forTimeInterval: 8)
+        XCTAssertFalse(banner.exists, "the result leaves by itself")
     }
 
     func testLanguages() throws {

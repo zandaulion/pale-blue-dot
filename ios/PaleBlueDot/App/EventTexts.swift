@@ -33,13 +33,14 @@ extension EarthEvent.Kind {
 }
 
 extension EarthEvent {
-    /// The facts on the event card, a line each.
-    func facts(_ feed: EarthStore.Feed) -> [String] {
+    /// The facts on the event card, a line each. A kept report has no feed.
+    func facts(_ feed: EarthStore.Feed?) -> [String] {
         func number(_ value: Double) -> String {
             value.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.locale))
         }
-        let checked: String = switch feed.state {
-        case .ready: L("text_checked_1_s_2", feed.fetchedAt.map(fullDate) ?? L("text_recently"))
+        let checked: String? = switch feed?.state {
+        case nil: nil
+        case .ready: L("text_checked_1_s_2", feed?.fetchedAt.map(fullDate) ?? L("text_recently"))
         case .stale: L("text_saved_copy_refresh_unavailable")
         case .loading: L("text_checking_showing_saved_copy")
         case .notLoaded, .unavailable: L("text_unavailable_2")
@@ -49,7 +50,7 @@ extension EarthEvent {
                 L("text_observed_1_s", observedAtMs.map { fullDate(date($0)) } ?? L("text_time_not_reported")),
                 updatedAtMs.map { L("text_source_updated_1_s", fullDate(date($0))) },
                 L("text_source_1_s", source),
-                L("text_feed_1_s", checked)]
+                checked.map { L("text_feed_1_s", $0) }]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
     }
 

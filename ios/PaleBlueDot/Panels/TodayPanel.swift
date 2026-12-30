@@ -22,9 +22,11 @@ struct TodayPanel: View {
         } else {
             PanelAction(title: L("text_choose_a_primary_place"), icon: "mappin.and.ellipse", id: "choose-place") { app.push(.places) }
         }
-        PanelText(Self.prompts[Today.promptIndex(nowMs: now, count: Self.prompts.count)])
+        let prompt = Today.promptIndex(nowMs: now, count: Self.prompts.count), fact = Today.factIndex(nowMs: now, count: Self.facts.count)
+        PanelText(Self.prompts[prompt])
         PanelHeading(L("text_did_you_know"))
-        PanelText(Self.facts[Today.factIndex(nowMs: now, count: Self.facts.count)])
+        PanelText(Self.facts[fact])
+        ReadAloud("today_prompt_\(prompt + 1)", String(format: "daily_fact_%02d", fact + 1))
 
         let feeds = app.earth.feeds, event = Today.event(feeds.values.flatMap(\.events), nowMs: now)
         PanelHeading(L("text_one_observation_1_s", message(event, feeds)))
@@ -51,7 +53,8 @@ struct TodayPanel: View {
         L("text_trace_a_curve_of_earth_s_plate_boundaries"),
     ]
 
-    /// In the Android app's order, so both show the same one each day.
+    /// In the Android app's order, so both show the same one each day and the
+    /// recordings match.
     private static let facts = [
         L("text_the_sun_is_so_huge_that_about_1_3_million_earths_could_fit_inside"),
         L("text_a_day_on_venus_is_longer_than_a_whole_year_on_venus"),

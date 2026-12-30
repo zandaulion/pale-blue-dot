@@ -10,6 +10,21 @@ struct SettingsPanel: View {
         PanelAction(title: L("text_language"), icon: "globe", id: "language", detail: AppLanguage.name) {
             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         }
+        @Bindable var sound = app.sound
+        PanelSwitch(title: L("narration_talia_label"), detail: L("narration_settings_detail"),
+                    id: "talia", isOn: Binding { sound.talia } set: { sound.setTalia($0) })
+        PanelSwitch(title: L("narration_android_label"), detail: L("narration_android_detail"),
+                    id: "device-voice", isOn: $sound.deviceVoice)
+        PanelSwitch(title: L("text_ambient_music"), detail: L("text_only_while_the_app_is_open"), id: "music", isOn: $sound.music)
+        if sound.music {
+            Slider(value: $sound.musicVolume, in: 0...1) { Text(L("text_music_volume")) } minimumValueLabel: {
+                Image(systemName: "speaker.fill")
+            } maximumValueLabel: {
+                Image(systemName: "speaker.wave.3.fill")
+            }
+            .foregroundStyle(Palette.quiet)
+            .accessibilityIdentifier("music-volume")
+        }
         PanelSwitch(title: L("companion_reduce_motion"), detail: L("text_stops_idle_spin_and_decorative_marker_movement"),
                     id: "reduce-motion", isOn: $app.layers.reduceMotion)
         PanelAction(title: L("text_scene_guide_and_legend"), icon: "book", id: "guide") { app.push(.guide) }
@@ -31,12 +46,14 @@ struct GuidePanel: View {
 
     var body: some View {
         PanelText(L("text_tap_the_globe_to_discover_more"))
-        ForEach(entries, id: \.title) { entry in
+        ReadAloud("guide_intro")
+        ForEach(Array(entries.enumerated()), id: \.offset) { i, entry in
             VStack(alignment: .leading, spacing: 4) {
                 PanelHeading(entry.title)
                 PanelText(entry.body)
             }
             .accessibilityElement(children: .combine)
+            ReadAloud(String(format: "guide_%02d", i + 1))
         }
     }
 }

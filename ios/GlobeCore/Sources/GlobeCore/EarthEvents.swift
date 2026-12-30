@@ -1,7 +1,7 @@
 import Foundation
 
 /// A reported event. Port of `events/EarthEventsProvider.kt`.
-public struct EarthEvent: Identifiable, Equatable, Sendable {
+public struct EarthEvent: Identifiable, Equatable, Codable, Sendable {
     public enum Kind: String, CaseIterable, Codable, Sendable { case earthquake, volcano, wildfire, storm }
 
     public let id: String

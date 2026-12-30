@@ -28,6 +28,9 @@ struct RootView: View {
                 }
             }
             .animation(.easeOut(duration: 0.25), value: app.panel)
+            .accessibilityHidden(app.welcoming)
+            .overlay { if app.welcoming { WelcomeView().transition(.opacity) } }
+            .animation(.easeOut(duration: 0.3), value: app.welcoming)
         }
         .background(.black)
         .environment(app)
@@ -41,7 +44,8 @@ struct RootView: View {
                 try? await Task.sleep(for: .seconds(300))
             }
         }
-        .onChange(of: phase) { _, phase in
+        .onChange(of: phase, initial: true) { _, phase in
+            app.sound.setForeground(phase == .active)
             if phase != .active {
                 app.globe.saveView()
                 app.saveTime()
@@ -63,10 +67,14 @@ struct RootView: View {
                 Spacer()
                 PillButton(L("companion_settings"), icon: "gearshape.fill", id: "settings", iconOnly: !place.wide) { app.open(.settings) }
             }
+            ChallengeBanner()
             Spacer()
             // A panel at the bottom takes the buttons' place.
             if place.wide || app.panel == nil {
                 if app.showsTimeSlider, !app.exploring { TimeSlider(reduceMotion: layers.reduceMotion) }
+                if let journey = app.activeJourney?.journey, app.panel == nil, app.challenge == nil {
+                    PillButton("\(L("text_resume")) · \(L(journey.title))", icon: "map", id: "resume-journey") { app.resumeJourney() }
+                }
                 SkyArrows(globe: app.globe)
                 HStack {
                     PillButton(L("companion_today"), icon: "calendar", id: "today") { app.open(.today) }

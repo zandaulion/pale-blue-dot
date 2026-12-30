@@ -7,6 +7,13 @@ struct ExplorePanel: View {
 
     var body: some View {
         PanelAction(title: L("explore_time_title"), icon: "clock.arrow.circlepath", id: "explore-time", detail: season) { app.push(.time) }
+        PanelAction(title: L("explore_journey_title"), icon: "map", id: "journeys", detail: journey) {
+            if app.activeJourney == nil { app.push(.journeys) } else { app.resumeJourney() }
+        }
+        PanelAction(title: L("explore_challenge_title"), icon: "target", id: "start-challenge", detail: L("explore_challenge_sub"),
+                    chevron: false) { app.startChallenge() }
+        PanelAction(title: L("explore_notebook_title"), icon: "book.closed", id: "notebook",
+                    detail: L("explore_notebook_progress", app.discoveries.count, Discovery.allCases.count)) { app.push(.notebook) }
         PanelHeading(L("explore_your_earth"))
         PanelAction(title: L("text_places"), icon: "mappin.and.ellipse", id: "places", detail: places) { app.push(.places) }
         HStack {
@@ -38,6 +45,11 @@ struct ExplorePanel: View {
         format.locale = AppLanguage.locale
         format.dateTimeStyle = .named
         return "\(name) · \(format.localizedString(from: DateComponents(day: days)))"
+    }
+
+    private var journey: String {
+        if let active = app.activeJourney { return L("explore_journey_continue", L(active.journey.title)) }
+        return L("explore_journey_progress", app.journeys.completed.count, Journey.all.count)
     }
 
     private var places: String {
@@ -86,12 +98,13 @@ struct TimePanel: View {
         }
         PanelText(L("text_seasons_earth_s_axis_stays_tilted_about_23_4_as_earth_orbits_the"))
         SeasonDiagram()
-        ForEach(CityCatalog.all.filter { ["city:london", "city:sydney"].contains($0.id) }) { city in
-            PanelAction(title: "\(city.name) · \(length(city))", icon: "location", id: city.id, chevron: false) {
+        ForEach(CityCatalog.seasonPair) { city in
+            PanelAction(title: "\(city.name) · \(city.dayLength(at: app.sceneDate))", icon: "location", id: city.id, chevron: false) {
                 app.globe.camera.fly(to: city.at)
             }
         }
         PanelText(L("text_guides_equator_tropics_23_4_and_polar_circles_66_6_compare_the_tw"))
+        ReadAloud("seasons")
     }
 
     private func action(_ title: String, _ icon: String, _ id: String, _ action: @escaping () -> Void) -> some View {
@@ -110,15 +123,6 @@ struct TimePanel: View {
         .tint(Palette.amber)
         .accessibilityLabel(L("text_choose_day_of_year"))
         .accessibilityIdentifier("year-slider")
-    }
-
-    private func length(_ city: Place) -> String {
-        let day = Daylight(at: city.at, zoneId: city.zone, nowMs: Int64(app.sceneDate.timeIntervalSince1970 * 1000))
-        switch day.state {
-        case .polarDay: return L("text_polar_day")
-        case .polarNight: return L("text_polar_night")
-        default: return day.daylightMinutes.map { L("text_about_1_sh_2_sm_daylight_2", $0 / 60, $0 % 60) } ?? L("text_daylight_changing")
-        }
     }
 }
 

@@ -38,6 +38,16 @@ targets:
         buildPhase: resources
       - path: Generated/cities.json
         buildPhase: resources
+      - path: Generated/journeys.json
+        buildPhase: resources
+      - path: ../app/src/main/assets/narration
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/res/raw
+        name: Music
+        includes:
+          - ambient_space.mp3
+        buildPhase: resources
       # The Android app's own maps, so there is one copy of each.
       - path: ../app/src/main/res/drawable-nodpi
         name: Maps
