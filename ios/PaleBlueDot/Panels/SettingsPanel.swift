@@ -55,5 +55,10 @@ struct GuidePanel: View {
             .accessibilityElement(children: .combine)
             ReadAloud(String(format: "guide_%02d", i + 1))
         }
+        // Names and licences are the same in every language.
+        Text(verbatim: "NASA · USGS · GeoNames (CC BY 4.0) · Bird (2003), PB2002 (ODbL 1.0) · Astronomy Engine (MIT)")
+            .font(.caption)
+            .foregroundStyle(Palette.quiet)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

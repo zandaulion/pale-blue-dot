@@ -5,8 +5,7 @@
 runs when a commit whose message contains `[store page]` is pushed to the `testflight` branch.
 It never submits.
 
-The description is the finished app's. Before submitting:
+The pictures come from `testStorePictures`, in the `iOS` workflow's artifacts; `pictures.py` turns
+them into `screenshots/`. The answers for App Store Connect's forms are in `ANSWERS.md`.
 
-- every feature it names must be in the app (see the steps in `../README.md`);
-- the pictures must be retaken with the finished interface, from the `iOS` workflow's artifacts;
-- the privacy and support pages must cover iPhone and iPad, not only Android.
+Before submitting, the privacy and support pages must cover iPhone and iPad, not only Android.
