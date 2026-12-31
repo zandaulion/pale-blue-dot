@@ -298,6 +298,34 @@ final class GlobeTests: XCTestCase {
         try shoot("eclipse-lunar-sky")
     }
 
+    /// The App Store's pictures, see ios/store/README.md. The iPad's are wide.
+    func testStorePictures() throws {
+        func picture(_ name: String, _ scene: [String: String], _ prepare: (XCUIApplication) -> Void = { _ in }) throws {
+            let app = launch(scene.merging(["sceneLearned": "1"]) { $1 })
+            if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
+            Thread.sleep(forTimeInterval: 2)
+            prepare(app)
+            Thread.sleep(forTimeInterval: 4)
+            try shoot("store-" + name)
+        }
+        // Luxor on 2027-08-02, under six minutes of totality.
+        try picture("01-eclipse-sky", ["sceneEclipse": "1817201194000 25.69 32.64 sky"])
+        try picture("02-earth", ["sceneTime": "1782100800000", "sceneCamera": "-65 20 7"])
+        try picture("03-eclipse-path", ["sceneEclipse": "1817201194000 25.69 32.64 space"])
+        try picture("04-events", ["sceneTime": "1782100800000", "sceneCamera": "-65 20 6", "sceneEvents": "1",
+                                  "sceneLayers": "plates", "scenePanel": "layers"])
+        try picture("05-journey", ["sceneCamera": "-65 20 5"]) { app in
+            explore(app, "journeys")
+            app.buttons["journey-understand_seasons"].tap()
+            let go = app.buttons["journey-continue"]
+            XCTAssertTrue(go.waitForExistence(timeout: 10))
+            go.tap() // to London in June
+        }
+        // 2028-12-31, total.
+        try picture("06-red-moon", ["sceneEclipse": "1861894320000 20 100 space"])
+        try picture("07-night", ["sceneTime": "1766260800000", "sceneCamera": "-100 35 5", "sceneLayers": "clouds"])
+    }
+
     func testWidget() throws {
         _ = launch(["sceneWidget": "1"])
         Thread.sleep(forTimeInterval: 2)

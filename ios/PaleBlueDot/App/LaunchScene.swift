@@ -6,7 +6,8 @@ import SwiftUI
 /// Lets the UI tests open a chosen scene, with environment variables such as
 /// `sceneTime=1786556751000`, `sceneCamera="-65 20 5.4"`, `sceneFace=moon` `sceneLayers="clouds guides"`
 /// `sceneEvents=1`, `sceneLearned=1` (no lesson is new), `sceneWelcome=1`, `sceneWidget=1`,
-/// `sceneBare=1` (no buttons over the globe) and `scenePanel=layers`.
+/// `sceneEclipse="1817201194000 25.69 32.64 sky"` (the eclipse nearest a time, at its greatest, seen from a
+/// place in the `sky` or `space` view), `sceneBare=1` (no buttons over the globe) and `scenePanel=layers`.
 /// Not in release builds.
 @MainActor
 enum LaunchScene {
@@ -53,6 +54,13 @@ enum LaunchScene {
             app.observationsInSimulation = true
         }
         if setting("sceneLearned") != nil { Discovery.allCases.forEach { app.discover($0) } }
+        if let words = setting("sceneEclipse")?.split(separator: " "), words.count == 4,
+           let time = Int64(words[0]), let lat = Double(words[1]), let lon = Double(words[2]),
+           let eclipse = EclipseCatalog.all.min(by: { abs($0.greatestMs - time) < abs($1.greatestMs - time) }) {
+            app.explore(eclipse, in: [eclipse], from: [LatLon(lat, lon)], sky: words[3] == "sky")
+            app.playTour(false)
+            app.seekTour(app.tour?.greatest ?? time)
+        }
         if let panel = setting("scenePanel").flatMap(Panel.init) { app.open(panel) }
     }
 }
