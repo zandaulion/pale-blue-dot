@@ -30,6 +30,11 @@ release) was uploaded to Play closed testing (Alpha) on 2026-12-21, and
 3.11/code 13 was also published as a GitHub APK.
 [unreleased.md](release-notes/unreleased.md) holds changes after 3.14.
 
+The 3.14 bundle (`app-release.aab`, built 2027-01-01 14:54 from commit b34f80d,
+signed with this app's Play upload key, certificate SHA-1
+`89:CB:A2:6B:CA:EE:AC:C3:0A:35:24:C4:9B:96:FE:02:78:B3:F9:B2`) has SHA-256
+`322d93dd5d536e2335d104d5cef2bda42b787f047248e8342c52660e5a877651`.
+
 The 3.13 bundle (`app-release.aab`, built 2026-12-23 09:16 from commit a50a65f,
 signed with this app's Play upload key, certificate SHA-1
 `89:CB:A2:6B:CA:EE:AC:C3:0A:35:24:C4:9B:96:FE:02:78:B3:F9:B2`) has SHA-256
