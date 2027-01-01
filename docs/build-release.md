@@ -84,16 +84,16 @@ require their documented arguments and restore changed preferences. Keep
 screenshots, logs, and device details outside the repository.
 
 Other instrumented checks cover event parsing, companion state/migration,
-daylight/widget rendering, wallpaper setup, and Moon geometry. There is no
-`app/src/test` JVM test suite; a Gradle `NO-SOURCE` result is not a test pass.
+daylight/widget rendering, wallpaper setup, and Moon geometry. The JVM
+tests in `app/src/test` run with `testDebugUnitTest`, here and in GitHub Actions.
 
 ## Direct GitHub distribution
 
-The signed [3.13 APK](https://github.com/zandaulion/pale-blue-dot/releases/tag/v3.13)
-(2026-12-25) is built from the `v3.13` tag, commit `970812b`, whose app code is
-identical to the 3.13 Play bundle (commit `a50a65f`). It updates the
-[3.11 APK](https://github.com/zandaulion/pale-blue-dot/releases/tag/v3.11)
-(`v3.11`, commit `e81b29ae877e768db52c735b7995f324089785a3`), which uses the same key. Release optimization and resource shrinking
+The signed [3.14 APK](https://github.com/zandaulion/pale-blue-dot/releases/tag/v3.14)
+(2027-01-01) is built from the `v3.14` tag, commit `53e2e0a`, whose app code is
+identical to the 3.14 Play bundle (commit `b34f80d`). It updates the
+[3.13 APK](https://github.com/zandaulion/pale-blue-dot/releases/tag/v3.13)
+(`v3.13`, commit `970812b`), which uses the same key. Release optimization and resource shrinking
 remain enabled; the unsigned Gradle output is aligned and signed separately
 with the direct-distribution key. Signing keys and passwords are not part of
 the repository or download.
