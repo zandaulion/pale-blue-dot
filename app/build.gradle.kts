@@ -18,8 +18,8 @@ android {
         applicationId = "com.zandaulion.palebluedot"
         minSdk = 24
         targetSdk = 36
-        versionCode = 15
-        versionName = "3.13"
+        versionCode = 16
+        versionName = "3.14"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

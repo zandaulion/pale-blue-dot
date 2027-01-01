@@ -1,0 +1,83 @@
+<en-US>
+Satellite clouds are back, and now lie over the right places on the globe.
+If one satellite has no picture for the day, the app uses another one.
+Event cards show a readable source page where there is one.
+Clearer wording in the app's 11 other languages.
+</en-US>
+
+<de-DE>
+Die Satellitenwolken sind zurück und liegen jetzt auf dem Globus an den richtigen Stellen.
+Hat ein Satellit für den Tag kein Bild, nutzt die App einen anderen.
+Ereigniskarten nennen eine lesbare Quellseite, wenn es eine gibt.
+Viele deutsche Texte sind klarer und natürlicher formuliert.
+</de-DE>
+
+<es-ES>
+Vuelven las nubes de satélite, ahora en el lugar correcto del globo.
+Si un satélite no tiene imagen del día, la aplicación usa otro.
+Las tarjetas de eventos muestran una página de origen legible cuando la hay.
+Muchos textos en español son más claros y naturales.
+</es-ES>
+
+<fr-FR>
+Les nuages satellite sont de retour, désormais au bon endroit sur le globe.
+Si un satellite n’a pas d’image du jour, l’application en utilise un autre.
+Les fiches d’événement indiquent une page source lisible quand il y en a une.
+De nombreux textes français sont plus clairs et plus naturels.
+</fr-FR>
+
+<ar>
+عادت سحب الأقمار الصناعية، وأصبحت الآن فوق أماكنها الصحيحة على الكرة الأرضية.
+إذا لم تتوفر صورة اليوم من أحد الأقمار، يستخدم التطبيق قمرًا آخر.
+تعرض بطاقات الأحداث صفحة مصدر سهلة القراءة عند توفرها.
+أصبحت نصوص عربية كثيرة أوضح وأكثر سلاسة.
+</ar>
+
+<hi-IN>
+सैटेलाइट के बादल लौट आए हैं और अब ग्लोब पर सही जगह दिखते हैं।
+अगर किसी सैटेलाइट के पास उस दिन की तस्वीर नहीं है, तो ऐप दूसरे का उपयोग करता है।
+घटना कार्ड, उपलब्ध होने पर, पढ़ने लायक स्रोत पेज दिखाते हैं।
+हिंदी के कई टेक्स्ट अब ज़्यादा साफ़ और स्वाभाविक हैं।
+</hi-IN>
+
+<ja-JP>
+衛星画像の雲が復活し、地球儀の正しい場所に表示されるようになりました。
+ある衛星にその日の画像がない場合は、別の衛星の画像を使います。
+イベントカードに、読みやすい出典ページがあればそれを表示します。
+日本語の多くの文章を、よりわかりやすく自然にしました。
+</ja-JP>
+
+<ko-KR>
+위성 구름이 돌아왔고, 이제 지구본의 올바른 위치에 표시됩니다.
+한 위성에 그날의 이미지가 없으면 다른 위성의 이미지를 사용합니다.
+이벤트 카드에 읽기 쉬운 출처 페이지가 있으면 그 주소를 보여 줍니다.
+많은 한국어 문구가 더 명확하고 자연스러워졌습니다.
+</ko-KR>
+
+<pt-BR>
+As nuvens de satélite voltaram, agora no lugar certo do globo.
+Se um satélite não tem imagem do dia, o aplicativo usa outro.
+Os cartões de eventos mostram uma página de fonte legível quando ela existe.
+Muitos textos em português estão mais claros e naturais.
+</pt-BR>
+
+<ro>
+Norii din satelit au revenit și stau acum deasupra locurilor potrivite de pe glob.
+Dacă un satelit nu are imagine pentru ziua respectivă, aplicația folosește altul.
+Cardurile de evenimente arată o pagină-sursă ușor de citit, când există.
+Multe texte în română sunt mai clare și mai firești.
+</ro>
+
+<uk>
+Супутникові хмари повернулися й тепер розташовані над правильними місцями на глобусі.
+Якщо один супутник не має знімка за день, застосунок використовує інший.
+Картки подій показують зручну для читання сторінку джерела, якщо вона є.
+Багато українських текстів стали зрозумілішими та природнішими.
+</uk>
+
+<zh-CN>
+卫星云图恢复显示，并且现在位于地球仪上的正确位置。
+如果某颗卫星当天没有图像，应用会改用另一颗卫星的图像。
+事件卡片会在有可读的来源页面时显示该页面。
+许多中文文字更清楚、更自然。
+</zh-CN>

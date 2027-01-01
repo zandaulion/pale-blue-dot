@@ -15,6 +15,11 @@ Notes for this release (max 500 characters)
 ```
 
 Historical numbered files describe their original releases. Keep them unchanged.
+The next upload is **3.14/code 16** (prepared, not yet uploaded):
+[3.14.txt](release-notes/3.14.txt) has its notes in all 12 app languages (satellite
+clouds the right way round, a second satellite when a picture is blank, readable
+event sources, clearer translations).
+
 **3.13/code 15** is in production (full rollout, published 2026-12-25):
 [3.13.txt](release-notes/3.13.txt) has its notes in all 12 app languages (Explore hub, eclipse filter and navigation, lunar
 visibility map, solar slowdown, path fixes near the poles, sharing removed).
@@ -23,7 +28,7 @@ It is also the [v3.13 GitHub APK](https://github.com/zandaulion/pale-blue-dot/re
 Before it, [3.12.txt](release-notes/3.12.txt) (code 14, the eclipse explorer
 release) was uploaded to Play closed testing (Alpha) on 2026-12-21, and
 3.11/code 13 was also published as a GitHub APK.
-[unreleased.md](release-notes/unreleased.md) holds changes after 3.13.
+[unreleased.md](release-notes/unreleased.md) holds changes after 3.14.
 
 The 3.13 bundle (`app-release.aab`, built 2026-12-23 09:16 from commit a50a65f,
 signed with this app's Play upload key, certificate SHA-1
@@ -37,7 +42,7 @@ signed with this app's Play upload key, certificate SHA-1
 `89:CB:A2:6B:CA:EE:AC:C3:0A:35:24:C4:9B:96:FE:02:78:B3:F9:B2`) has SHA-256
 `cb23dfb60a670fca966733293df4ef34f12700c399047d710beb7b78a4c7fca9`.
 
-The 3.13 notes have a `<locale>` block for each of the app's 12 languages.
+The 3.14 notes have a `<locale>` block for each of the app's 12 languages.
 Translation and pronunciation still need independent native-speaker review.
 The app's bundled languages do not automatically localize the store listing;
 the translated listing text must be added separately in Play Console.
@@ -68,6 +73,7 @@ build, including its language and independent voice settings and touch-and-hold 
 | 3.11 | 13 | 12-language interface and optional offline Talia narration; new Moon guide, compact journey cards, independent latitude guides, and quieter discovery cards |
 | 3.12 (closed testing) | 14 | Eclipse explorer for every solar and lunar eclipse from 1900 to 2100, with the path of totality, a sky close-up from any point, and precise Sun and Moon positions |
 | 3.13 (production, 2026-12-25) | 15 | Explore hub with live countdowns; eclipse filter by city or country and previous/next navigation; lunar visibility map; solar eclipses open in Sky view with automatic slowdown; correct paths near the poles; image sharing removed |
+| 3.14 (next upload) | 16 | Satellite clouds drawn the right way round, with other satellites used when one has no picture; readable event source pages; clearer wording in 11 languages |
 
 ## Eclipse video
 
