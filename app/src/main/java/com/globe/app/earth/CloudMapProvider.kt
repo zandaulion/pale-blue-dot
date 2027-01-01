@@ -29,9 +29,10 @@ class CloudMapProvider(private val context: Context) {
 
     companion object {
         private const val TAG = "CloudMapProvider"
-        private const val CACHE_FILENAME = "cloud_map.png"
+        // Not "cloud_map.png": up to 3.13 that file could hold a blank picture.
+        private const val CACHE_FILENAME = "satellite_clouds.png"
         private const val CACHE_MAX_AGE_MS = 6 * 60 * 60 * 1000L // 6 hours
-        private const val META_FILENAME = "cloud_map_date.txt"
+        private const val META_FILENAME = "satellite_clouds_date.txt"
 
         // Brightness threshold: pixels above this are considered cloud.
         // Range 0.0-1.0. Lower = more clouds detected, higher = fewer.
