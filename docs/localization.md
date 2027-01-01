@@ -127,6 +127,14 @@ corrections. Resource coverage and placeholder checks are automated. The complet
 translation catalogs have not been independently reviewed by native speakers;
 that review remains appropriate before a public release.
 
+On 1 January 2027 the interface texts of all 11 translations were read against
+the English and about 2,000 were corrected (literal machine translations such as
+"Resume" as a CV, mixed formal and informal address, missing capitals). This was
+an editorial pass, not a native-speaker review. Texts that the bundled recordings
+speak were left alone, because each recording is found by its exact text:
+`tools/check_narration.py` fails when one changes. They need new recordings
+before they can be corrected.
+
 ## Validation of this change
 
 The app and Android instrumentation tests compile successfully, and Android lint

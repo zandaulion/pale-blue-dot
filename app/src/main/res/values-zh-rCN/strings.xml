@@ -5,78 +5,78 @@
     <string name="companion_explore" formatted="false">"探索"</string>
     <string name="companion_settings" formatted="false">"设置"</string>
     <string name="companion_close" formatted="false">"关闭"</string>
-    <string name="companion_refresh" formatted="false">"刷新观察结果"</string>
-    <string name="companion_events" formatted="false">"最近的观察"</string>
-    <string name="companion_no_events" formatted="false">"此类别中没有报告事件"</string>
-    <string name="companion_why" formatted="false">"为什么会出现这种情况？"</string>
-    <string name="companion_reduce_motion" formatted="false">"减少运动"</string>
+    <string name="companion_refresh" formatted="false">"刷新观测数据"</string>
+    <string name="companion_events" formatted="false">"最近的观测"</string>
+    <string name="companion_no_events" formatted="false">"此类别中没有已报告的事件"</string>
+    <string name="companion_why" formatted="false">"为什么会这样？"</string>
+    <string name="companion_reduce_motion" formatted="false">"减少动态效果"</string>
     <string name="companion_clouds" formatted="false">"云"</string>
-    <string name="wallpaper_name" formatted="false">"Pale Blue Dot 地球"</string>
-    <string name="wallpaper_description" formatted="false">"为您的壁纸提供安静、生动的地球景观"</string>
+    <string name="wallpaper_name" formatted="false">"Pale Blue Dot 中的地球"</string>
+    <string name="wallpaper_description" formatted="false">"为你的壁纸带来宁静、生动的地球景象"</string>
     <string name="wallpaper_settings_title" formatted="false">"地球壁纸"</string>
     <string name="companion_generated" formatted="false">"生成"</string>
     <string name="companion_satellite" formatted="false">"卫星"</string>
     <string name="companion_off" formatted="false">"关闭"</string>
     <string name="widget_title" formatted="false">"今日地球"</string>
-    <string name="widget_description" formatted="false">"月亮和白天；展开实时地球视图和最近发生的事件"</string>
+    <string name="widget_description" formatted="false">"月亮与日光；放大后可查看实时地球和最近的事件"</string>
     <string name="widget_preview_moon" formatted="false">"🌔 盈凸月 · 82%"</string>
     <string name="widget_preview_place" formatted="false">"罗马尼亚布加勒斯特"</string>
     <string name="widget_event_label" formatted="false">"在地球上"</string>
-    <string name="widget_preview_daylight" formatted="false">"现在天亮了"</string>
-    <string name="widget_change_place" formatted="false">"更改小部件位置"</string>
-    <string name="widget_globe_description" formatted="false">"当前地球场景"</string>
+    <string name="widget_preview_daylight" formatted="false">"现在是白天"</string>
+    <string name="widget_change_place" formatted="false">"更改小部件的地点"</string>
+    <string name="widget_globe_description" formatted="false">"当前的地球景象"</string>
     <string name="widget_name" formatted="false">"今日地球"</string>
-    <string name="text_clouds_live_loading" formatted="false">"☁ 云：直播（正在加载...）"</string>
-    <string name="text_time_now" formatted="false">"时间·现在"</string>
+    <string name="text_clouds_live_loading" formatted="false">"☁ 云：实时（正在加载…）"</string>
+    <string name="text_time_now" formatted="false">"时间 · 现在"</string>
     <string name="text_time_controls" formatted="false">"时间控制"</string>
-    <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"将时间移动至现在之前或之后 24 小时"</string>
+    <string name="text_move_time_up_to_24_hours_before_or_after_now" formatted="false">"将时间前后移动，最多 24 小时"</string>
     <string name="text_today" formatted="false">"🗓 今天"</string>
     <string name="text_save_this_place" formatted="false">"+ 保存这个地方"</string>
-    <string name="text_planetary_briefing_real_time" formatted="false">"行星简报·实时"</string>
-    <string name="text_1_s_2_s_3_s_estimated_illumination">"%1$s %2$s · %3$d%% 估计照度"</string>
+    <string name="text_planetary_briefing_real_time" formatted="false">"地球概览 · 实时"</string>
+    <string name="text_1_s_2_s_3_s_estimated_illumination">"%1$s %2$s · 约 %3$d%% 被照亮"</string>
     <string name="text_choose_a_primary_place" formatted="false">"选择主要地点"</string>
-    <string name="text_fly_to_1_s">"飞往%1$s"</string>
+    <string name="text_fly_to_1_s">"飞往 %1$s"</string>
     <string name="text_satellite_imagery_1_s">"卫星图像 — %1$s"</string>
     <string name="text_saved_copy" formatted="false">" · 已保存的副本"</string>
     <string name="text_satellite_imagery_unavailable_or_still_loading" formatted="false">"卫星图像不可用或仍在加载"</string>
-    <string name="text_one_observation_1_s">"一项观察·%1$s"</string>
+    <string name="text_one_observation_1_s">"1 条观测 · %1$s"</string>
     <string name="text_time_unavailable" formatted="false">"时间不可用"</string>
-    <string name="text_this_observation_is_no_longer_in_the_saved_feed" formatted="false">"此观察结果不再存在于保存的 feed 中。"</string>
-    <string name="text_current_events" formatted="false">"时事"</string>
-    <string name="text_choose_what_appears_on_the_globe_hidden_events_also_leave_the_eve" formatted="false">"选择地球仪上显示的内容。隐藏事件也会离开事件列表和挑战。"</string>
-    <string name="text_satellite_imagery_may_be_unavailable_offline_generated_clouds_sti" formatted="false">"卫星图像可能无法离线使用；生成的云仍然有效。"</string>
-    <string name="text_reported_by_usgs" formatted="false">"报道者：USGS"</string>
-    <string name="text_reported_by_nasa_eonet" formatted="false">"报道者：NASA EONET"</string>
+    <string name="text_this_observation_is_no_longer_in_the_saved_feed" formatted="false">"已保存的数据中不再有这条观测。"</string>
+    <string name="text_current_events" formatted="false">"当前事件"</string>
+    <string name="text_choose_what_appears_on_the_globe_hidden_events_also_leave_the_eve" formatted="false">"选择地球仪上显示的内容。隐藏的事件也会从事件列表和挑战中消失。"</string>
+    <string name="text_satellite_imagery_may_be_unavailable_offline_generated_clouds_sti" formatted="false">"离线时可能没有卫星图像；生成的云仍可显示。"</string>
+    <string name="text_reported_by_usgs" formatted="false">"由 USGS 报告"</string>
+    <string name="text_reported_by_nasa_eonet" formatted="false">"由 NASA EONET 报告"</string>
     <string name="text_constellations" formatted="false">"星座"</string>
-    <string name="text_catalog_lines_in_the_star_background" formatted="false">"星形背景中的目录线"</string>
-    <string name="text_iss_illustration" formatted="false">"国际空间站插图"</string>
-    <string name="text_approximate_orbit_not_live_tracking" formatted="false">"近似轨道，而非实时跟踪"</string>
-    <string name="text_aurora_illustration" formatted="false">"极光图"</string>
-    <string name="text_decorative_glow_not_a_forecast" formatted="false">"装饰性光芒，而非预测"</string>
+    <string name="text_catalog_lines_in_the_star_background" formatted="false">"星空背景中的星座连线"</string>
+    <string name="text_iss_illustration" formatted="false">"国际空间站（示意）"</string>
+    <string name="text_approximate_orbit_not_live_tracking" formatted="false">"近似轨道，并非实时位置"</string>
+    <string name="text_aurora_illustration" formatted="false">"极光（示意）"</string>
+    <string name="text_decorative_glow_not_a_forecast" formatted="false">"装饰性光芒，并非预报"</string>
     <string name="text_day_night_boundary" formatted="false">"昼夜界限"</string>
     <string name="text_calculated_terminator_line" formatted="false">"计算出的终止线"</string>
     <string name="text_plate_boundaries" formatted="false">"板块边界"</string>
-    <string name="text_offline_pb2002_model_gold_lines" formatted="false">"离线PB2002模型·金线"</string>
+    <string name="text_offline_pb2002_model_gold_lines" formatted="false">"离线 PB2002 模型 · 金色线条"</string>
     <string name="text_plate_boundaries_gold_lines_mark_modelled_plate_edges_earthquakes" formatted="false">"板边界：金线标记模型板边缘。地震也可能发生在远离它们的地方。资料来源：Bird (2003)，PB2002； ODbL 1.0。"</string>
     <string name="text_places_1_s_saved">"地点·%1$d 已保存"</string>
     <string name="text_explore_time_and_seasons" formatted="false">"探索时间和季节"</string>
     <string name="text_guided_journeys" formatted="false">"导游陪同之旅"</string>
     <string name="text_field_notebook_1_s_2_s_discoveries">"野外笔记本·%1$d/%2$d 发现"</string>
     <string name="text_try_a_quick_challenge" formatted="false">"尝试快速挑战"</string>
-    <string name="text_scene_guide_and_legend" formatted="false">"场景指南和图例"</string>
-    <string name="text_ambient_music" formatted="false">"氛围音乐"</string>
-    <string name="text_only_while_the_app_is_open" formatted="false">"仅当应用程序打开时"</string>
+    <string name="text_scene_guide_and_legend" formatted="false">"场景说明和图例"</string>
+    <string name="text_ambient_music" formatted="false">"背景音乐"</string>
+    <string name="text_only_while_the_app_is_open" formatted="false">"仅在应用打开时播放"</string>
     <string name="text_music_volume" formatted="false">"音乐音量"</string>
     <string name="text_read_aloud" formatted="false">"朗读"</string>
     <string name="text_speak_cards_when_narration_is_enabled" formatted="false">"启用旁白时朗读卡片"</string>
-    <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"停止空转和装饰标记移动"</string>
+    <string name="text_stops_idle_spin_and_decorative_marker_movement" formatted="false">"停止自动旋转和装饰标记的动画"</string>
     <string name="text_earth_live_wallpaper" formatted="false">"地球动态壁纸"</string>
-    <string name="text_explore" formatted="false">"← 探索"</string>
+    <string name="text_explore" formatted="false">"‹ 探索"</string>
     <string name="text_completed_journeys" formatted="false">"已完成的旅程"</string>
     <string name="text_no_journeys_completed_yet" formatted="false">"尚未完成任何旅程。"</string>
-    <string name="text_saved_observations" formatted="false">"保存的观察结果"</string>
-    <string name="text_save_an_observation_from_its_card_to_keep_its_source_and_date" formatted="false">"从卡片中保存观察结果以保留其来源和日期。"</string>
-    <string name="text_earlier_discoveries_1_s_2_s">"早期发现·%1$d/%2$d"</string>
+    <string name="text_saved_observations" formatted="false">"已保存的观测"</string>
+    <string name="text_save_an_observation_from_its_card_to_keep_its_source_and_date" formatted="false">"在观测卡片上保存，即可保留其来源和日期。"</string>
+    <string name="text_earlier_discoveries_1_s_2_s">"早前的发现 · %1$d/%2$d"</string>
     <string name="text_you_explored_a_reported_earthquake" formatted="false">"您探索了报道的地震。"</string>
     <string name="text_you_explored_a_reported_volcanic_event" formatted="false">"您探索了报道的火山事件。"</string>
     <string name="text_you_explored_a_reported_wildfire" formatted="false">"您探索了一场报告的野火。"</string>
@@ -85,14 +85,14 @@
     <string name="text_you_found_earth_s_night_side" formatted="false">"你发现了地球的夜晚面。"</string>
     <string name="text_you_looked_beyond_earth" formatted="false">"你的目光超越了地球。"</string>
     <string name="text_you_changed_the_scene_time" formatted="false">"你改变了场景时间。"</string>
-    <string name="text_observed" formatted="false">"观察到： "</string>
-    <string name="text_time_not_reported" formatted="false">"时间未报告"</string>
+    <string name="text_observed" formatted="false">"观测时间： "</string>
+    <string name="text_time_not_reported" formatted="false">"未报告时间"</string>
     <string name="text_source" formatted="false">"来源： "</string>
     <string name="text_magnitude_1_s">"震级：%1$s\n"</string>
     <string name="text_depth_1_s_km">"深度：%1$s 公里\n"</string>
     <string name="text_source_link_1_s">"来源链接：%1$s"</string>
-    <string name="text_saved_observation" formatted="false">"保存的观察结果"</string>
-    <string name="text_fly_to" formatted="false">"飞往"</string>
+    <string name="text_saved_observation" formatted="false">"已保存的观测"</string>
+    <string name="text_fly_to" formatted="false">"飞到那里"</string>
     <string name="text_sunlight_and_city_lights" formatted="false">"阳光和城市灯光"</string>
     <string name="text_calculated_sunlight_shows_the_current_day_and_night_sides" formatted="false">"计算出的阳光显示当前的白天和黑夜。"</string>
     <string name="text_generated_clouds_are_illustrative_satellite_mode_derives_opacity" formatted="false">"生成的云是说明性的。卫星模式从过时的 NASA VIIRS 图像中获取不透明度。"</string>
@@ -107,229 +107,229 @@
     <string name="text_calculated_terminator_line_2" formatted="false">"计算出的终止线。"</string>
     <string name="text_catalog_stars_joined_into_familiar_patterns" formatted="false">"目录明星加入熟悉的模式。"</string>
     <string name="text_a_simplified_offline_pb2002_model_many_earthquakes_occur_near_bou" formatted="false">"简化的离线 PB2002 模型。许多地震发生在边界附近，但也有一些发生在其他地方。金线并不是任何事件的诊断。"</string>
-    <string name="text_saved_places_stay_on_this_device_cyan_rings_mark_them_on_the_glob" formatted="false">"已保存的地点保留在此设备上。青色环将它们标记在地球仪上。"</string>
-    <string name="text_search_bundled_cities" formatted="false">"搜索捆绑城市"</string>
-    <string name="text_city_or_country_blank_lists_all_1_s">"城市或国家（空白列出所有 %1$d）"</string>
-    <string name="text_find_a_city" formatted="false">"寻找城市"</string>
+    <string name="text_saved_places_stay_on_this_device_cyan_rings_mark_them_on_the_glob" formatted="false">"已保存的地点只留在此设备上，在地球仪上用青色圆环标出。"</string>
+    <string name="text_search_bundled_cities" formatted="false">"搜索内置城市"</string>
+    <string name="text_city_or_country_blank_lists_all_1_s">"城市或国家（留空则列出全部 %1$d 个）"</string>
+    <string name="text_find_a_city" formatted="false">"查找城市"</string>
     <string name="text_search" formatted="false">"搜索"</string>
-    <string name="text_no_bundled_city_matches_that_name" formatted="false">"没有一个捆绑城市与这个名字相匹配。"</string>
+    <string name="text_no_bundled_city_matches_that_name" formatted="false">"没有与此名称匹配的内置城市。"</string>
     <string name="text_ok" formatted="false">"好的"</string>
-    <string name="text_bundled_cities" formatted="false">"捆绑城市"</string>
+    <string name="text_bundled_cities" formatted="false">"内置城市"</string>
     <string name="text_cancel" formatted="false">"取消"</string>
-    <string name="text_add_a_place_from_the_globe" formatted="false">"添加地球上的一个地点"</string>
+    <string name="text_add_a_place_from_the_globe" formatted="false">"从地球仪添加地点"</string>
     <string name="text_tap_a_point_on_the_globe_then_tap_save_this_place_under_its_card" formatted="false">"长按地球上的一个点，然后点击卡片下方的“+ 保存此地点”。"</string>
     <string name="text_time_zone_unset" formatted="false">"时区未设置"</string>
-    <string name="text_set_as_primary" formatted="false">"设置为主"</string>
+    <string name="text_set_as_primary" formatted="false">"设为主要地点"</string>
     <string name="text_rename" formatted="false">"重命名"</string>
     <string name="text_set_time_zone" formatted="false">"设置时区"</string>
     <string name="text_delete" formatted="false">"删除"</string>
     <string name="text_1_s_removed">"%1$s 已移除"</string>
     <string name="text_undo" formatted="false">"撤消"</string>
     <string name="text_done" formatted="false">"完成"</string>
-    <string name="text_name_this_place" formatted="false">"为这个地方命名"</string>
+    <string name="text_name_this_place" formatted="false">"为这个地点命名"</string>
     <string name="text_save" formatted="false">"保存"</string>
-    <string name="text_iana_zone_e_g_europe_bucharest" formatted="false">"IANA 区域，例如欧洲/布加勒斯特"</string>
-    <string name="text_suggested_from_the_nearest_town_change_it_if_this_place_is_across" formatted="false">"从最近的城镇建议；如果这个地方跨越边境，请更改它。 "</string>
+    <string name="text_iana_zone_e_g_europe_bucharest" formatted="false">"IANA 时区，例如 Europe/Bucharest"</string>
+    <string name="text_suggested_from_the_nearest_town_change_it_if_this_place_is_across" formatted="false">"根据最近的城市推荐；如果这个地点在边境另一侧，请更改。 "</string>
     <string name="text_time_zone_for_1_s">"%1$s 的时区"</string>
-    <string name="text_enter_an_iana_time_zone_id_or_leave_blank_to_keep_local_clock_and" formatted="false">"输入 IANA 时区 ID，或留空以保持本地时钟和日出不变。"</string>
-    <string name="text_unknown_iana_time_zone_id_1_s">"未知 IANA 时区 ID：%1$s"</string>
+    <string name="text_enter_an_iana_time_zone_id_or_leave_blank_to_keep_local_clock_and" formatted="false">"输入 IANA 时区，或留空以不显示当地时间和日出。"</string>
+    <string name="text_unknown_iana_time_zone_id_1_s">"未知的 IANA 时区：%1$s"</string>
     <string name="text_try_again" formatted="false">"再试一次"</string>
-    <string name="text_time_zone_unset_choose_a_zone_for_local_clock_and_sunrise" formatted="false">"时区未设置 · 选择本地时钟和日出的区域"</string>
-    <string name="text_polar_day_sun_stays_above_the_horizon" formatted="false">"极地日 · 太阳位于地平线以上"</string>
-    <string name="text_polar_night_sun_stays_below_the_horizon" formatted="false">"极夜 · 太阳停留在地平线以下"</string>
+    <string name="text_time_zone_unset_choose_a_zone_for_local_clock_and_sunrise" formatted="false">"时区未设置 · 选择时区以显示当地时间和日出"</string>
+    <string name="text_polar_day_sun_stays_above_the_horizon" formatted="false">"极昼 · 太阳始终在地平线以上"</string>
+    <string name="text_polar_night_sun_stays_below_the_horizon" formatted="false">"极夜 · 太阳始终在地平线以下"</string>
     <string name="text_not_available" formatted="false">"不可用"</string>
-    <string name="text_about_1_sh_2_sm_daylight">" · 大约 %1$d h %2$d 分钟日光"</string>
-    <string name="text_approx_sunrise_1_s_sunset_2_s_3_s">"大约。日出 %1$s · 日落 %2$s%3$s"</string>
+    <string name="text_about_1_sh_2_sm_daylight">" · 白昼约 %1$d 小时 %2$d 分钟"</string>
+    <string name="text_approx_sunrise_1_s_sunset_2_s_3_s">"日出约 %1$s · 日落 %2$s%3$s"</string>
     <string name="text_day" formatted="false">"白天"</string>
     <string name="text_night" formatted="false">"夜晚"</string>
-    <string name="text_choose_a_date_to_hold_the_globe_in_an_explicit_lesson_time_today" formatted="false">"选择一个日期，在明确的课程时间内握住地球仪。今天和壁纸仍然是实时的。"</string>
+    <string name="text_choose_a_date_to_hold_the_globe_in_an_explicit_lesson_time_today" formatted="false">"选择一个日期，让地球仪停在那个时刻。“今天”和壁纸仍保持实时。"</string>
     <string name="text_begin_at_current_time" formatted="false">"从当前时间开始"</string>
-    <string name="text_simulated_1_s">"模拟·%1$s"</string>
+    <string name="text_simulated_1_s">"模拟 · %1$s"</string>
     <string name="text_choose_date_and_time" formatted="false">"选择日期和时间"</string>
     <string name="text_pause" formatted="false">"暂停"</string>
-    <string name="text_play_at_real_time_speed" formatted="false">"以实时速度播放"</string>
-    <string name="text_advance_one_hour" formatted="false">"提前一小时"</string>
-    <string name="text_advance_one_day" formatted="false">"提前一天"</string>
-    <string name="text_now_leave_time_exploration" formatted="false">"现在·离开时间探索"</string>
-    <string name="text_compare_latest_observations" formatted="false">"比较最新观察结果"</string>
+    <string name="text_play_at_real_time_speed" formatted="false">"以真实速度播放"</string>
+    <string name="text_advance_one_hour" formatted="false">"前进一小时"</string>
+    <string name="text_advance_one_day" formatted="false">"前进一天"</string>
+    <string name="text_now_leave_time_exploration" formatted="false">"现在 · 退出时间探索"</string>
+    <string name="text_compare_latest_observations" formatted="false">"比较最新观测"</string>
     <string name="text_these_reports_are_from_real_dates_not_the_simulated_date" formatted="false">"这些报告来自真实日期，而不是模拟日期。"</string>
-    <string name="text_year_timeline_1_s">"年份时间表·%1$d"</string>
+    <string name="text_year_timeline_1_s">"一年的进程 · %1$d"</string>
     <string name="text_choose_day_of_year" formatted="false">"选择一年中的某一天"</string>
     <string name="text_seasons_earth_s_axis_stays_tilted_about_23_4_as_earth_orbits_the" formatted="false">"季节 · 当地球绕太阳公转时，地轴保持倾斜约 23.4°。阳光全年在半球之间移动；场景中的太阳已经解释了这种倾斜。"</string>
-    <string name="text_23_4_axis" formatted="false">"23.4°轴"</string>
+    <string name="text_23_4_axis" formatted="false">"23.4° 倾角"</string>
     <string name="text_sunlight" formatted="false">"阳光 →"</string>
-    <string name="text_polar_day" formatted="false">"极地日"</string>
+    <string name="text_polar_day" formatted="false">"极昼"</string>
     <string name="text_polar_night" formatted="false">"极夜"</string>
-    <string name="text_about_1_sh_2_sm_daylight_2">"大约 %1$d 小时 %2$d 分钟日照"</string>
-    <string name="text_daylight_changing" formatted="false">"日光变化"</string>
+    <string name="text_about_1_sh_2_sm_daylight_2">"白昼约 %1$d 小时 %2$d 分钟"</string>
+    <string name="text_daylight_changing" formatted="false">"昼长在变化"</string>
     <string name="text_guides_equator_tropics_23_4_and_polar_circles_66_6_compare_the_tw" formatted="false">"指南：赤道、热带（±23.4°）和极圈（±66.6°）。比较三月、六月、九月和十二月的两个半球。"</string>
-    <string name="text_short_local_lessons_each_restores_your_previous_globe_view_and_la" formatted="false">"简短的本地课程。当您离开时，每个都会恢复您之前的地球视图和图层。"</string>
+    <string name="text_short_local_lessons_each_restores_your_previous_globe_view_and_la" formatted="false">"简短的课程，离线也能使用。退出后会恢复你之前的地球视图和图层。"</string>
     <string name="text_completed" formatted="false">" · 已完成"</string>
-    <string name="text_1_s_2_s_min_3_s">"%1$s·%2$s min%3$s"</string>
-    <string name="text_resume" formatted="false">"简历"</string>
-    <string name="text_restart" formatted="false">"重新启动"</string>
+    <string name="text_1_s_2_s_min_3_s">"%1$s · %2$s 分钟%3$s"</string>
+    <string name="text_resume" formatted="false">"继续"</string>
+    <string name="text_restart" formatted="false">"重新开始"</string>
     <string name="text_choose_a_journey" formatted="false">"选择旅程"</string>
-    <string name="text_1_s_step_2_s_of_3_s">"%1$s·%3$d的步骤%2$d"</string>
+    <string name="text_1_s_step_2_s_of_3_s">"%1$s · 第 %2$d 步，共 %3$d 步"</string>
     <string name="text_historical_source_1_s">"历史来源：%1$s"</string>
-    <string name="text_recent_reported_example_1_s_2_s_3_s">"最近报告的示例：%1$s\n%2$s · %3$s"</string>
+    <string name="text_recent_reported_example_1_s_2_s_3_s">"最近的例子：%1$s\n%2$s · %3$s"</string>
     <string name="text_that_s_the_pattern" formatted="false">"这就是图案"</string>
     <string name="text_look_again" formatted="false">"再看一遍"</string>
     <string name="text_continue" formatted="false">"继续"</string>
-    <string name="text_advance" formatted="false">"提前"</string>
+    <string name="text_advance" formatted="false">"前进"</string>
     <string name="text_the_scene_moved_1_s_hours_ahead_watch_the_changing_sunlight_on_th">"场景提前了几个小时 %1$d。观察地球上不断变化的阳光。"</string>
-    <string name="text_reveal" formatted="false">"揭示"</string>
+    <string name="text_reveal" formatted="false">"显示"</string>
     <string name="text_the_gold_pb2002_lines_show_a_broad_plate_edge_pattern_some_report" formatted="false">"金色 PB2002 线显示出宽阔的板边缘图案。一些报道的事件离他们很远。"</string>
     <string name="text_view_globe" formatted="false">"查看地球仪"</string>
     <string name="text_skip_this_step" formatted="false">"跳过此步骤"</string>
     <string name="text_leave_journey_restore_my_view" formatted="false">"离开旅程·恢复我的视野"</string>
     <string name="text_1_s_is_in_your_field_notebook">"%1$s 位于您的 Field 笔记本中。"</string>
     <string name="text_not_loaded" formatted="false">"未加载"</string>
-    <string name="text_checking" formatted="false">"检查"</string>
+    <string name="text_checking" formatted="false">"正在检查"</string>
     <string name="text_recently" formatted="false">"最近"</string>
-    <string name="text_checked_1_s">"已检查 %1$s"</string>
-    <string name="text_saved_observations_offline_or_update_failed" formatted="false">"保存的观察结果 · 离线或更新失败"</string>
+    <string name="text_checked_1_s">"已检查：%1$s"</string>
+    <string name="text_saved_observations_offline_or_update_failed" formatted="false">"已保存的观测 · 离线或更新失败"</string>
     <string name="text_unavailable" formatted="false">"不可用"</string>
     <string name="text_the_night_sky_beyond_earth_are_thousands_of_stars_planets_and_who" formatted="false">"🌟夜空！\n地球之外有成千上万的恒星、行星和整个星系。"</string>
     <string name="text_earthquakes_happen_when_stress_makes_rock_slip_along_a_fault_some" formatted="false">"当应力使岩石沿着断层滑动时，就会发生地震。有些发生在远离板块边界的地方。"</string>
     <string name="text_magma_can_rise_through_earth_s_crust_this_report_does_not_confirm" formatted="false">"岩浆可以穿过地壳上升。该报告目前并未证实火山喷发。"</string>
     <string name="text_wildfire_can_begin_naturally_or_through_human_activity_and_may_sp" formatted="false">"野火可以自然发生，也可以通过人类活动发生，并可能在干燥、多风的条件下蔓延。这份报告可能比今天更早。"</string>
     <string name="text_severe_storms_draw_energy_from_warm_moist_air_this_marker_shows_t" formatted="false">"猛烈的风暴从温暖潮湿的空气中汲取能量。该标记显示最新报告的点，而不是实时预测。"</string>
-    <string name="text_observed_1_s">"观察到：%1$s\n"</string>
-    <string name="text_source_updated_1_s">"来源更新：%1$s\n"</string>
+    <string name="text_observed_1_s">"观测时间：%1$s\n"</string>
+    <string name="text_source_updated_1_s">"来源更新时间：%1$s\n"</string>
     <string name="text_source_1_s">"来源：%1$s\n"</string>
     <string name="text_unavailable_2" formatted="false">"不可用"</string>
-    <string name="text_checking_showing_saved_copy" formatted="false">"检查；显示已保存的副本"</string>
-    <string name="text_saved_copy_refresh_unavailable" formatted="false">"保存的副本；刷新不可用"</string>
-    <string name="text_checked_1_s_2">"检查%1$s"</string>
-    <string name="text_feed_1_s">"饲料：%1$s"</string>
+    <string name="text_checking_showing_saved_copy" formatted="false">"正在检查；显示已保存的副本"</string>
+    <string name="text_saved_copy_refresh_unavailable" formatted="false">"已保存的副本；无法刷新"</string>
+    <string name="text_checked_1_s_2">"已检查：%1$s"</string>
+    <string name="text_feed_1_s">"数据：%1$s"</string>
     <string name="text_source_link_1_s_2">"\n来源链接：%1$s"</string>
     <string name="text_saved" formatted="false">"已保存"</string>
-    <string name="text_place_name" formatted="false">"地名"</string>
+    <string name="text_place_name" formatted="false">"地点名称"</string>
     <string name="text_it_s_daytime_here_this_side_of_earth_is_facing_the_sun_right_now" formatted="false">"☀️这里现在是白天！\n地球的这一面现在面向太阳。拖动时间滑块观看夜晚的到来。"</string>
     <string name="text_it_s_night_time_here_this_side_is_turned_away_from_the_sun_those" formatted="false">"🌙这里已经是晚上了。\n背向太阳的一面——那些微小的光就是城市。拖动时间滑块使太阳重新出现。"</string>
     <string name="text_added_to_field_notebook_1_s">"添加到现场笔记本。\n\n%1$s"</string>
     <string name="text_close_1_s">"× 关闭\n\n%1$s"</string>
-    <string name="text_1_s_2_s_tap_to_stop">"🎯 %1$s\n⭐ %2$d · 点击停止"</string>
+    <string name="text_1_s_2_s_tap_to_stop">"🎯 %1$s\n⭐ %2$d   ·   点击停止"</string>
     <string name="text_challenge_stopped_play_again_anytime" formatted="false">"挑战已停止——随时可以再玩！"</string>
     <string name="text_tap_on_the_earth_to_answer" formatted="false">"点击地球来回答！ 🌍"</string>
     <string name="text_yes_that_s_right" formatted="false">"🎉 是的！这是正确的。"</string>
     <string name="text_not_quite_take_another_look_and_try_again" formatted="false">"不完全是——再看一遍，然后再试一次！ 🔍"</string>
     <string name="text_my_discoveries" formatted="false">"我的发现"</string>
-    <string name="text_1_s_of_2_s_found_keep_exploring">"找到 %1$d 或 %2$d — 继续探索！"</string>
+    <string name="text_1_s_of_2_s_found_keep_exploring">"已找到 %1$d 个，共 %2$d 个 — 继续探索！"</string>
     <string name="text_not_found_yet" formatted="false">"尚未找到"</string>
-    <string name="text_tap_anywhere_to_close" formatted="false">"点击任意位置即可关闭"</string>
-    <string name="text_1_s_2_s_3_s_lit_up_tonight">"%1$s %2$s\n%3$d%% 今晚点亮"</string>
+    <string name="text_tap_anywhere_to_close" formatted="false">"点击任意位置关闭"</string>
+    <string name="text_1_s_2_s_3_s_lit_up_tonight">"%1$s  %2$s\n今晚 %3$d%% 被照亮"</string>
     <string name="text_did_you_know" formatted="false">"你知道吗？"</string>
-    <string name="text_tap_a_glowing_dot_on_earth_to_explore_or_find_a_new_discovery_for" formatted="false">"点击地球上的发光点进行探索 - 或为您的日记找到新发现！"</string>
-    <string name="text_play_a_challenge" formatted="false">"🎯 挑战一下！"</string>
-    <string name="text_tap_outside_the_box_to_close" formatted="false">"点击框外即可关闭"</string>
-    <string name="text_ongoing" formatted="false">"正在进行的"</string>
+    <string name="text_tap_a_glowing_dot_on_earth_to_explore_or_find_a_new_discovery_for" formatted="false">"点击地球上的发光点，或为你的日记寻找新发现！"</string>
+    <string name="text_play_a_challenge" formatted="false">"🎯  来挑战吧！"</string>
+    <string name="text_tap_outside_the_box_to_close" formatted="false">"点击框外关闭"</string>
+    <string name="text_ongoing" formatted="false">"进行中"</string>
     <string name="text_just_now" formatted="false">"刚才"</string>
     <string name="text_clouds_off" formatted="false">"☁ 云：关闭"</string>
-    <string name="text_clouds_generated" formatted="false">"☁ 云：生成"</string>
-    <string name="text_clouds_live_nasa_viirs_updated_1_s">"☁ 云：直播（NASA VIIRS）\n更新：%1$s"</string>
+    <string name="text_clouds_generated" formatted="false">"☁ 云：已生成"</string>
+    <string name="text_clouds_live_nasa_viirs_updated_1_s">"☁ 云：实时（NASA VIIRS）\n更新时间：%1$s"</string>
     <string name="text_solar_eclipse" formatted="false">"☀ 日食！"</string>
-    <string name="text_lunar_eclipse" formatted="false">"🌙月食！"</string>
-    <string name="text_near_solar_eclipse" formatted="false">"近日食"</string>
-    <string name="text_near_lunar_eclipse" formatted="false">"近月食"</string>
+    <string name="text_lunar_eclipse" formatted="false">"🌙 月食！"</string>
+    <string name="text_near_solar_eclipse" formatted="false">"接近日食"</string>
+    <string name="text_near_lunar_eclipse" formatted="false">"接近月食"</string>
     <string name="text_explore_time_simulated_scene" formatted="false">"探索时间，模拟场景"</string>
     <string name="text_earth" formatted="false">"地球"</string>
-    <string name="text_textured_globe_with_day_night_cycle_and_diffuse_sunlight" formatted="false">"具有昼夜循环和漫射阳光的纹理地球仪"</string>
-    <string name="text_city_lights" formatted="false">"城市之光"</string>
-    <string name="text_visible_on_the_night_side_of_the_earth" formatted="false">"在地球的夜晚一侧可见"</string>
-    <string name="text_procedural_or_live_satellite_imagery_nasa_viirs_tap_cloud_label_t" formatted="false">"程序或实时卫星图像 (NASA VIIRS)。点击云标签进行切换"</string>
+    <string name="text_textured_globe_with_day_night_cycle_and_diffuse_sunlight" formatted="false">"有昼夜变化和柔和阳光的地球仪"</string>
+    <string name="text_city_lights" formatted="false">"城市灯光"</string>
+    <string name="text_visible_on_the_night_side_of_the_earth" formatted="false">"在地球的夜半球可见"</string>
+    <string name="text_procedural_or_live_satellite_imagery_nasa_viirs_tap_cloud_label_t" formatted="false">"生成的云，或近期卫星图像 (NASA VIIRS)。点击云标签进行切换"</string>
     <string name="text_sun" formatted="false">"太阳"</string>
-    <string name="text_billboard_glow_showing_the_sun_s_real_time_position" formatted="false">"显示太阳实时位置的广告牌发光"</string>
+    <string name="text_billboard_glow_showing_the_sun_s_real_time_position" formatted="false">"光芒标出太阳此刻的位置"</string>
     <string name="text_moon" formatted="false">"月亮"</string>
-    <string name="text_textured_sphere_at_its_real_orbital_position" formatted="false">"真实轨道位置的纹理球体"</string>
-    <string name="text_terminator_line" formatted="false">"终结线"</string>
-    <string name="text_amber_line_at_the_day_night_boundary" formatted="false">"昼/夜边界处的琥珀线"</string>
-    <string name="text_green_purple_glow_near_the_geomagnetic_poles_night_side_only" formatted="false">"地磁极附近发出绿色/紫色光芒（仅夜间）"</string>
-    <string name="text_atmosphere" formatted="false">"气氛"</string>
-    <string name="text_blue_fresnel_glow_around_the_earth_s_rim" formatted="false">"地球边缘的蓝色菲涅尔辉光"</string>
+    <string name="text_textured_sphere_at_its_real_orbital_position" formatted="false">"位于月球真实位置的球体"</string>
+    <string name="text_terminator_line" formatted="false">"晨昏线"</string>
+    <string name="text_amber_line_at_the_day_night_boundary" formatted="false">"昼夜分界处的琥珀色线条"</string>
+    <string name="text_green_purple_glow_near_the_geomagnetic_poles_night_side_only" formatted="false">"地磁极附近的绿色和紫色光芒（仅在夜半球）"</string>
+    <string name="text_atmosphere" formatted="false">"大气层"</string>
+    <string name="text_blue_fresnel_glow_around_the_earth_s_rim" formatted="false">"地球边缘的蓝色光晕"</string>
     <string name="text_stars" formatted="false">"星星"</string>
     <string name="text_background_star_field" formatted="false">"背景星空"</string>
-    <string name="text_pulsing_amber_dots_m4_5_from_usgs_past_7_days" formatted="false">"脉冲琥珀色点（来自 USGS 的 M4.5+，过去 7 天）"</string>
+    <string name="text_pulsing_amber_dots_m4_5_from_usgs_past_7_days" formatted="false">"闪动的琥珀色点（M4.5+，USGS，过去 7 天）"</string>
     <string name="text_volcanoes" formatted="false">"火山"</string>
-    <string name="text_pulsing_magenta_dots_active_eruptions_from_nasa_eonet" formatted="false">"脉动的洋红色点（来自 NASA EONET 的活跃喷发）"</string>
+    <string name="text_pulsing_magenta_dots_active_eruptions_from_nasa_eonet" formatted="false">"闪动的洋红色点（活跃的喷发，NASA EONET）"</string>
     <string name="text_wildfires" formatted="false">"野火"</string>
-    <string name="text_pulsing_red_dots_active_fires_from_nasa_eonet" formatted="false">"脉冲红点（来自 NASA EONET 的主动射击）"</string>
+    <string name="text_pulsing_red_dots_active_fires_from_nasa_eonet" formatted="false">"闪动的红色点（正在燃烧的野火，NASA EONET）"</string>
     <string name="text_storms" formatted="false">"风暴"</string>
-    <string name="text_pulsing_blue_dots_severe_storms_from_nasa_eonet_tap_any_dot_for_d" formatted="false">"脉动的蓝点（来自 NASA EONET 的严重风暴）— 点击任意点了解详细信息"</string>
+    <string name="text_pulsing_blue_dots_severe_storms_from_nasa_eonet_tap_any_dot_for_d" formatted="false">"闪动的蓝色点（强风暴，NASA EONET）— 点击任意点查看详情"</string>
     <string name="text_iss_orbit" formatted="false">"国际空间站轨道"</string>
     <string name="text_thin_line_showing_the_international_space_station_s_path" formatted="false">"显示国际空间站路径的细线"</string>
-    <string name="text_sun_moon_arrows" formatted="false">"太阳/月亮箭头"</string>
-    <string name="text_2d_overlay_arrows_pointing_toward_the_sun_and_moon" formatted="false">"指向太阳和月亮的 2D 叠加箭头"</string>
-    <string name="text_eclipse_alerts" formatted="false">"日食警报"</string>
-    <string name="text_notifies_when_sun_earth_moon_alignment_approaches_an_eclipse" formatted="false">"当太阳-地球-月亮排列接近日食时发出通知"</string>
-    <string name="text_time_scrubber" formatted="false">"时间洗涤器"</string>
-    <string name="text_drag_the_slider_to_simulate_24_hours_releases_to_snap_back_to_now" formatted="false">"拖动滑块模拟+/-24小时；发布后可恢复到现在"</string>
-    <string name="text_legend" formatted="false">"传奇"</string>
+    <string name="text_sun_moon_arrows" formatted="false">"太阳和月亮箭头"</string>
+    <string name="text_2d_overlay_arrows_pointing_toward_the_sun_and_moon" formatted="false">"指向太阳和月亮的箭头"</string>
+    <string name="text_eclipse_alerts" formatted="false">"日食和月食提醒"</string>
+    <string name="text_notifies_when_sun_earth_moon_alignment_approaches_an_eclipse" formatted="false">"当太阳、地球和月亮几乎排成一线时提醒你"</string>
+    <string name="text_time_scrubber" formatted="false">"时间滑块"</string>
+    <string name="text_drag_the_slider_to_simulate_24_hours_releases_to_snap_back_to_now" formatted="false">"拖动滑块可前后移动最多 24 小时；松开后回到现在"</string>
+    <string name="text_legend" formatted="false">"图例"</string>
     <string name="text_music_on" formatted="false">"♫ 音乐：开"</string>
     <string name="text_music_off" formatted="false">"♫ 音乐：关闭"</string>
     <string name="text_read_to_me_is_on_i_ll_read_the_cards_out_loud" formatted="false">"读给我听已开启。我会大声朗读卡片。"</string>
-    <string name="text_read_on" formatted="false">"🔊 阅读：上"</string>
+    <string name="text_read_on" formatted="false">"🔊 朗读：开"</string>
     <string name="text_read_off" formatted="false">"🔊 阅读：关闭"</string>
     <string name="text_a_living_window_onto_earth" formatted="false">"通向地球的活窗口"</string>
     <string name="text_drag_to_rotate" formatted="false">"拖动旋转"</string>
-    <string name="text_pinch_to_zoom" formatted="false">"捏合缩放"</string>
+    <string name="text_pinch_to_zoom" formatted="false">"双指捏合或张开以缩放"</string>
     <string name="text_tap_the_globe_to_discover_more" formatted="false">"点击地球，发现昼夜。长按即可再次查看。"</string>
     <string name="text_explore_earth" formatted="false">"探索地球"</string>
-    <string name="text_live_preview_current_sunlight_no_audio" formatted="false">"实时预览·当前阳光·无音频"</string>
+    <string name="text_live_preview_current_sunlight_no_audio" formatted="false">"实时预览 · 当前阳光 · 无声音"</string>
     <string name="text_preview_set_wallpaper" formatted="false">"预览并设置壁纸"</string>
     <string name="text_choose_home_or_lock_screen_in_the_android_preview" formatted="false">"在 Android 预览中选择主屏幕或锁定屏幕。"</string>
-    <string name="text_view_from" formatted="false">"查看自"</string>
+    <string name="text_view_from" formatted="false">"观看地点"</string>
     <string name="text_saved_places" formatted="false">"保存的地点"</string>
     <string name="text_search_cities" formatted="false">"搜索城市"</string>
-    <string name="text_composition" formatted="false">"成分"</string>
+    <string name="text_composition" formatted="false">"构图"</string>
     <string name="text_whole_earth" formatted="false">"整个地球"</string>
-    <string name="text_night_lights" formatted="false">"夜灯"</string>
+    <string name="text_night_lights" formatted="false">"夜晚的灯光"</string>
     <string name="text_earth_s_horizon" formatted="false">"地球的地平线"</string>
-    <string name="text_complete_globe_with_current_sunlight_and_quiet_stars" formatted="false">"完整的地球仪包含当前的阳光和安静的星星。"</string>
-    <string name="text_city_lights_on_the_dark_side_of_earth_with_current_sunlight" formatted="false">"地球黑暗面的城市灯光，伴随着当前的阳光。"</string>
-    <string name="text_a_close_cropped_view_of_earth_s_atmospheric_limb" formatted="false">"地球大气边缘的近距离裁剪视图。"</string>
-    <string name="text_camera_motion" formatted="false">"相机运动"</string>
+    <string name="text_complete_globe_with_current_sunlight_and_quiet_stars" formatted="false">"完整的地球，配以当前的阳光和宁静的星空。"</string>
+    <string name="text_city_lights_on_the_dark_side_of_earth_with_current_sunlight" formatted="false">"地球夜晚一侧的城市灯光，配以当前的阳光。"</string>
+    <string name="text_a_close_cropped_view_of_earth_s_atmospheric_limb" formatted="false">"地球大气层边缘的近景。"</string>
+    <string name="text_camera_motion" formatted="false">"镜头运动"</string>
     <string name="text_fixed_viewpoint" formatted="false">"固定视点"</string>
-    <string name="text_slow_orbit" formatted="false">"慢轨道"</string>
-    <string name="text_follow_the_night_side" formatted="false">"追随夜色的一边"</string>
-    <string name="text_keeps_your_chosen_place_in_view_as_daylight_changes" formatted="false">"随着日光变化，您选择的地点仍清晰可见。"</string>
-    <string name="text_starts_at_your_chosen_view_then_slowly_travels_around_earth" formatted="false">"从您选择的视图开始，然后慢慢绕地球行驶。"</string>
-    <string name="text_the_view_moves_with_the_night_side_instead_of_staying_over_a_plac" formatted="false">"视图随着夜晚的一侧移动，而不是停留在一个地方。"</string>
-    <string name="text_turn_the_globe_when_i_swipe_between_home_screens" formatted="false">"当我在主屏幕之间滑动时转动地球仪"</string>
+    <string name="text_slow_orbit" formatted="false">"缓慢环绕"</string>
+    <string name="text_follow_the_night_side" formatted="false">"跟随夜半球"</string>
+    <string name="text_keeps_your_chosen_place_in_view_as_daylight_changes" formatted="false">"日光变化时，始终显示你选择的地点。"</string>
+    <string name="text_starts_at_your_chosen_view_then_slowly_travels_around_earth" formatted="false">"从你选择的视图开始，然后缓慢环绕地球。"</string>
+    <string name="text_the_view_moves_with_the_night_side_instead_of_staying_over_a_plac" formatted="false">"视图随夜半球移动，而不是停留在一个地点上方。"</string>
+    <string name="text_turn_the_globe_when_i_swipe_between_home_screens" formatted="false">"在主屏幕之间滑动时转动地球仪"</string>
     <string name="text_generated_illustration" formatted="false">"生成的插图"</string>
-    <string name="text_satellite_imagery_when_cached_or_available" formatted="false">"卫星图像（已缓存或可用）"</string>
-    <string name="text_globe_scale" formatted="false">"全球规模"</string>
-    <string name="text_hide_framing_controls" formatted="false">"隐藏取景控件 ▴"</string>
-    <string name="text_adjust_framing_angles" formatted="false">"调整框架和角度 ▾"</string>
-    <string name="text_horizontal_framing" formatted="false">"水平取景"</string>
-    <string name="text_vertical_framing" formatted="false">"垂直取景"</string>
+    <string name="text_satellite_imagery_when_cached_or_available" formatted="false">"卫星图像（已保存或可用时）"</string>
+    <string name="text_globe_scale" formatted="false">"地球仪大小"</string>
+    <string name="text_hide_framing_controls" formatted="false">"隐藏构图控件 ▴"</string>
+    <string name="text_adjust_framing_angles" formatted="false">"调整构图和角度 ▾"</string>
+    <string name="text_horizontal_framing" formatted="false">"水平位置"</string>
+    <string name="text_vertical_framing" formatted="false">"垂直位置"</string>
     <string name="text_view_angle" formatted="false">"视角"</string>
-    <string name="text_view_latitude" formatted="false">"查看纬度"</string>
-    <string name="text_saved_view_1_s">" · 保存视图：%1$s"</string>
-    <string name="text_following_the_night_side_1_s">"继夜边%1$s"</string>
-    <string name="text_your_custom_view" formatted="false">"您的自定义视图"</string>
-    <string name="text_orbit_starts_at_1_s">"轨道起始于 %1$s"</string>
-    <string name="text_choose_a_place_or_adjust_the_angles_below" formatted="false">"选择一个位置，或调整下面的角度。"</string>
-    <string name="text_no_saved_places_yet" formatted="false">"尚未保存地点"</string>
-    <string name="text_search_for_a_city_here_you_can_also_save_a_custom_point_in_explor" formatted="false">"在这里搜索城市。您还可以在探索 → 地点 → 添加地球上的地点中保存自定义点。"</string>
-    <string name="text_view_from_a_saved_place" formatted="false">"从保存的位置查看"</string>
+    <string name="text_view_latitude" formatted="false">"视图纬度"</string>
+    <string name="text_saved_view_1_s">" · 已保存的视图：%1$s"</string>
+    <string name="text_following_the_night_side_1_s">"跟随夜半球%1$s"</string>
+    <string name="text_your_custom_view" formatted="false">"你的自定义视图"</string>
+    <string name="text_orbit_starts_at_1_s">"环绕起点：%1$s"</string>
+    <string name="text_choose_a_place_or_adjust_the_angles_below" formatted="false">"选择一个地点，或调整下面的角度。"</string>
+    <string name="text_no_saved_places_yet" formatted="false">"还没有保存的地点"</string>
+    <string name="text_search_for_a_city_here_you_can_also_save_a_custom_point_in_explor" formatted="false">"在这里搜索城市。你也可以在“探索 → 地点 → 从地球仪添加地点”中保存自己的地点。"</string>
+    <string name="text_view_from_a_saved_place" formatted="false">"从已保存的地点观看"</string>
     <string name="text_city_or_country" formatted="false">"城市或国家"</string>
     <string name="text_search_city_or_country" formatted="false">"搜索城市或国家"</string>
-    <string name="text_no_matching_city_try_a_country_or_another_name" formatted="false">"没有匹配的城市。尝试一个国家或其他名称。"</string>
+    <string name="text_no_matching_city_try_a_country_or_another_name" formatted="false">"没有匹配的城市。试试国家或其他名称。"</string>
     <string name="text_choose_a_city" formatted="false">"选择城市"</string>
     <string name="text_earth_today_widget" formatted="false">"今日地球小部件"</string>
-    <string name="text_which_place_should_this_widget_show_other_widgets_can_show_differ" formatted="false">"这个小部件应该显示在哪个地方？其他小部件可以显示不同的位置。"</string>
+    <string name="text_which_place_should_this_widget_show_other_widgets_can_show_differ" formatted="false">"这个小部件要显示哪个地点？其他小部件可以显示不同的地点。"</string>
     <string name="text_no_place_yet" formatted="false">"还没有地方"</string>
-    <string name="text_save_a_place_in_the_app_explore_places_to_see_its_day_and_night_h" formatted="false">"在应用程序中保存一个地点（探索 &gt; 地点）以查看这里的白天和黑夜。"</string>
+    <string name="text_save_a_place_in_the_app_explore_places_to_see_its_day_and_night_h" formatted="false">"在应用中保存一个地点（探索 > 地点），即可在这里查看那里的昼夜。"</string>
     <string name="text_save_widget" formatted="false">"保存小部件"</string>
     <string name="text_1_s_2_s_3_s">"%1$s %2$s · %3$d%%"</string>
-    <string name="text_choose_a_place" formatted="false">"选择一个地方"</string>
-    <string name="text_set_your_local_view" formatted="false">"设置您的本地视图"</string>
-    <string name="text_polar_day_2" formatted="false">"极地日"</string>
+    <string name="text_choose_a_place" formatted="false">"选择地点"</string>
+    <string name="text_set_your_local_view" formatted="false">"设置你的地点"</string>
+    <string name="text_polar_day_2" formatted="false">"极昼"</string>
     <string name="text_polar_night_2" formatted="false">"极夜"</string>
     <string name="text_nighttime_now" formatted="false">"现在是晚上"</string>
-    <string name="text_updated_1_s">"更新%1$s"</string>
-    <string name="text_illustration_1_s">"图解·%1$s"</string>
+    <string name="text_updated_1_s">"更新时间：%1$s"</string>
+    <string name="text_illustration_1_s">"示意 · %1$s"</string>
     <string name="text_earthquake" formatted="false">"地震"</string>
     <string name="text_you_found_where_the_ground_was_shaking" formatted="false">"你发现地面在震动！"</string>
     <string name="text_volcano" formatted="false">"火山"</string>
@@ -387,10 +387,10 @@
     <string name="text_watch_where_sunrise_reaches_next" formatted="false">"观察日出接下来到达的地方。"</string>
     <string name="text_compare_daylight_in_the_north_and_south" formatted="false">"比较一下南北的日照情况。"</string>
     <string name="text_trace_a_curve_of_earth_s_plate_boundaries" formatted="false">"描绘地球板块边界的曲线。"</string>
-    <string name="text_saved_observation_feed_update_unavailable" formatted="false">"保存观察结果； Feed 更新不可用"</string>
-    <string name="text_recent_reported_observation" formatted="false">"最近报告的观察结果"</string>
-    <string name="text_observations_are_loading" formatted="false">"观察数据正在加载"</string>
-    <string name="text_no_recent_observations_available_the_moon_and_daylight_are_still" formatted="false">"没有最近的观察结果；月亮和白天还在这里"</string>
+    <string name="text_saved_observation_feed_update_unavailable" formatted="false">"已保存的观测；无法更新"</string>
+    <string name="text_recent_reported_observation" formatted="false">"最近的观测"</string>
+    <string name="text_observations_are_loading" formatted="false">"正在加载观测数据"</string>
+    <string name="text_no_recent_observations_available_the_moon_and_daylight_are_still" formatted="false">"没有最近的观测；月亮和日光仍在这里"</string>
     <string name="lesson_follow_sunrise" formatted="false">"追随日出"</string>
     <string name="lesson_a_turning_world" formatted="false">"一个转动的世界"</string>
     <string name="lesson_sunrise_is_a_moving_boundary_between_darkness_and_daylight_we_ll" formatted="false">"日出是黑暗与白天之间的移动边界。我们将从一个标记的地方跟随它。"</string>
@@ -406,7 +406,7 @@
     <string name="lesson_eastward" formatted="false">"向东"</string>
     <string name="lesson_advance_the_scene" formatted="false">"推进场景"</string>
     <string name="lesson_move_the_globe_s_lesson_clock_forward_two_hours_and_watch_the_lig" formatted="false">"将地球仪的时钟拨快两个小时，观察光线的变化。这是模拟，而“今天”保持实时。"</string>
-    <string name="lesson_advance_two_hours" formatted="false">"提前两个小时"</string>
+    <string name="lesson_advance_two_hours" formatted="false">"前进两小时"</string>
     <string name="lesson_what_changed" formatted="false">"发生了什么变化？"</string>
     <string name="lesson_the_sunlight_direction_changed_with_time_did_the_saved_place_move" formatted="false">"阳光的方向随着时间而变化。保存的地方在地球上移动了吗？"</string>
     <string name="lesson_exactly_the_place_keeps_its_coordinates_while_earth_s_rotation_ch" formatted="false">"正是如此。当地球自转改变其照明时，该地方保持其坐标。"</string>
@@ -418,12 +418,12 @@
     <string name="lesson_visit_three_locations_predict_a_pattern_then_reveal_plate_boundar" formatted="false">"访问三个地点，预测模式，然后揭示板块边界。历史后备示例标有日期和来源。"</string>
     <string name="lesson_off_japan" formatted="false">"日本以外"</string>
     <string name="lesson_historical_fallback_2011_03_11_tohoku_earthquake_usgs_a_recent_pa" formatted="false">"历史回溯：2011年3月11日东北地震，USGS。如果有的话，将使用最近的太平洋观测数据。"</string>
-    <string name="lesson_visit_the_next_location" formatted="false">"访问下一个地点"</string>
+    <string name="lesson_visit_the_next_location" formatted="false">"前往下一个地点"</string>
     <string name="lesson_the_cascades" formatted="false">"瀑布"</string>
     <string name="lesson_historical_fallback_1980_05_18_mount_st_helens_eruption_usgs_this" formatted="false">"历史回退：1980年5月18日圣海伦斯火山喷发，USGS。这是一个过时的课程示例，而不是实时报告。"</string>
     <string name="lesson_along_chile" formatted="false">"智利沿线"</string>
     <string name="lesson_historical_fallback_1960_05_22_great_chilean_earthquake_usgs_this" formatted="false">"历史回退：1960年5月22日智利大地震，USGS。此示例位于实时事件存储库之外。"</string>
-    <string name="lesson_predict_the_pattern" formatted="false">"预测模式"</string>
+    <string name="lesson_predict_the_pattern" formatted="false">"预测规律"</string>
     <string name="lesson_what_pattern_do_you_see" formatted="false">"你看到什么模式？"</string>
     <string name="lesson_which_broad_pattern_links_many_earthquake_and_volcano_locations_a" formatted="false">"哪种大致模式将太平洋周围的许多地震和火山地点联系起来？"</string>
     <string name="lesson_yes_many_cluster_near_plate_edges_but_some_events_also_happen_awa" formatted="false">"是的。许多事件聚集在板块边缘附近，但有些事件也发生在远离映射边界的地方。"</string>
@@ -433,7 +433,7 @@
     <string name="lesson_every_event_lies_exactly_on_one_boundary" formatted="false">"每个事件都恰好位于一个边界上"</string>
     <string name="lesson_reveal_the_boundaries" formatted="false">"揭示界限"</string>
     <string name="lesson_gold_lines_show_a_generalized_pb2002_plate_boundary_model_compare" formatted="false">"金线显示了广义的 PB2002 板边界模型。比较环太平洋地区；这些线条并不能解释每一个单独的事件。"</string>
-    <string name="lesson_reveal_gold_lines" formatted="false">"显露出金色线条"</string>
+    <string name="lesson_reveal_gold_lines" formatted="false">"显示金色线条"</string>
     <string name="lesson_what_the_pattern_means" formatted="false">"图案的含义是什么"</string>
     <string name="lesson_plate_motions_concentrate_many_earthquakes_and_volcanoes_around_t" formatted="false">"板块运动集中了太平洋周围的许多地震和火山。板块内的热点和地震表明了该模式为何存在例外。"</string>
     <string name="lesson_complete_journey" formatted="false">"完成旅程"</string>
@@ -442,7 +442,7 @@
     <string name="lesson_compare_daylight_at_london_and_sydney_on_two_dates_earth_s_tilted" formatted="false">"比较伦敦和悉尼两个日期的日照。地球的倾斜轴改变了太阳在地平线上方停留的时间。"</string>
     <string name="lesson_london_in_june" formatted="false">"六月的伦敦"</string>
     <string name="lesson_observe_london_near_the_june_solstice_the_northern_hemisphere_has" formatted="false">"在六月至日附近观察伦敦。北半球的日照时间较长。"</string>
-    <string name="lesson_compare_sydney" formatted="false">"比较 悉尼"</string>
+    <string name="lesson_compare_sydney" formatted="false">"与悉尼比较"</string>
     <string name="lesson_sydney_in_june" formatted="false">"六月的悉尼"</string>
     <string name="lesson_observe_sydney_on_the_same_date_its_winter_daylight_is_shorter_th" formatted="false">"同一天观察悉尼。它的冬季日照比伦敦夏季的日照短。"</string>
     <string name="lesson_make_a_prediction" formatted="false">"做出预测"</string>
@@ -455,7 +455,7 @@
     <string name="lesson_they_must_be_equal" formatted="false">"他们必须是平等的"</string>
     <string name="lesson_switch_to_december" formatted="false">"切换到十二月"</string>
     <string name="lesson_compare_the_daylight_readouts_after_changing_the_lesson_date_this" formatted="false">"更改课程日期后比较日光读数。这仅更改应用程序场景。"</string>
-    <string name="lesson_show_the_axial_tilt_explanation" formatted="false">"显示轴向倾斜说明"</string>
+    <string name="lesson_show_the_axial_tilt_explanation" formatted="false">"显示地轴倾斜的说明"</string>
     <string name="lesson_why_seasons_change" formatted="false">"季节为何变化"</string>
     <string name="lesson_earth_s_axis_stays_tilted_about_23_4_as_it_orbits_the_sun_the_nor" formatted="false">"地轴绕太阳公转时保持约 23.4° 倾斜。北半球和南半球交替出现较长的日照。可见指南标记了赤道、热带和极圈。"</string>
     <string name="text_notebook" formatted="false">"观察笔记"</string>
@@ -467,7 +467,7 @@
     <string name="text_language" formatted="false">"语言"</string>
     <string name="text_use_device_language" formatted="false">"使用设备语言"</string>
     <string name="text_a_voice_for_this_language_is_not_installed_on_this_device" formatted="false">"该设备上未安装该语言的语音。"</string>
-    <string name="text_great_job_challenges_solved_1_s">"🎉 干得好！解决的挑战：%1$d"</string>
+    <string name="text_great_job_challenges_solved_1_s">"🎉 干得好！已完成的挑战：%1$d"</string>
     <string name="text_earth_s_axis_is_tilted_about_23_4_degrees_relative_to_its_orbit_a" formatted="false">"地球的轴相对于其绕太阳的轨道倾斜约23.4度。"</string>
     <string name="city_abidjan" formatted="false">"阿比让, 科特迪瓦"</string>
     <string name="city_abu_dhabi" formatted="false">"阿布扎比, 阿拉伯联合酋长国"</string>
@@ -774,8 +774,8 @@
     <string name="city_zagreb" formatted="false">"克罗地亚萨格勒布"</string>
     <string name="text_iss_day" formatted="false">"🛰 国际空间站\n宇航员在这里生活和工作，距离地球约 400 公里——大约每 90 分钟以 28,000 公里/小时绕地球一圈！\n在此图中，它位于地球的白天一侧。"</string>
     <string name="text_iss_night" formatted="false">"🛰 国际空间站\n宇航员在这里生活和工作，距离地球约 400 公里——大约每 90 分钟以 28,000 公里/小时绕地球一圈！\n在此图中，它位于地球的夜晚一侧。"</string>
-    <string name="text_elapsed_minutes">"经过分钟：%1$d"</string>
-    <string name="text_elapsed_hours">"经过时间：%1$d"</string>
+    <string name="text_elapsed_minutes">"已过分钟数：%1$d"</string>
+    <string name="text_elapsed_hours">"已过小时数：%1$d"</string>
     <string name="text_elapsed_days">"已过去天数：%1$d"</string>
     <string name="moon_guide_new_moon">"%1$s\n未受光的一面 · 轮廓辅助线"</string>
     <string name="moon_guide_crescent">"细月牙 · %1$s受阳光照射\n轮廓辅助线"</string>

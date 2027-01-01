@@ -7,7 +7,7 @@ are observations, not a historical archive, forecast, or emergency service.
 
 | Data | Source and request | Display |
 |---|---|---|
-| Clouds | NASA Worldview Snapshot, `VIIRS_SNPP_CorrectedReflectance_TrueColor`, previous UTC date, 2048×1024 JPEG | Approximate cloud alpha extracted from brightness/saturation |
+| Clouds | NASA Worldview Snapshot, `VIIRS_NOAA20_CorrectedReflectance_TrueColor` (then NOAA21, then SNPP, when a picture is blank or fails), previous UTC date, 2048×1024 JPEG | Approximate cloud alpha extracted from brightness/saturation |
 | Earthquakes | USGS `4.5_week.geojson` | M4.5+ from past seven days, reported magnitude/depth/time |
 | Volcanoes | EONET v3 `status=open&category=volcanoes` | Open reported events; no day filter |
 | Wildfires | EONET v3 `status=open&category=wildfires&days=10` | Open events filtered to ten days |
@@ -53,7 +53,7 @@ not silently present retained observations as current.
 malformed individual records while rejecting an unusable whole response.
 
 Events preserve a stable USGS/EONET ID, category, title, coordinates,
-observation/update times, source and optional URL, optional magnitude/depth,
+observation/update times, source and optional URL (for EONET, the first source page people can read), optional magnitude/depth,
 all valid dated point geometries, and a separate visual marker size. Unsupported
 shapes are skipped; EONET uses its latest valid dated point rather than assuming
 the first geometry is current. Unknown values remain unknown.

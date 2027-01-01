@@ -9,6 +9,13 @@ import java.util.TimeZone
 
 /** Network and parsing only. EarthRepository owns scheduling, status, and disk cache. */
 class EarthEventsProvider {
+    companion object {
+        /** A page people can read. EONET's own link gives raw data, and IRWIN is not public. */
+        internal fun readablePage(urls: List<String>): String? = urls
+            .map { if (it.startsWith("http:")) "https:" + it.removePrefix("http:") else it }
+            .firstOrNull { it.startsWith("https://") && !it.startsWith("https://irwin.doi.gov") }
+    }
+
     data class Geometry(val lat: Double, val lon: Double, val timeMs: Long?)
 
     data class Event(
@@ -113,9 +120,14 @@ class EarthEventsProvider {
         val latest = points.maxByOrNull { it.timeMs ?: Long.MIN_VALUE } ?: return null
         return Event(
             "eonet:$id", latest.lat, latest.lon, item.optString("title", "Reported event"), type,
-            latest.timeMs, null, "NASA EONET", item.optString("link").takeIf { it.startsWith("https://") },
+            latest.timeMs, null, "NASA EONET", readablePage(item),
             null, null, points.toList(), 16f
         )
+    }
+
+    private fun readablePage(item: JSONObject): String? {
+        val sources = item.optJSONArray("sources") ?: return null
+        return readablePage((0 until sources.length()).mapNotNull { sources.optJSONObject(it)?.optString("url") })
     }
 
     private fun valid(lat: Double, lon: Double) = lat.isFinite() && lon.isFinite() && lat in -90.0..90.0 && lon in -180.0..180.0

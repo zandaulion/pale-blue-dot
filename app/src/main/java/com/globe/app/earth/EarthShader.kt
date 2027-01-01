@@ -190,7 +190,7 @@ uniform vec3 uCameraPosition;
 uniform sampler2D uDayTexture;
 uniform sampler2D uNightTexture;
 uniform sampler2D uCloudTexture;
-uniform float uCloudRotation; // slow horizontal offset for cloud drift
+uniform float uCloudRotation; // slow eastward offset for cloud drift
 uniform float uCloudOpacity;  // overall cloud layer opacity (0.0–1.0)
 uniform float uShowTerminator; // 1.0 = draw terminator line, 0.0 = off
 uniform float uShowAurora;    // 1.0 = draw aurora zones, 0.0 = off
@@ -257,7 +257,8 @@ void main() {
     }
 
     // ---- Cloud layer ---------------------------------------------------
-    vec2 cloudUV = vec2(vTexCoord.x + uCloudRotation, vTexCoord.y);
+    // Same mapping as the surface, so that satellite clouds lie over the right places.
+    vec2 cloudUV = vec2(geoCoord.x - uCloudRotation, geoCoord.y);
     float cloudAlpha = texture(uCloudTexture, cloudUV).r * uCloudOpacity;
 
     // Clouds are white, lit by the sun on the day side, faintly visible at night

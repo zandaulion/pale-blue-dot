@@ -18,7 +18,7 @@ import java.util.TimeZone
  * and extracts cloud coverage by brightness thresholding.
  *
  * The source image is a true-color equirectangular snapshot from the
- * NASA Worldview Snapshot API (VIIRS SNPP Corrected Reflectance).
+ * NASA Worldview Snapshot API (VIIRS Corrected Reflectance).
  * Clouds appear as bright white pixels; land and ocean are darker.
  * We extract clouds by converting pixel brightness to a grayscale
  * cloud opacity value.
@@ -38,22 +38,35 @@ class CloudMapProvider(private val context: Context) {
         private const val CLOUD_THRESHOLD_LOW = 0.45f
         private const val CLOUD_THRESHOLD_HIGH = 0.75f
 
-        private fun buildUrl(): Pair<String, String> {
-            // Use yesterday's date (today's data may not be available yet)
+        /** The same camera flies on three satellites, and any of them can fail for weeks. Best first. */
+        private val SATELLITES = listOf("NOAA20", "NOAA21", "SNPP")
+
+        /** Yesterday in UTC; today's data may not be available yet. */
+        private fun imageryDate(): String {
             val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
             cal.add(Calendar.DAY_OF_YEAR, -1)
             val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
             dateFormat.timeZone = TimeZone.getTimeZone("UTC")
-            val date = dateFormat.format(cal.time)
+            return dateFormat.format(cal.time)
+        }
 
-            return ("https://wvs.earthdata.nasa.gov/api/v1/snapshot" +
+        private fun buildUrl(satellite: String, date: String): String =
+            "https://wvs.earthdata.nasa.gov/api/v1/snapshot" +
                 "?REQUEST=GetSnapshot" +
-                "&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor" +
+                "&LAYERS=VIIRS_${satellite}_CorrectedReflectance_TrueColor" +
                 "&CRS=EPSG:4326" +
                 "&BBOX=-90,-180,90,180" +
                 "&WIDTH=2048&HEIGHT=1024" +
                 "&FORMAT=image/jpeg" +
-                "&TIME=$date") to date
+                "&TIME=$date"
+
+        /**
+         * A satellite without data still answers, with a black picture. The polar night is black
+         * in every picture, but covers a fifth of it at most.
+         */
+        internal fun isBlank(pixels: IntArray): Boolean {
+            val black = pixels.count { maxOf(it shr 16 and 0xFF, it shr 8 and 0xFF, it and 0xFF) < 8 }
+            return black > pixels.size / 2
         }
     }
 
@@ -80,29 +93,8 @@ class CloudMapProvider(private val context: Context) {
 
         // Download
         return try {
-            val (url, requestedDate) = buildUrl()
-            Log.d(TAG, "Downloading satellite imagery: $url")
-            val connection = URL(url).openConnection().apply {
-                connectTimeout = 15_000
-                readTimeout = 30_000
-            }
-            val bytes = connection.getInputStream().use { input ->
-                val output = java.io.ByteArrayOutputStream()
-                val chunk = ByteArray(8192)
-                while (true) {
-                    val count = input.read(chunk)
-                    if (count < 0) break
-                    if (output.size() + count > 12 * 1024 * 1024) error("Cloud response too large")
-                    output.write(chunk, 0, count)
-                }
-                output.toByteArray()
-            }
-            val sourceBmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                ?: return null
-
-            Log.d(TAG, "Downloaded: ${sourceBmp.width}x${sourceBmp.height}, extracting clouds...")
-            val cloudBmp = extractClouds(sourceBmp)
-            sourceBmp.recycle()
+            val requestedDate = imageryDate()
+            val cloudBmp = downloadClouds(requestedDate)
 
             // Cache the processed cloud map
             val temporary = File(context.cacheDir, "$CACHE_FILENAME.tmp")
@@ -129,15 +121,51 @@ class CloudMapProvider(private val context: Context) {
         }
     }
 
+    /** Clouds from the first satellite that has a picture of the day. */
+    private fun downloadClouds(date: String): Bitmap {
+        var failure: Exception? = null
+        for (satellite in SATELLITES) {
+            try {
+                return extractClouds(download(buildUrl(satellite, date)))
+            } catch (e: Exception) {
+                Log.w(TAG, "No usable picture from $satellite", e)
+                failure = e
+            }
+        }
+        throw failure ?: IllegalStateException("No satellites")
+    }
+
+    private fun download(url: String): Bitmap {
+        Log.d(TAG, "Downloading satellite imagery: $url")
+        val connection = URL(url).openConnection().apply {
+            connectTimeout = 15_000
+            readTimeout = 30_000
+        }
+        val bytes = connection.getInputStream().use { input ->
+            val output = java.io.ByteArrayOutputStream()
+            val chunk = ByteArray(8192)
+            while (true) {
+                val count = input.read(chunk)
+                if (count < 0) break
+                if (output.size() + count > 12 * 1024 * 1024) error("Cloud response too large")
+                output.write(chunk, 0, count)
+            }
+            output.toByteArray()
+        }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: error("Not a picture")
+    }
+
     /**
      * Extracts clouds from a true-color satellite image by brightness thresholding.
-     * Returns a grayscale bitmap where white = cloud, black = clear sky.
+     * Returns a grayscale bitmap where white = cloud, black = clear sky. Recycles the source.
      */
     private fun extractClouds(source: Bitmap): Bitmap {
         val w = source.width
         val h = source.height
         val pixels = IntArray(w * h)
         source.getPixels(pixels, 0, w, 0, 0, w, h)
+        source.recycle()
+        if (isBlank(pixels)) error("Blank picture")
 
         for (i in pixels.indices) {
             val pixel = pixels[i]

@@ -72,7 +72,7 @@ The scene combines downloaded observations with calculated and illustrative elem
 
 | Layer | Source and behavior |
 |-------|---------------------|
-| Clouds | NASA Worldview Snapshot API, using the previous day's VIIRS SNPP true-color imagery. Cloud opacity is estimated from brightness and saturation. |
+| Clouds | NASA Worldview Snapshot API, using the previous day's VIIRS true-color imagery from NOAA-20, or NOAA-21 or Suomi NPP when it has none. Cloud opacity is estimated from brightness and saturation. |
 | Earthquakes | USGS GeoJSON feed for magnitude 4.5+ earthquakes in the past seven days. |
 | Volcanoes | NASA EONET events with open status, without a day filter. |
 | Wildfires | NASA EONET open events with a ten-day filter. |

@@ -12,7 +12,7 @@ See: https://www.nasa.gov/multimedia/guidelines/index.html
 
 ## Live Data
 
-- Cloud cover overlay — extracted from NASA VIIRS SNPP Corrected Reflectance imagery via the [Worldview Snapshot API](https://wvs.earthdata.nasa.gov/)
+- Cloud cover overlay — extracted from NASA VIIRS Corrected Reflectance imagery via the [Worldview Snapshot API](https://wvs.earthdata.nasa.gov/)
 - Earthquakes — [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php).
 - Volcano, wildfire, and severe-storm observations — [NASA EONET](https://eonet.gsfc.nasa.gov/).
 
